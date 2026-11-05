@@ -31,7 +31,7 @@ Ignored `.local/auth-test-users.json` preserves project-bound fixture IDs/passwo
 
 Route handlers call Supabase Auth `getUser()` to verify identity server-side. Unverified `getSession()` contents, `userId` JSON, role headers and `x-user-id` are never authorization evidence. Invalid/expired bearer tokens return 401; malformed Authorization headers never fall back to cookies. Auth outages return safe 503 responses.
 
-Cookie sessions use a new `@supabase/ssr` server client per request with Next.js `cookies().getAll/set`. Route handlers can persist refreshed cookies before producing a response. Every private response, including errors, uses `Cache-Control: private, no-store`. Cookie-authenticated POST requests require matching `Origin`; bearer clients are not subject to that cookie CSRF check. POST bodies must be JSON and are limited to 2048 UTF-8 bytes even without Content-Length.
+Cookie sessions use a new `@supabase/ssr` server client per request with Next.js `cookies().getAll/set`. Route handlers can persist refreshed cookies before producing a response. Every private response, including errors, uses `Cache-Control: private, no-store`. Cookie-authenticated POST requests require matching `Origin`; bearer clients are not subject to that cookie CSRF check. POST bodies must be JSON, are limited to 2048 UTF-8 bytes even without Content-Length, and have a five-second total read deadline.
 
 No `proxy.ts` is needed for these route-only flows: handlers can write refresh cookies, and no protected Server Component exists. If later adding authenticated Server Components, implement Next.js 16 Proxy cookie synchronization and keep verification in the routes/services. This follows the distinction in [Supabase SSR guidance](https://supabase.com/docs/guides/auth/server-side/creating-a-client?queryGroups=framework&framework=nextjs).
 
@@ -94,7 +94,7 @@ Authorization: Bearer <access-token>
 
 The cursor is optional; limit defaults to 20 and is capped at 50. Results use UUID ascending order and actor-membership joins. Unknown query fields are rejected. UUID cursor pagination is deterministic for existing rows but is not a snapshot across concurrent inserts.
 
-Errors follow `{ "error": { "code": "UNAUTHENTICATED", "message": "A valid authenticated session is required.", "details": null }, "requestId": "<server-generated-id>" }`. Status codes include 400 invalid input, 401 authentication, 403 forbidden, 404 inaccessible/missing resources, 409 integrity conflict, 413 body limit, 500 internal failure and 503 Auth/database unavailable. SQL/errors/credentials are never serialized.
+Errors follow `{ "error": { "code": "UNAUTHENTICATED", "message": "A valid authenticated session is required.", "details": null }, "requestId": "<server-generated-id>" }`. Status codes include 400 invalid input, 401 authentication, 403 forbidden, 404 inaccessible/missing resources, 408 body timeout, 409 integrity conflict, 413 body limit, 500 internal failure and 503 Auth/database unavailable. SQL/errors/credentials are never serialized.
 
 ## Real verification and token expiry
 
