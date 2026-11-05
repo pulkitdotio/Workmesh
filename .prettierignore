@@ -1,0 +1,18 @@
+.env*
+!.env.example
+node_modules/
+.next/
+out/
+build/
+coverage/
+.tmp/
+package-lock.json
+next-env.d.ts
+*.tsbuildinfo
+# Owner-supplied specifications are preserved verbatim.
+AGENTS.md
+PRD.md
+ARCHITECTURE.md
+DATA_MODEL.md
+API_CONTRACT.md
+IMPLEMENTATION_PLAN.md
