@@ -1,5 +1,18 @@
 # Progress
 
+## Phase 1 — Database foundations, authentication and workspace security
+
+Status: implementation and immediate live verification passed; final checks and naturally expired-token observation in progress. Phase 2 has not started.
+
+- Implemented four Drizzle tables, generated/custom SQL migrations, a lazy one-connection PostgreSQL client, guarded migration/history/target tooling, deferred owner invariants, restricted Data API privileges, and full TLS verification using the supplied public CA.
+- Both reviewed migrations were applied to the intended development Supabase project. Catalog verification passed for tables, indexes, constraints, RLS, effective ordinary-role table/function privileges and preservation of the existing Auth relation.
+- Implemented Supabase-verified bearer/SSR cookie actors, role matrix and scoped service/repositories; `/api/me`, `GET/POST /api/workspaces`, profile bootstrap and transactional owner/audit creation. Health remains independent and public. No per-workspace HTTP route or membership management is included.
+- Auth automation: two confirmed synthetic users created through the official Admin API with cryptographically random passwords and fixture markers; legitimate public-key sign-in and repeated setup succeeded. Test secrets remain in ignored local files and are not used for ordinary requests. No real user was changed/deleted and no global Auth setting was changed.
+- Real Supabase HTTP smoke passed: two-identity me/create/list, owners/audits, independent tenant lists and scoped denials, forged headers/role rejection, SSR cookies, CSRF denial, and anonymous/user-JWT Data API read/elevation denial. An unchanged issued token is retained for natural-expiry verification; that result is pending and is not yet claimed passed.
+- Verification passed: lint, strict typecheck, 69 offline unit tests, all six real PostgreSQL integration cases through the portable runner, production build, format check, zero-vulnerability npm audit, and real Auth/tenant/cookie/Data API smoke against the production build. No destructive integration tests ran against Supabase. The server traces include the public CA file. The six owner specifications are unchanged.
+- Remaining work: genuine expired-token HTTP denial and final commit/push evidence. The original token was issued with a 3600-second lifetime; the local test is waiting for it to expire naturally. No paid services, cloud deployment, Gemini requests, queues, invitations/tasks/AI/RAG or designed UI.
+- Next phase recommendation after all Phase 1 gates pass: Phase 2 — Members, invitations and full workspace management. Not authorized or started.
+
 ## Phase 0 — Engineering foundation
 
 Status: **PASS — Phase 0 complete**, verified on 2026-11-05.

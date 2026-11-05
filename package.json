@@ -14,11 +14,25 @@
     "typecheck": "next typegen && tsc --noEmit",
     "test": "vitest run",
     "test:watch": "vitest",
+    "test:integration": "vitest run --config vitest.integration.config.ts",
+    "test:integration:local": "tsx scripts/test-postgres.ts",
+    "test:live": "node --conditions=react-server --import tsx scripts/live-smoke.ts",
+    "test:expiry": "tsx scripts/test-expiry.ts",
+    "auth:test-login": "tsx scripts/auth-test-login.ts",
+    "auth:test-setup": "tsx scripts/auth-test-setup.ts",
+    "db:generate": "drizzle-kit generate",
+    "db:inspect": "tsx scripts/database.ts inspect",
+    "db:migrate": "tsx scripts/database.ts migrate",
+    "db:verify": "tsx scripts/database.ts verify",
     "format": "prettier --write .",
     "format:check": "prettier --check ."
   },
   "dependencies": {
+    "@supabase/ssr": "^0.12.7",
+    "@supabase/supabase-js": "^2.119.0",
+    "drizzle-orm": "^0.45.4",
     "next": "16.4.5",
+    "pg": "^8.23.1",
     "react": "19.3.1",
     "react-dom": "19.3.1",
     "server-only": "0.0.1",
@@ -26,17 +40,23 @@
   },
   "devDependencies": {
     "@types/node": "^24.0.0",
+    "@types/pg": "^8.23.1",
     "@types/react": "^19.0.0",
     "@types/react-dom": "^19.0.0",
+    "drizzle-kit": "^0.31.11",
     "eslint": "9.39.5",
     "eslint-config-next": "16.4.5",
     "prettier": "3.9.10",
+    "tsx": "^4.23.15",
     "typescript": "6.0.3",
     "vitest": "5.1.0"
   },
   "overrides": {
     "@typescript-eslint/typescript-estree": {
       "minimatch": "11.0.1"
+    },
+    "@esbuild-kit/core-utils": {
+      "esbuild": "0.25.12"
     }
   }
 }

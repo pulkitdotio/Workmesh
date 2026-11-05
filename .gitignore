@@ -16,6 +16,7 @@ next-env.d.ts
 .netlify/
 .cache/
 .tmp/
+.local/
 tmp/
 artifacts/
 playwright-report/

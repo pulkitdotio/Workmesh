@@ -1,15 +1,16 @@
 # AI Work OS
 
-A backend-first, multi-tenant team workspace being built one phase at a time. The planned product combines project/task management, deterministic dependency risk analysis, and human-approved AI proposals. **Only Phase 0 engineering foundations exist today.** No authentication, database models, AI integration, or designed frontend is implemented.
+A backend-first, multi-tenant team workspace being built one phase at a time. Phase 1 adds verified Supabase authentication, PostgreSQL foundations and workspace APIs. Project/task management and AI proposals remain future work. No designed frontend exists.
 
 ## Stack and prerequisites
 
 - Node.js 24 LTS and npm (see `.nvmrc` and `package-lock.json`).
 - Next.js App Router with Node.js API handlers, React, strict TypeScript, Zod.
 - ESLint with Next.js rules, Prettier, and Vitest running in Node.
-- Future phases: Supabase Free/PostgreSQL/Drizzle/Auth and configurable Gemini free-tier access with offline mock adapters.
+- Supabase Auth (`@supabase/ssr` and `@supabase/supabase-js`), PostgreSQL, Drizzle ORM/Kit, and `pg` with a one-connection pool.
+- Future phases: configurable Gemini free-tier access with offline mock adapters.
 
-Dependencies were selected from npm's stable tags at setup. The lockfile pins the resolved tree. No CSS framework, UI library, database client, or AI SDK is installed.
+The lockfile pins the resolved dependency tree. No CSS framework, UI library, or AI SDK is installed.
 
 ## Local development
 
@@ -36,52 +37,68 @@ On Windows with PowerShell script restrictions, use `npm.cmd` in place of `npm`;
 
 ## Environment safety
 
-Phase 0 development, checks, tests, and builds need **no service credentials**. Keep the existing `.env.local` private and untouched. On a new checkout, `.env.example` documents future variables using placeholders; copying it is optional until later phases. Never overwrite an existing environment file.
+Health, lint, unit tests, type checking and builds need **no service credentials**. Authenticated operations require the configured Supabase project and database. Keep `.env.local` private; never overwrite an existing environment file. See [database setup](docs/DATABASE.md) and [API usage/authentication](docs/API_USAGE.md). `.env.example` contains placeholders only.
 
 `src/lib/env.ts` is marked `server-only` and validates each service configuration only when its getter is called. Invalid configuration errors contain no values or raw Zod issues. Health never imports service configuration or constructs external clients. `AI_PROVIDER` defaults to `mock` selection; no mock or live provider implementation exists yet. Selecting `gemini` requires an explicit model; syntactic validation cannot verify model availability or free-tier eligibility. Those checks belong to Phase 5. Planned embedding configuration is `gemini-embedding-001` with exactly 768 dimensions.
 
-Never log configuration objects. `.env*` is ignored except `.env.example`. Verify with `git check-ignore .env.local` before staging. Builds may load local environment variables internally through Next.js, but no Phase 0 code uses service credentials. Tests use synthetic configuration and do not load dotenv files or contact services.
+Never log configuration objects. `.env*` is ignored except `.env.example`; `.local/` and `.tmp/` are ignored too. Verify with `git check-ignore .env.local .env.test.local` before staging. Offline unit tests use synthetic configuration. Real integration and live smoke commands are separate and explicitly labeled. The privileged `SUPABASE_TEST_ADMIN_KEY` is optional, used only by the development provisioning script, and belongs in ignored `.env.test.local`.
 
 ## Commands
 
-| Command                | Purpose                                                              |
-| ---------------------- | -------------------------------------------------------------------- |
-| `npm run dev`          | Local development server                                             |
-| `npm run build`        | Production build                                                     |
-| `npm start`            | Run the production build                                             |
-| `npm run lint`         | ESLint, zero warnings                                                |
-| `npm run typecheck`    | Generate route types, then strict TypeScript check                   |
-| `npm test`             | Run unit tests once                                                  |
-| `npm run test:watch`   | Watch unit tests                                                     |
-| `npm run format`       | Format owned code/docs, preserving owner specs and private env files |
-| `npm run format:check` | Check formatting                                                     |
+| Command                          | Purpose                                                                          |
+| -------------------------------- | -------------------------------------------------------------------------------- |
+| `npm run dev`                    | Local development server                                                         |
+| `npm run build`                  | Production build                                                                 |
+| `npm start`                      | Run the production build                                                         |
+| `npm run lint`                   | ESLint, zero warnings                                                            |
+| `npm run typecheck`              | Generate route types, then strict TypeScript check                               |
+| `npm test`                       | Run unit tests once                                                              |
+| `npm run test:watch`             | Watch unit tests                                                                 |
+| `npm run test:integration`       | Run PostgreSQL tests only with a guarded local `TEST_DATABASE_URL`               |
+| `npm run test:integration:local` | Start temporary portable PostgreSQL and run real tests (Windows x64)             |
+| `npm run db:generate`            | Generate offline reviewed migrations                                             |
+| `npm run db:inspect`             | Read-only target/history preflight                                               |
+| `npm run db:migrate -- --apply`  | Apply reviewed migrations to the matched project                                 |
+| `npm run db:verify`              | Verify constraints, RLS and effective Data API privileges                        |
+| `npm run auth:test-setup`        | Provision/reuse two synthetic users with an authorized Admin API key and sign in |
+| `npm run auth:test-login`        | Optional interactive sign-in for two existing test users                         |
+| `npm run test:live`              | Real HTTP/Auth/tenant/cookie/Data API smoke tests                                |
+| `npm run test:expiry -- --wait`  | Verify genuine issued-token rejection after natural expiry                       |
+| `npm run format`                 | Format owned code/docs, preserving owner specs and private env files             |
+| `npm run format:check`           | Check formatting                                                                 |
 
-Run lint, typecheck, tests, formatting check, and build before commits. Tests cover health, response/error sanitization, input validation, and lazy configuration. Database integration tests are not implemented; their reserved directory requires a separate test database in Phase 1. Do not point future tests at production/sample data.
+Run lint, typecheck, unit tests, formatting check, and build before commits. Unit tests mock service boundaries; they are not proof of PostgreSQL or live Auth behavior. The six database integration cases run against a distinct local database and roll back fixtures. The live smoke test uses real user tokens and retains only clearly labeled synthetic workspaces. Read the test instructions before execution; no integration reset targets Supabase.
 
-No GitHub Actions workflow is enabled: this is a private repository with a strict zero-cost budget, and the account's free Actions allowance/billing controls have not been verified. Local checks are the Phase 0 gate; see `docs/DECISIONS.md`.
+No GitHub Actions workflow is enabled: this private repository has a strict zero-cost budget and its free allowance/billing controls have not been verified. See `docs/DECISIONS.md`.
 
 ## Structure and boundaries
 
 ```text
 app/
-  api/health/route.ts         # only implemented API
+  api/{health,me,workspaces}/route.ts
   layout.tsx, page.tsx        # plain server-rendered placeholder
 src/
   lib/
     api/                     # typed responses, safe errors, Zod validation
     env.ts                   # lazy server-only configuration
-    auth/, db/, security/    # reserved directories, no implementations
+    auth/, db/, security/    # verified identity, schema/client, scoped permissions
   modules/
+    workspaces/              # service, scoped repository, schemas
     ai/                      # reserved provider location
                              # domain services/repositories go in modules/<domain>/
   tests/
     unit/                    # offline tests
-    integration/             # reserved, no DB tests yet
+    integration/             # real local PostgreSQL tests
+drizzle/                     # reviewed SQL, snapshots, migration journal
+scripts/                     # guarded migrations and dev-only auth/testing
+config/prod-ca-2021.crt       # public Supabase CA, not a private key
 docs/
   DECISIONS.md
   PROGRESS.md
+  DATABASE.md
+  API_USAGE.md
 ```
 
-Routes validate input, then later authenticate/authorize and call domain services. Services belong in `src/modules/<domain>/service.ts`; scoped database queries belong in corresponding `repository.ts` files. Reserved directories contain only `.gitkeep`; no future service stubs pretend to work. API failures expose reviewed codes/messages with `details: null` and a request ID. Extend the small error catalog as real endpoints are implemented; never serialize caught errors or raw validation issues.
+Routes verify identity, validate input and call domain services. Domain services enforce membership permissions before scoped resource access; repositories bind actor/workspace predicates. Workspace creation, owner membership and audit insertion share one transaction. Direct privileged SQL can bypass RLS, so service/repository isolation is independently tested. The Data API is default-deny for all four application tables. API failures contain safe codes/messages, `details: null`, and a request ID; private responses use `Cache-Control: private, no-store`.
 
-Read `AGENTS.md`, `IMPLEMENTATION_PLAN.md`, and the other root specifications before development. The next authorized unit must be a separate Phase 1 request. No database operations, migrations, auth, tasks, AI calls, queues, deployment, or designed UI were performed in Phase 0.
+Read the root specifications and `docs/PROGRESS.md` for actual verification status. Stop after Phase 1; invitations/member management, tasks, AI, RAG, deployment and designed UI require later phase-specific requests.
