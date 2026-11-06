@@ -126,3 +126,8 @@ Status: **PASS — Phase 0 complete**, verified on 2026-11-05.
 
 - Repair and verified evidence commit: `96c6c0a9b321aa6909e901f5623ea357072c7caa` (`fix(ai): repair Gemini request compatibility and safe diagnostics`). Pushed to `origin/main`; `git ls-remote` returned the identical SHA. Twelve staged paths passed the current-secret/private-key scan, and only `.env.example` is tracked among local environment files.
 - This documentation follow-up records the verified commit; see Git history for its own SHA. No schema/migration or owner specification changed. Both loopback test servers are stopped. Phase 5 remains **INCOMPLETE** because the corrected live request received upstream **504 DEADLINE_EXCEEDED**. No second repair generation call or Phase 6 work was performed.
+
+## Final Phase 5 availability Git verification
+
+- Commit `9a57b58ab1e87365fb2d73677008953315f96bdd` (`fix(ai): coordinate bounded Gemini generation deadlines`) pushed to `origin/main`; the remote ref was checked and matched exactly. All twelve staged paths passed the current-local-secret/private-key scan. Only `.env.example` is tracked among environment/generated local files. This documentation-only follow-up records the verified SHA; its own SHA is in Git history.
+- Final status remains **INCOMPLETE**, with upstream **400 INVALID_ARGUMENT** on the sole additional 3.5 Flash-Lite generation. No subsequent generation was attempted. Both local test listeners are stopped; no migration, private env file, owner specification or Phase 6 implementation changed.
