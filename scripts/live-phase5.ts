@@ -219,7 +219,8 @@ async function main() {
       plan = planSchema.parse(proposal.proposedPlan);
     check(
       proposal.provider === "gemini" &&
-        proposal.model === process.env.GEMINI_MODEL,
+        proposal.model === process.env.GEMINI_MODEL &&
+        proposal.createdBy === a.id,
       "Actual provider/model metadata mismatch",
     );
     check(
@@ -246,7 +247,13 @@ async function main() {
         ),
       );
     check(
-      rows.length === 1 && rows[0]!.status === "pending",
+      rows.length === 1 &&
+        rows[0]!.status === "pending" &&
+        rows[0]!.provider === "gemini" &&
+        rows[0]!.model === proposal.model &&
+        rows[0]!.createdBy === a.id &&
+        JSON.stringify(planSchema.parse(rows[0]!.proposedPlan)) ===
+          JSON.stringify(plan),
       "Gemini pending proposal missing in PostgreSQL",
     );
     const attempts = await db
@@ -254,8 +261,52 @@ async function main() {
       .from(aiGenerationAttempts)
       .where(eq(aiGenerationAttempts.workspaceId, wa));
     check(
-      attempts.length === 1 && attempts[0]!.status === "succeeded",
+      attempts.length === 1 &&
+        attempts[0]!.status === "succeeded" &&
+        attempts[0]!.provider === "gemini" &&
+        attempts[0]!.model === proposal.model &&
+        attempts[0]!.actorUserId === a.id,
       "Live Gemini request accounting failed",
+    );
+    await request(
+      `${p}/${proposal.id}`,
+      b.token,
+      "GET",
+      undefined,
+      404,
+      "NOT_FOUND",
+    );
+    await request(p, b.token, "GET", undefined, 404, "NOT_FOUND");
+    await request(
+      `${p}/${proposal.id}`,
+      undefined,
+      "GET",
+      undefined,
+      401,
+      "UNAUTHENTICATED",
+    );
+    const events = await db
+      .select()
+      .from(auditEvents)
+      .where(eq(auditEvents.workspaceId, wa));
+    const created = events.filter(
+      (event) => event.action === "ai.proposal_created",
+    );
+    check(
+      created.length === 1 &&
+        created[0]!.actorUserId === a.id &&
+        created[0]!.entityId === proposal.id &&
+        created[0]!.metadata?.provider === "gemini" &&
+        created[0]!.metadata?.model === proposal.model &&
+        !events.some((event) =>
+          [
+            "ai.proposal_approved",
+            "project.created",
+            "task.created",
+            "task.dependency_added",
+          ].includes(event.action),
+        ),
+      "Gemini generation audit or actor mismatch",
     );
     const evidence = {
       passed: true,
@@ -271,6 +322,9 @@ async function main() {
       status: "pending",
       workItemsCreated: 0,
       automaticallyApproved: false,
+      authenticatedActorVerified: true,
+      unrelatedWorkspaceDenied: true,
+      generationAuditVerified: true,
       workspaceId: wa,
       proposalId: proposal.id,
       syntheticPlan: plan,

@@ -571,7 +571,9 @@ Generation returns `{ data: { id, workspaceId, targetProjectId, createdBy, brief
 
 Gemini requires the existing private GEMINI_API_KEY, a bare model ID in GEMINI_MODEL, AI_PROVIDER=gemini and GEMINI_FREE_TIER_CONFIRMED=true. Confirmation is an explicit operational acknowledgement after reviewing current pricing and the project's billing tier, not a guarantee inferred from an API key. No billing, paid fallback, grounding, tools, image generation, automatic retries or external execution is enabled.
 
-On 2026-11-06 the existing key's SDK model listing included stable **gemini-3.8-flash** with generateContent. [Current pricing](https://ai.google.dev/gemini-api/docs/pricing#gemini-3.8-flash) lists standard input/output as free-tier eligible. The owner confirmed AI Studio shows no billing account and no payment method. This replaced an assumption that the older 2.5 candidate remained the appropriate current model. **The one actual generation returned HTTP 503 AI_UNAVAILABLE; no valid Gemini proposal/work items were created. Live Gemini generation is not verified.** Model availability/listing, offline SDK tests and a real generation result are separate evidence.
+On 2026-11-06 the existing key's SDK model listing included stable **gemini-3.8-flash** with generateContent. [Current pricing](https://ai.google.dev/gemini-api/docs/pricing#gemini-3.8-flash), checked again during repair, lists standard input/output as free-tier eligible. The owner confirmed AI Studio shows no billing account and no payment method. The original generation returned application 503 AI_UNAVAILABLE with an unknown upstream cause. After correcting the SDK request, **one newly authorized live request returned observed upstream HTTP 504 DEADLINE_EXCEEDED and application 504 AI_TIMEOUT**. Neither created a proposal or work items. **Live Gemini generation remains unverified; Phase 5 is INCOMPLETE.** Model listing, offline SDK tests and actual generation are separate evidence.
+
+The adapter omits `candidateCount`: Google's [3.8 migration guide](https://ai.google.dev/gemini-api/docs/whats-new-gemini-3.8) identifies it as unsupported in Gemini 3 and later. SDK 3.0.0 uses the stable `/v1/models/<configured-model>:generateContent` endpoint. The retained `responseMimeType: application/json` and `responseJsonSchema` are checked against the [GenerateContent reference](https://ai.google.dev/api/generate-content) and real-SDK/mocked-HTTP tests. No sampling overrides, tools, grounding or thought summaries. Thinking remains at the model default; thinking and output share the existing 8192-token cap. No model-specific thinking override or increased deadline was introduced.
 
 Free-tier content may be used to improve Google's products; send only synthetic/non-confidential demo content. Quotas are model/project specific and can vary; do not assume a fixed RPM from examples. See [pricing/data use](https://ai.google.dev/gemini-api/docs/pricing), [current rate limits](https://ai.google.dev/gemini-api/docs/rate-limits) and [structured-output semantics](https://ai.google.dev/gemini-api/docs/structured-output). The application never fetches another tenant's records for a generation prompt: context contains only the authorized caller's submitted brief and fixed versioned instructions.
 
@@ -585,19 +587,24 @@ npm.cmd start -- --hostname 127.0.0.1
 npm.cmd run test:live:phase5
 ```
 
-For a deliberately authorized single Gemini smoke, stop that server first, then start it with temporary non-secret settings. The existing key is loaded privately; never put it on the command line:
+For a separately authorized single Gemini diagnostic smoke, stop that server first, then start development mode with temporary non-secret settings. The repair's one-call allowance has already been consumed; the following is a reproduction command, not permission for another call. The existing key is loaded privately; never put it on the command line:
 
 ```powershell
 $env:AI_PROVIDER = 'gemini'
 $env:GEMINI_MODEL = 'gemini-3.8-flash'
 $env:GEMINI_FREE_TIER_CONFIRMED = 'true'
-npm.cmd start -- --hostname 127.0.0.1
+$env:AI_PROVIDER_DIAGNOSTICS = 'true'
+npm.cmd run dev -- --hostname 127.0.0.1
 # Separate terminal, same selected model:
 $env:GEMINI_MODEL = 'gemini-3.8-flash'
 npm.cmd run test:live:gemini
 ```
 
 Recheck model pricing/access and Free/no-billing status before future runs. `test:live:gemini` makes exactly one generation POST per invocation, reports failure with a nonzero exit, writes result-only evidence under ignored `.local/phase5-gemini-result.json`, never retries/switches models, and never approves a real Gemini proposal automatically. Successful synthetic pending proposals remain available for review; the actual attempt in this run created only a failed quota-ledger record. No private environment file is rewritten. There are no live AI calls in ordinary unit/integration suites or prior-phase regression commands.
+
+Diagnostics require both `NODE_ENV=development` (set by `next dev`) and `AI_PROVIDER_DIAGNOSTICS=true`. Production and ordinary tests emit none. The server prints only `AI_PROVIDER_DIAGNOSTIC` and four selected fields: closed `label`, numeric/null `upstreamHttpStatus`, allowlisted/null `apiCategory`, and `elapsedMs`. No exception message/stack, URL, request/response body, headers, key, token, actor ID or private environment value is logged or returned. Diagnostics are not an API response or database column. A broken diagnostic sink cannot change generation behavior.
+
+Only our HTTPS transport observing a Response establishes upstream status. Actual 503 is `upstream_unavailable`; 400/422 invalid request, 401 authentication, 403 permission, 429 quota and 408/504 deadline have distinct labels. Known transport machine codes distinguish DNS, TLS and connection failures; unknown fetch failures remain `network_or_fetch`, without claiming HTTP 503. SDK/transport configuration, response byte limits/JSON/envelope and strict plan validation have separate labels. Malformed/oversize error bodies cannot erase an already observed non-2xx status. Public errors remain generic. The timeout can come from our abort, the upstream deadline or a stale reservation; a client 504 alone cannot distinguish them without this private development evidence.
 
 ### Strict proposed-plan contract
 
@@ -646,19 +653,19 @@ Generation reserves in PostgreSQL under workspace/current authority, then a sing
 
 Successes and failures count; invalid/unauthorized requests before reservation do not. Mock attempts do not consume Gemini budgets. Expired reservations are failed under lock on the next authorized reservation. The partial unique workspace reservation index and actor lock work across server instances. The limiter is not an in-memory Map. Generation POST is not idempotent: do not automatically retry it; each accepted attempt can create a new pending proposal, never work items.
 
-| Error                      | HTTP | Meaning                                                                |
-| -------------------------- | ---- | ---------------------------------------------------------------------- |
-| AI_NOT_CONFIGURED          | 503  | Missing/invalid model/key/provider config or free-tier acknowledgement |
-| AI_MODEL_UNAVAILABLE       | 503  | Configured model unavailable                                           |
-| AI_UNAVAILABLE             | 503  | Provider/network generation unavailable; raw cause is withheld         |
-| AI_TIMEOUT                 | 504  | Bounded generation deadline or expired reservation                     |
-| AI_QUOTA_EXCEEDED          | 429  | Provider quota exhaustion                                              |
-| AI_RATE_LIMITED            | 429  | Durable user/workspace budget exhausted                                |
-| AI_BUSY                    | 429  | Another generation holds the workspace slot                            |
-| AI_INVALID_RESPONSE        | 502  | Empty, truncated, malformed, oversized or semantically invalid output  |
-| PROPOSAL_INVALID           | 409  | Stored plan/version/mapping cannot be safely applied                   |
-| PROPOSAL_NOT_PENDING       | 409  | Conflicting terminal decision                                          |
-| TARGET_PROJECT_UNSUPPORTED | 422  | New-project planning only                                              |
+| Error                      | HTTP | Meaning                                                               |
+| -------------------------- | ---- | --------------------------------------------------------------------- |
+| AI_NOT_CONFIGURED          | 503  | Missing config/Free acknowledgement, or upstream 400/422/401/403      |
+| AI_MODEL_UNAVAILABLE       | 503  | Configured model unavailable                                          |
+| AI_UNAVAILABLE             | 503  | Provider/network generation unavailable; raw cause is withheld        |
+| AI_TIMEOUT                 | 504  | Bounded generation deadline or expired reservation                    |
+| AI_QUOTA_EXCEEDED          | 429  | Provider quota exhaustion                                             |
+| AI_RATE_LIMITED            | 429  | Durable user/workspace budget exhausted                               |
+| AI_BUSY                    | 429  | Another generation holds the workspace slot                           |
+| AI_INVALID_RESPONSE        | 502  | Empty, truncated, malformed, oversized or semantically invalid output |
+| PROPOSAL_INVALID           | 409  | Stored plan/version/mapping cannot be safely applied                  |
+| PROPOSAL_NOT_PENDING       | 409  | Conflicting terminal decision                                         |
+| TARGET_PROJECT_UNSUPPORTED | 422  | New-project planning only                                             |
 
 All errors use the existing safe error envelope without provider bodies, secrets or stack traces. Provider failures leave ordinary CRUD functional. There are no automatic SDK retries or paid fallbacks.
 
@@ -677,7 +684,9 @@ Approval returns `{ data: { proposalId, status: "approved", alreadyApplied: fals
 
 `test:live:phase5` passed **90 actual HTTP checks plus 24 anonymous/A/B Data API denials** and direct scoped SQL against production Next.js and real Supabase Auth. Planning was explicitly MockProvider. Result-only evidence lives in ignored `.local/phase5-live-result.json`. Interrupted runs can retain clearly labeled synthetic fixtures. The first run exposed an invalid column in the Data API test body; the corrected valid table-specific payloads prove real privilege denial. No prior test was weakened. Actual database concurrency/rollback proof is the separate isolated SQL suite, not a claim that sequential live HTTP proves independent transaction overlap.
 
-The single real Gemini attempt returned **503 AI_UNAVAILABLE** and was safely recorded as failed; no pending proposal/work item was created and no retry was performed. An offline test separately exercises the real SDK request/response code over a mocked HTTP transport. This is adapter evidence, not successful live Gemini generation. The exact upstream cause was not available through the redacted API contract; quota, regional restriction or outage is not asserted without evidence. Complete that live acceptance gate before progressing beyond Phase 5.
+Repair verification passed **350 offline units**, **146 real isolated SQL cases**, production build, lint, types and formatting. The existing production mock workflow reran with **90 HTTP checks plus 24 Data API denials**, including current-role/tenant checks, audits and Phase 4 guards. Prior Auth/workspace/bearer/cookie/CSRF/Data API smoke also passed. Independent SQL concurrency, atomic rollback and repeat-approval tests remain intact; these are not inferred from sequential HTTP.
+
+At **2026-11-06 19:09:24 IST** (`13:39:24.502Z`), the single newly authorized live Gemini attempt returned **observed upstream 504 DEADLINE_EXCEEDED**, label `timeout`, **18621 ms** in the provider, and application **504 AI_TIMEOUT**. Scoped SQL verified one failed Gemini/model attempt, zero proposals; HTTP/SQL verified zero projects/tasks/dependencies. The prior application 503 remains historically unclassified. No provider overload, configuration failure, quota restriction or successful generation is inferred from the new deadline. No retry, alternate model or billing change occurred. Safe diagnostic evidence is ignored at `.local/phase5-repair-diagnostic.json`; no raw provider body is retained. Why completion exceeded the bounded provider deadline remains unresolved. Another live attempt requires separate authorization. **Phase 5 remains INCOMPLETE; do not start Phase 6.**
 
 ## Real verification and token expiry
 

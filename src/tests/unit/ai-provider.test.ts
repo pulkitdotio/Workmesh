@@ -331,10 +331,10 @@ describe("provider configuration, failures and bounded transport (mocked Gemini)
         responseMimeType: "application/json",
         responseJsonSchema: planJsonSchema,
         maxOutputTokens: GENERATION_LIMITS.maxOutputTokens,
-        candidateCount: 1,
       },
     });
     expect(request.config.tools).toBeUndefined();
+    expect(request.config.candidateCount).toBeUndefined();
     expect(JSON.stringify(request)).not.toContain("private");
   });
   it("runs the real SDK request/response adapter over a fully offline HTTP transport", async () => {
@@ -370,15 +370,36 @@ describe("provider configuration, failures and bounded transport (mocked Gemini)
       RequestInfo | URL,
       RequestInit,
     ];
-    expect(String(input)).toContain("generativelanguage.googleapis.com");
+    expect(String(input)).toBe(
+      "https://generativelanguage.googleapis.com/v1/models/verified-flash:generateContent",
+    );
+    expect(init.method).toBe("POST");
+    expect(init.redirect).toBe("error");
+    expect(init.signal).toBeInstanceOf(AbortSignal);
     const body = JSON.parse(String(init.body));
     expect(body).toMatchObject({
       generationConfig: {
         responseMimeType: "application/json",
         responseJsonSchema: planJsonSchema,
         maxOutputTokens: 8192,
-        candidateCount: 1,
       },
+    });
+    expect(Object.keys(body).sort()).toEqual([
+      "contents",
+      "generationConfig",
+      "systemInstruction",
+    ]);
+    expect(Object.keys(body.generationConfig).sort()).toEqual([
+      "maxOutputTokens",
+      "responseJsonSchema",
+      "responseMimeType",
+    ]);
+    expect(body.contents).toEqual([
+      { role: "user", parts: [{ text: planUserPrompt("Synthetic fixture") }] },
+    ]);
+    expect(body.systemInstruction).toEqual({
+      role: "user",
+      parts: [{ text: PLAN_SYSTEM_PROMPT }],
     });
   });
   it.each([

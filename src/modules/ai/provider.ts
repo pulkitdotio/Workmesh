@@ -28,6 +28,8 @@ export function mapProviderError(error: unknown): ApiError {
   if (status === 404) return new ApiError("AI_MODEL_UNAVAILABLE");
   if (status === 401 || status === 403)
     return new ApiError("AI_NOT_CONFIGURED");
+  if (status === 400 || status === 422)
+    return new ApiError("AI_NOT_CONFIGURED");
   if (status === 408 || status === 504) return new ApiError("AI_TIMEOUT");
   return new ApiError("AI_UNAVAILABLE");
 }
