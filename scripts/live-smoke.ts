@@ -3,6 +3,7 @@ import assert from "node:assert/strict";
 import { readFile } from "node:fs/promises";
 import { createServerClient } from "@supabase/ssr";
 import { loadTestEnvironment } from "./lib/test-env";
+import { liveIdentities } from "./lib/live-identities";
 import { and, eq } from "drizzle-orm";
 import { authenticate } from "../src/lib/auth/server";
 import { getDatabase } from "../src/lib/db/client";
@@ -13,10 +14,12 @@ nextEnv.loadEnvConfig(process.cwd(), true, { info() {}, error() {} });
 loadTestEnvironment();
 
 async function main() {
-  const tokens = [
-    process.env.TEST_USER_A_ACCESS_TOKEN,
-    process.env.TEST_USER_B_ACCESS_TOKEN,
-  ];
+  const tokens = process.argv.includes("--sign-in")
+    ? (await liveIdentities()).map((identity) => identity.token)
+    : [
+        process.env.TEST_USER_A_ACCESS_TOKEN,
+        process.env.TEST_USER_B_ACCESS_TOKEN,
+      ];
   if (tokens.some((token) => !token)) {
     console.error(
       "NOT RUN: configure two distinct real users with npm run auth:test-login or ignored .env.test.local. Never paste tokens in chat.",
@@ -139,6 +142,7 @@ async function main() {
       "workspaces",
       "workspace_memberships",
       "audit_events",
+      "workspace_invitations",
     ]) {
       const url = new URL(
         `/rest/v1/${table}?select=*`,

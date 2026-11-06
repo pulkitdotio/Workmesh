@@ -14,6 +14,11 @@ import { InvitationService } from "@/modules/invitations/service";
 import { generateInvitationToken } from "@/modules/invitations/token";
 
 const testUrl = process.env.TEST_DATABASE_URL;
+function sqlState(error: unknown): string | undefined {
+  if (!error || typeof error !== "object") return;
+  if ("code" in error) return String(error.code);
+  return "cause" in error ? sqlState(error.cause) : undefined;
+}
 const actor = (): AuthenticatedActor =>
   ({ userId: randomUUID(), method: "bearer" }) as AuthenticatedActor;
 let pool: Pool;
@@ -69,6 +74,80 @@ async function rawInvite(
   return { ...row!, token };
 }
 
+async function committedFixture(
+  run: (
+    a: AuthenticatedActor,
+    b: AuthenticatedActor,
+    workspaceId: string,
+  ) => Promise<void>,
+) {
+  const a = actor(),
+    b = actor();
+  let workspaceId: string | undefined;
+  try {
+    for (const user of [a, b]) {
+      await pool.query("insert into auth.users(id) values ($1)", [user.userId]);
+      await db.insert(schema.profiles).values({ userId: user.userId });
+    }
+    workspaceId = (
+      await services(db).ws.create(a, {
+        name: "Phase2 concurrent administration synthetic",
+      })
+    ).id;
+    await run(a, b, workspaceId);
+  } finally {
+    if (workspaceId) {
+      await db
+        .delete(schema.workspaceInvitations)
+        .where(eq(schema.workspaceInvitations.workspaceId, workspaceId));
+      await db
+        .delete(schema.workspaces)
+        .where(eq(schema.workspaces.id, workspaceId));
+    }
+    for (const user of [a, b]) {
+      await db
+        .delete(schema.profiles)
+        .where(eq(schema.profiles.userId, user.userId));
+      await pool.query("delete from auth.users where id=$1", [user.userId]);
+    }
+  }
+}
+
+async function concurrentAtWorkspace(
+  workspaceId: string,
+  operations: (() => Promise<unknown>)[],
+) {
+  const blocker = await pool.connect();
+  let pending: Promise<PromiseSettledResult<unknown>[]> | undefined;
+  try {
+    await blocker.query("begin");
+    await blocker.query(
+      "select id from public.workspaces where id=$1 for update",
+      [workspaceId],
+    );
+    pending = Promise.allSettled(operations.map((operation) => operation()));
+    let waiting = 0;
+    const deadline = Date.now() + 4000;
+    while (waiting < operations.length && Date.now() < deadline) {
+      await blocker.query("select pg_stat_clear_snapshot()");
+      waiting = (
+        await blocker.query(
+          "select count(*)::int as count from pg_stat_activity where application_name='ai-work-os-phase2-integration' and pid<>pg_backend_pid() and wait_event_type='Lock'",
+        )
+      ).rows[0].count;
+      if (waiting < operations.length)
+        await new Promise((resolve) => setTimeout(resolve, 20));
+    }
+    expect(waiting).toBe(operations.length);
+    await blocker.query("commit");
+    return await pending;
+  } finally {
+    await blocker.query("rollback");
+    blocker.release();
+    await pending;
+  }
+}
+
 describe.skipIf(!testUrl)(
   "Phase 2 real isolated PostgreSQL transactions",
   () => {
@@ -106,6 +185,195 @@ describe.skipIf(!testUrl)(
       if (pool) await pool.end();
     });
 
+    it("does not consume an invite or retain a bootstrapped profile when membership insertion fails", async () =>
+      fixture(async ({ tx, a, b }) => {
+        const { ws, invites } = services(tx);
+        const w = await ws.create(a, { name: "Phase2 membership failure" });
+        const invitation = await invites.create(a, w.id, { role: "member" });
+        await tx
+          .delete(schema.profiles)
+          .where(eq(schema.profiles.userId, b.userId));
+        // Validate deferred owner events before installing this test-only check.
+        await tx.execute(sql`set constraints all immediate`);
+        await tx.execute(
+          sql`alter table public.workspace_memberships add constraint phase2_test_member_failure check (user_id <> ${sql.raw("'" + b.userId + "'::uuid")}) not valid`,
+        );
+        await expect(
+          invites.accept(b, { token: invitation.token }),
+        ).rejects.toMatchObject({ code: "CONFLICT" });
+        expect(
+          (await tx.select().from(schema.workspaceInvitations))[0]!.usesCount,
+        ).toBe(0);
+        expect(
+          await tx
+            .select()
+            .from(schema.profiles)
+            .where(eq(schema.profiles.userId, b.userId)),
+        ).toHaveLength(0);
+        expect(
+          await new WorkspaceRepository(tx).membership(b.userId, w.id),
+        ).toBeNull();
+        expect(
+          await tx
+            .select()
+            .from(schema.auditEvents)
+            .where(eq(schema.auditEvents.action, "invitation.redeemed")),
+        ).toHaveLength(0);
+      }));
+
+    it("serializes simultaneous role updates and duplicate removals without losing the owner", async () =>
+      committedFixture(async (a, b, id) => {
+        const { ws, invites } = services(db);
+        const invite = await invites.create(a, id, { role: "member" });
+        await invites.accept(b, { token: invite.token });
+        const changes = await concurrentAtWorkspace(id, [
+          () => ws.changeRole(a, id, b.userId, { role: "viewer" }),
+          () => ws.changeRole(a, id, b.userId, { role: "admin" }),
+        ]);
+        expect(changes.every((result) => result.status === "fulfilled")).toBe(
+          true,
+        );
+        const events = await db
+          .select()
+          .from(schema.auditEvents)
+          .where(
+            and(
+              eq(schema.auditEvents.workspaceId, id),
+              eq(schema.auditEvents.action, "membership.role_changed"),
+            ),
+          );
+        expect(events).toHaveLength(2);
+        const initial = events.find(
+          (event) => event.metadata.previousRole === "member",
+        )!;
+        const terminal = events.find((event) => event !== initial)!;
+        expect(terminal.metadata.previousRole).toBe(initial.metadata.role);
+        expect((await ws.get(b, id)).role).toBe(terminal.metadata.role);
+        const removed = await concurrentAtWorkspace(id, [
+          () => ws.removeMember(a, id, b.userId),
+          () => ws.removeMember(a, id, b.userId),
+        ]);
+        expect(
+          removed.filter((result) => result.status === "fulfilled"),
+        ).toHaveLength(1);
+        expect(
+          (
+            removed.find(
+              (result) => result.status === "rejected",
+            ) as PromiseRejectedResult
+          ).reason,
+        ).toMatchObject({ code: "NOT_FOUND" });
+        expect(await ws.get(a, id)).toMatchObject({ role: "owner" });
+        expect(
+          await db
+            .select()
+            .from(schema.auditEvents)
+            .where(
+              and(
+                eq(schema.auditEvents.workspaceId, id),
+                eq(schema.auditEvents.action, "membership.removed"),
+              ),
+            ),
+        ).toHaveLength(1);
+      }));
+
+    it.each(["revoke", "deactivate"])(
+      "serializes redemption racing with %s",
+      async (operation) =>
+        committedFixture(async (a, b, id) => {
+          const { ws, invites } = services(db);
+          const invite = await invites.create(a, id, { role: "member" });
+          const results = await concurrentAtWorkspace(id, [
+            () =>
+              operation === "revoke"
+                ? invites.revoke(a, id, invite.id)
+                : invites.deactivate(a, id),
+            () => invites.accept(b, { token: invite.token }),
+          ]);
+          expect(results[0]!.status).toBe("fulfilled");
+          const joined = results[1]!.status === "fulfilled";
+          if (!joined)
+            expect((results[1] as PromiseRejectedResult).reason).toMatchObject({
+              code: "INVITATION_UNAVAILABLE",
+            });
+          const row = (
+            await db
+              .select()
+              .from(schema.workspaceInvitations)
+              .where(eq(schema.workspaceInvitations.id, invite.id))
+          )[0]!;
+          expect(row.revokedAt).toBeInstanceOf(Date);
+          expect(row.usesCount).toBe(joined ? 1 : 0);
+          expect(
+            await db
+              .select()
+              .from(schema.workspaceMemberships)
+              .where(
+                and(
+                  eq(schema.workspaceMemberships.workspaceId, id),
+                  eq(schema.workspaceMemberships.userId, b.userId),
+                ),
+              ),
+          ).toHaveLength(joined ? 1 : 0);
+          await expect(
+            invites.accept(b, { token: invite.token }),
+          ).rejects.toMatchObject({ code: "INVITATION_UNAVAILABLE" });
+          if (operation === "deactivate")
+            await expect(ws.get(b, id)).rejects.toMatchObject({
+              code: "NOT_FOUND",
+            });
+        }),
+    );
+
+    it("rejects an invitation that expires while waiting for the workspace lock", async () =>
+      committedFixture(async (a, b, id) => {
+        const { token, tokenHash } = generateInvitationToken();
+        const [invite] = await db
+          .insert(schema.workspaceInvitations)
+          .values({
+            workspaceId: id,
+            createdBy: a.userId,
+            role: "member",
+            tokenHash,
+            expiresAt: new Date(Date.now() + 1000),
+          })
+          .returning();
+        const blocker = await pool.connect();
+        let pending: Promise<PromiseSettledResult<unknown>[]> | undefined;
+        try {
+          await blocker.query("begin");
+          await blocker.query(
+            "select id from public.workspaces where id=$1 for update",
+            [id],
+          );
+          pending = Promise.allSettled([
+            services(db).invites.accept(b, { token }),
+          ]);
+          // Advance real wall time only; transaction now() would still precede expiry.
+          await blocker.query("select pg_sleep(1.2)");
+          await blocker.query("commit");
+          const results = await pending;
+          expect((results[0] as PromiseRejectedResult).reason).toMatchObject({
+            code: "INVITATION_UNAVAILABLE",
+          });
+          expect(
+            (
+              await db
+                .select()
+                .from(schema.workspaceInvitations)
+                .where(eq(schema.workspaceInvitations.id, invite!.id))
+            )[0]!.usesCount,
+          ).toBe(0);
+          expect(
+            await new WorkspaceRepository(db).membership(b.userId, id),
+          ).toBeNull();
+        } finally {
+          await blocker.query("rollback");
+          blocker.release();
+          await pending;
+        }
+      }));
+
     it("stores only a unique hash, safe projections, bounded roles/usage, and real foreign keys", async () =>
       fixture(async ({ tx, a }) => {
         const { ws, invites } = services(tx);
@@ -140,7 +408,15 @@ describe.skipIf(!testUrl)(
                 ...change,
               } as typeof schema.workspaceInvitations.$inferInsert),
             ),
-          ).rejects.toBeDefined();
+          ).rejects.toSatisfy(
+            (error: unknown) =>
+              sqlState(error) ===
+              ("workspaceId" in change
+                ? "23503"
+                : change.tokenHash === rows[0]!.tokenHash
+                  ? "23505"
+                  : "23514"),
+          );
         }
       }));
 
@@ -236,7 +512,7 @@ describe.skipIf(!testUrl)(
               role: "admin",
             }),
           ),
-        ).rejects.toBeDefined();
+        ).rejects.toSatisfy((error: unknown) => sqlState(error) === "23505");
       }));
 
     it("enforces member/viewer/admin roles and protects owner at service AND SQL boundaries", async () =>
@@ -289,7 +565,7 @@ describe.skipIf(!testUrl)(
                   .where(where);
               await sub.execute(sql`set constraints all immediate`);
             }),
-          ).rejects.toBeDefined();
+          ).rejects.toSatisfy((error: unknown) => sqlState(error) === "23514");
         await ws.removeMember(a, w.id, b.userId);
         await expect(ws.get(b, w.id)).rejects.toMatchObject({
           code: "NOT_FOUND",
@@ -479,7 +755,7 @@ describe.skipIf(!testUrl)(
                 sql`select * from public.workspace_invitations`,
               );
             }),
-          ).rejects.toBeDefined();
+          ).rejects.toSatisfy((error: unknown) => sqlState(error) === "42501");
         await tx.execute(
           sql`grant select on public.workspace_invitations to authenticated`,
         );

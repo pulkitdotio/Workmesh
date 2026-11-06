@@ -1,6 +1,6 @@
 # AI Work OS
 
-A backend-first, multi-tenant team workspace being built one phase at a time. Phase 1 adds verified Supabase authentication, PostgreSQL foundations and workspace APIs. Project/task management and AI proposals remain future work. No designed frontend exists.
+A backend-first, multi-tenant team workspace being built one phase at a time. Phase 2 adds workspace administration, membership roles and secure invitations to the verified Supabase foundation. Project/task management and AI proposals remain future work. No designed frontend exists.
 
 ## Stack and prerequisites
 
@@ -45,29 +45,31 @@ Never log configuration objects. `.env*` is ignored except `.env.example`; `.loc
 
 ## Commands
 
-| Command                          | Purpose                                                                          |
-| -------------------------------- | -------------------------------------------------------------------------------- |
-| `npm run dev`                    | Local development server                                                         |
-| `npm run build`                  | Production build                                                                 |
-| `npm start`                      | Run the production build                                                         |
-| `npm run lint`                   | ESLint, zero warnings                                                            |
-| `npm run typecheck`              | Generate route types, then strict TypeScript check                               |
-| `npm test`                       | Run unit tests once                                                              |
-| `npm run test:watch`             | Watch unit tests                                                                 |
-| `npm run test:integration`       | Run PostgreSQL tests only with a guarded local `TEST_DATABASE_URL`               |
-| `npm run test:integration:local` | Start temporary portable PostgreSQL and run real tests (Windows x64)             |
-| `npm run db:generate`            | Generate offline reviewed migrations                                             |
-| `npm run db:inspect`             | Read-only target/history preflight                                               |
-| `npm run db:migrate -- --apply`  | Apply reviewed migrations to the matched project                                 |
-| `npm run db:verify`              | Verify constraints, RLS and effective Data API privileges                        |
-| `npm run auth:test-setup`        | Provision/reuse two synthetic users with an authorized Admin API key and sign in |
-| `npm run auth:test-login`        | Optional interactive sign-in for two existing test users                         |
-| `npm run test:live`              | Real HTTP/Auth/tenant/cookie/Data API smoke tests                                |
-| `npm run test:expiry -- --wait`  | Verify genuine issued-token rejection after natural expiry                       |
-| `npm run format`                 | Format owned code/docs, preserving owner specs and private env files             |
-| `npm run format:check`           | Check formatting                                                                 |
+| Command                          | Purpose                                                                            |
+| -------------------------------- | ---------------------------------------------------------------------------------- |
+| `npm run dev`                    | Local development server                                                           |
+| `npm run build`                  | Production build                                                                   |
+| `npm start`                      | Run the production build                                                           |
+| `npm run lint`                   | ESLint, zero warnings                                                              |
+| `npm run typecheck`              | Generate route types, then strict TypeScript check                                 |
+| `npm test`                       | Run unit tests once                                                                |
+| `npm run test:watch`             | Watch unit tests                                                                   |
+| `npm run test:integration`       | Run PostgreSQL tests only with a guarded local `TEST_DATABASE_URL`                 |
+| `npm run test:integration:local` | Start temporary portable PostgreSQL and run real tests (Windows x64)               |
+| `npm run db:generate`            | Generate offline reviewed migrations                                               |
+| `npm run db:inspect`             | Read-only target/history preflight                                                 |
+| `npm run db:migrate -- --apply`  | Apply reviewed migrations to the matched project                                   |
+| `npm run db:verify`              | Verify constraints, RLS and effective Data API privileges                          |
+| `npm run auth:test-setup`        | Provision/reuse two synthetic users with an authorized Admin API key and sign in   |
+| `npm run auth:test-login`        | Optional interactive sign-in for two existing test users                           |
+| `npm run test:live`              | Real HTTP/Auth/tenant/cookie/Data API smoke tests                                  |
+| `npm run test:live -- --sign-in` | Same regression smoke with in-memory sign-in of existing synthetic users           |
+| `npm run test:live:phase2`       | Real two-user collaboration, invitations, roles, deletion and security walkthrough |
+| `npm run test:expiry -- --wait`  | Verify genuine issued-token rejection after natural expiry                         |
+| `npm run format`                 | Format owned code/docs, preserving owner specs and private env files               |
+| `npm run format:check`           | Check formatting                                                                   |
 
-Run lint, typecheck, unit tests, formatting check, and build before commits. Unit tests mock service boundaries; they are not proof of PostgreSQL or live Auth behavior. The six database integration cases run against a distinct local database and roll back fixtures. The live smoke test uses real user tokens and retains only clearly labeled synthetic workspaces. Read the test instructions before execution; no integration reset targets Supabase.
+Run lint, typecheck, unit tests, formatting check, and build before commits. Unit tests mock service boundaries; they are not proof of PostgreSQL or live Auth behavior. Database integration tests use a distinct local database, rollback ordinary fixtures, and clean only their generated IDs for committed concurrency fixtures. Live tests use genuine user sessions and clearly labeled synthetic workspaces. The Phase 2 walkthrough soft-deletes its collaboration workspace and retains audit history. Read the test instructions before execution; no integration reset targets Supabase.
 
 No GitHub Actions workflow is enabled: this private repository has a strict zero-cost budget and its free allowance/billing controls have not been verified. See `docs/DECISIONS.md`.
 
@@ -75,7 +77,7 @@ No GitHub Actions workflow is enabled: this private repository has a strict zero
 
 ```text
 app/
-  api/{health,me,workspaces}/route.ts
+  api/{health,me,workspaces,invitations}/.../route.ts
   layout.tsx, page.tsx        # plain server-rendered placeholder
 src/
   lib/
@@ -84,6 +86,7 @@ src/
     auth/, db/, security/    # verified identity, schema/client, scoped permissions
   modules/
     workspaces/              # service, scoped repository, schemas
+    invitations/             # hashed capabilities, transactional redemption
     ai/                      # reserved provider location
                              # domain services/repositories go in modules/<domain>/
   tests/
@@ -99,6 +102,6 @@ docs/
   API_USAGE.md
 ```
 
-Routes verify identity, validate input and call domain services. Domain services enforce membership permissions before scoped resource access; repositories bind actor/workspace predicates. Workspace creation, owner membership and audit insertion share one transaction. Direct privileged SQL can bypass RLS, so service/repository isolation is independently tested. The Data API is default-deny for all four application tables. API failures contain safe codes/messages, `details: null`, and a request ID; private responses use `Cache-Control: private, no-store`.
+Routes verify identity, validate input and call domain services. Domain services enforce membership permissions before scoped resource access; repositories bind actor/workspace predicates. Workspace mutations lock the active workspace and recheck current permissions in the same transaction as audit insertion. Invitation redemption locks and conditionally consumes the hashed capability with its new membership. Soft deletion closes access while preserving owner and audit records. Direct privileged SQL can bypass RLS, so service/repository isolation is independently tested. The Data API is default-deny for all five application tables. API failures contain safe codes/messages, `details: null`, and a request ID; private responses use `Cache-Control: private, no-store`.
 
-Read the root specifications and `docs/PROGRESS.md` for actual verification status. Stop after Phase 1; invitations/member management, tasks, AI, RAG, deployment and designed UI require later phase-specific requests.
+Read the root specifications and `docs/PROGRESS.md` for actual verification status. Stop after Phase 2; projects/tasks, AI, RAG, deployment and designed UI require later phase-specific requests.
