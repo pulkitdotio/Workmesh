@@ -14,6 +14,28 @@ const errors = {
     status: 409,
     message: "The request conflicts with the current state.",
   },
+  DEPENDENCY_SELF: { status: 409, message: "A task cannot depend on itself." },
+  DEPENDENCY_EXISTS: { status: 409, message: "The dependency already exists." },
+  DEPENDENCY_CYCLE: {
+    status: 409,
+    message: "The dependency would create a cycle.",
+  },
+  PREREQUISITE_INCOMPLETE: {
+    status: 409,
+    message: "A completed task must have completed prerequisites.",
+  },
+  DEPENDENT_COMPLETED: {
+    status: 409,
+    message: "Reopen completed dependents before reopening this prerequisite.",
+  },
+  GRAPH_INVALID: {
+    status: 409,
+    message: "The stored graph is inconsistent and cannot be analyzed.",
+  },
+  GRAPH_LIMIT_EXCEEDED: {
+    status: 422,
+    message: "The graph or its risk evidence exceeds the supported limits.",
+  },
   INVITATION_UNAVAILABLE: {
     status: 422,
     message: "The invitation cannot be used.",

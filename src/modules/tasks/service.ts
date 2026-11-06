@@ -9,6 +9,8 @@ import { ProjectRepository } from "@/modules/projects/repository";
 import { TaskRepository } from "./repository";
 import { createTaskSchema, updateTaskSchema, taskListSchema } from "./schemas";
 import { completionChange, taskUpdateAudits } from "./lifecycle";
+import { DependencyRepository } from "@/modules/dependency-graph/repository";
+import { validateStatusChange } from "@/modules/dependency-graph/engine";
 
 const idsSchema = z.strictObject({
   workspaceId: z.uuid(),
@@ -127,6 +129,21 @@ export class TaskService {
             throw new ApiError("INVALID_ASSIGNEE");
           const audits = taskUpdateAudits(before, values);
           if (!audits.length) return before;
+          if (
+            values.status !== undefined &&
+            values.status !== before.status &&
+            (values.status === "done" || before.status === "done")
+          ) {
+            const conflicts = await new DependencyRepository(
+              repository.db,
+            ).statusConflicts(scope, ids.projectId, target);
+            validateStatusChange(
+              before.status,
+              values.status,
+              conflicts.incompletePrerequisite,
+              conflicts.completedDependent,
+            );
+          }
           const task = await tasks.update(
             scope,
             ids.projectId,
@@ -161,9 +178,10 @@ export class TaskService {
           await new ProjectRepository(repository.db).get(scope, ids.projectId);
           const tasks = new TaskRepository(repository.db);
           await tasks.get(scope, ids.projectId, target);
-          await tasks.remove(scope, ids.projectId, target);
+          const counts = await tasks.remove(scope, ids.projectId, target);
           await repository.audit(scope, "task.deleted", "task", target, {
             projectId: ids.projectId,
+            ...counts,
           });
           return { id: target, deleted: true };
         },

@@ -2,7 +2,7 @@ import "server-only";
 import { and, asc, eq, gt, isNull, sql } from "drizzle-orm";
 import { ApiError } from "@/lib/api/errors";
 import type { DatabaseSession } from "@/lib/db/client";
-import { tasks } from "@/lib/db/schema";
+import { tasks, taskDependencies } from "@/lib/db/schema";
 import type { WorkspaceScope } from "@/lib/security/workspace";
 import { paginate } from "@/modules/workspaces/repository";
 import type { CreateTask, UpdateTask, TaskPage } from "./schemas";
@@ -92,6 +92,16 @@ export class TaskRepository {
     return row;
   }
   async remove(scope: WorkspaceScope, projectId: string, taskId: string) {
+    const [dependencies] = await this.db
+      .select({ count: sql<number>`count(*)::int` })
+      .from(taskDependencies)
+      .where(
+        and(
+          eq(taskDependencies.workspaceId, scope.workspaceId),
+          eq(taskDependencies.projectId, projectId),
+          sql`(${taskDependencies.prerequisiteTaskId} = ${taskId} or ${taskDependencies.dependentTaskId} = ${taskId})`,
+        ),
+      );
     const removed = await this.db
       .delete(tasks)
       .where(
@@ -103,5 +113,6 @@ export class TaskRepository {
       )
       .returning({ id: tasks.id });
     if (!removed.length) throw new ApiError("NOT_FOUND");
+    return { dependenciesDeleted: dependencies!.count };
   }
 }

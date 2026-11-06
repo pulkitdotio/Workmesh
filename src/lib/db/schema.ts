@@ -317,3 +317,55 @@ export const taskComments = pgTable(
     ),
   ],
 ).enableRLS();
+
+export const taskDependencies = pgTable(
+  "task_dependencies",
+  {
+    id: uuid("id").defaultRandom().primaryKey(),
+    workspaceId: uuid("workspace_id").notNull(),
+    projectId: uuid("project_id").notNull(),
+    prerequisiteTaskId: uuid("prerequisite_task_id").notNull(),
+    dependentTaskId: uuid("dependent_task_id").notNull(),
+    createdBy: uuid("created_by")
+      .notNull()
+      .references(() => profiles.userId, { onDelete: "restrict" }),
+    createdAt: timestamp("created_at", { withTimezone: true, mode: "date" })
+      .notNull()
+      .defaultNow(),
+  },
+  (t) => [
+    foreignKey({
+      name: "dependencies_prerequisite_scope_fk",
+      columns: [t.workspaceId, t.projectId, t.prerequisiteTaskId],
+      foreignColumns: [tasks.workspaceId, tasks.projectId, tasks.id],
+    }).onDelete("cascade"),
+    foreignKey({
+      name: "dependencies_dependent_scope_fk",
+      columns: [t.workspaceId, t.projectId, t.dependentTaskId],
+      foreignColumns: [tasks.workspaceId, tasks.projectId, tasks.id],
+    }).onDelete("cascade"),
+    check(
+      "dependencies_no_self",
+      sql`${t.prerequisiteTaskId} <> ${t.dependentTaskId}`,
+    ),
+    uniqueIndex("dependencies_edge_unique").on(
+      t.projectId,
+      t.prerequisiteTaskId,
+      t.dependentTaskId,
+    ),
+    index("dependencies_outgoing_idx").on(
+      t.workspaceId,
+      t.projectId,
+      t.prerequisiteTaskId,
+      t.dependentTaskId,
+    ),
+    index("dependencies_incoming_idx").on(
+      t.workspaceId,
+      t.projectId,
+      t.dependentTaskId,
+      t.prerequisiteTaskId,
+    ),
+    index("dependencies_scope_id_idx").on(t.workspaceId, t.projectId, t.id),
+    index("dependencies_created_by_idx").on(t.createdBy),
+  ],
+).enableRLS();

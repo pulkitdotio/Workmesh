@@ -1,8 +1,18 @@
 # Progress
 
+## Phase 4 — Dependency DAG and deterministic project risk
+
+Status: **IN PROGRESS — mandatory final live/regression checks pending** (2026-11-06).
+
+- Implemented task_dependencies, scoped paginated dependency APIs, concurrent-cycle protection, task completion/reopening guards and pure deterministic risk evidence. Reused workspace locks and verified roles; no UI/AI or later-phase implementation.
+- Local verification initially passed 232 offline tests and 95 real isolated PostgreSQL cases, including observed overlapping independent backends. Typecheck, lint and production build passed. Follow-up tests add stored-snapshot capacity/cascade-audit assertions; final counts will be recorded after execution.
+- Reviewed/applied 0004_phase4_dependency_graph.sql through guarded matching-project migration. Five migrations applied, zero pending; nine tables, 24 required indexes, constraints, default-deny RLS/grants and six restricted functions verified. Auth relation preserved.
+- Initial genuine two-user production API walkthrough passed 103 HTTP checks plus 12 independent Data API denials and SQL checks. Final cascade-audit build, all prior live regressions and remaining final quality gates are pending; no PASS claimed yet. Credentials remain ignored and unmodified.
+- Phase 5 is not started. Stop after the Phase 4 gates and verified commits/push.
+
 ## Phase 3 — Projects, tasks, comments and audit logging
 
-Status: **PASS — Phase 3 complete**, verified on 2026-11-06. Phase 4 has not started.
+Status: **PASS — Phase 3 complete**, verified on 2026-11-06 (historical boundary).
 
 - Added three constrained default-deny tables, immutable scopes, composite project/task/comment/assignment foreign keys, scoped CRUD/comment APIs and admin audit retrieval. Project/task hard deletion cascades children while retaining workspace audits; workspace deactivation remains soft and closes all new paths.
 - Task lifecycle, nullable patch handling, current-member assignment validation and transaction-based member-removal unassignment/audits are implemented under the existing workspace lock. Comments/audits use full-microsecond keyset cursors. All new operations retain verified Auth, role checks, no-cache responses, cookie CSRF, strict input and safe errors.

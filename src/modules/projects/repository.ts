@@ -2,7 +2,12 @@ import "server-only";
 import { and, asc, eq, gt, sql } from "drizzle-orm";
 import { ApiError } from "@/lib/api/errors";
 import type { DatabaseSession } from "@/lib/db/client";
-import { projects, tasks, taskComments } from "@/lib/db/schema";
+import {
+  projects,
+  tasks,
+  taskComments,
+  taskDependencies,
+} from "@/lib/db/schema";
 import type { WorkspaceScope } from "@/lib/security/workspace";
 import { paginate } from "@/modules/workspaces/repository";
 import type { CreateProject, UpdateProject, ProjectPage } from "./schemas";
@@ -69,6 +74,15 @@ export class ProjectRepository {
     return row;
   }
   async remove(scope: WorkspaceScope, projectId: string) {
+    const [dependencyCount] = await this.db
+      .select({ count: sql<number>`count(*)::int` })
+      .from(taskDependencies)
+      .where(
+        and(
+          eq(taskDependencies.workspaceId, scope.workspaceId),
+          eq(taskDependencies.projectId, projectId),
+        ),
+      );
     const [taskCount] = await this.db
       .select({ count: sql<number>`count(*)::int` })
       .from(tasks)
@@ -100,6 +114,7 @@ export class ProjectRepository {
     return {
       tasksDeleted: taskCount!.count,
       commentsDeleted: commentCount!.count,
+      dependenciesDeleted: dependencyCount!.count,
     };
   }
 }

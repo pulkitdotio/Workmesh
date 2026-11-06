@@ -18,6 +18,7 @@ const tables = [
   "projects",
   "tasks",
   "task_comments",
+  "task_dependencies",
 ];
 const requiredConstraints = [
   "profiles_user_id_users_id_fk",
@@ -49,6 +50,10 @@ const requiredConstraints = [
   "tasks_priority_valid",
   "tasks_completion_valid",
   "comments_body_valid",
+  "dependencies_no_self",
+  "dependencies_prerequisite_scope_fk",
+  "dependencies_dependent_scope_fk",
+  "task_dependencies_created_by_profiles_user_id_fk",
 ];
 const requiredIndexes = [
   "memberships_workspace_user_unique",
@@ -70,6 +75,11 @@ const requiredIndexes = [
   "tasks_created_by_idx",
   "comments_scope_created_idx",
   "comments_author_idx",
+  "dependencies_edge_unique",
+  "dependencies_outgoing_idx",
+  "dependencies_incoming_idx",
+  "dependencies_scope_id_idx",
+  "dependencies_created_by_idx",
 ];
 nextEnv.loadEnvConfig(process.cwd(), true, { info() {}, error() {} });
 
@@ -183,6 +193,7 @@ async function main() {
             "ai_work_immutable_identity",
             "ai_work_invitation_identity",
             "ai_work_item_identity",
+            "ai_dependency_identity",
           ],
         ],
       );
@@ -197,14 +208,14 @@ async function main() {
         ) &&
         constraints.rowCount === requiredConstraints.length &&
         indexes.rowCount === requiredIndexes.length &&
-        functions.rowCount === 5 &&
+        functions.rowCount === 6 &&
         functions.rows.every((r) => !r.anon_access && !r.authenticated_access);
       if (!safe)
         throw new ConnectionConfigError(
           "Database verification failed: expected constraints, indexes, RLS, or effective role privileges differ. No private values displayed.",
         );
       console.log(
-        "Verified eight tables, required constraints/indexes, RLS default deny, and effective anon/authenticated table/function privileges.",
+        "Verified nine tables, required constraints/indexes, RLS default deny, and effective anon/authenticated table/function privileges.",
       );
     }
   } finally {
