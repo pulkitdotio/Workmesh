@@ -111,3 +111,8 @@ Status: **PASS — Phase 0 complete**, verified on 2026-11-05.
 - No migrations, external service operations, authentication, AI adapters, tasks, queue, designed UI, or deployment.
 - CI deferred until private-repository free allowance/billing controls are verified; local checks require no service credentials.
 - At the Phase 0 boundary, the next request was Phase 1; its subsequent implementation and verification are recorded above.
+
+## Phase 5 repair Git verification
+
+- Repair and verified evidence commit: `96c6c0a9b321aa6909e901f5623ea357072c7caa` (`fix(ai): repair Gemini request compatibility and safe diagnostics`). Pushed to `origin/main`; `git ls-remote` returned the identical SHA. Twelve staged paths passed the current-secret/private-key scan, and only `.env.example` is tracked among local environment files.
+- This documentation follow-up records the verified commit; see Git history for its own SHA. No schema/migration or owner specification changed. Both loopback test servers are stopped. Phase 5 remains **INCOMPLETE** because the corrected live request received upstream **504 DEADLINE_EXCEEDED**. No second repair generation call or Phase 6 work was performed.
