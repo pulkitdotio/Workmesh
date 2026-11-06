@@ -143,3 +143,8 @@ Status: **PASS — Phase 0 complete**, verified on 2026-11-05.
 
 - Commit `9a57b58ab1e87365fb2d73677008953315f96bdd` (`fix(ai): coordinate bounded Gemini generation deadlines`) pushed to `origin/main`; the remote ref was checked and matched exactly. All twelve staged paths passed the current-local-secret/private-key scan. Only `.env.example` is tracked among environment/generated local files. This documentation-only follow-up records the verified SHA; its own SHA is in Git history.
 - Final status remains **INCOMPLETE**, with upstream **400 INVALID_ARGUMENT** on the sole additional 3.5 Flash-Lite generation. No subsequent generation was attempted. Both local test listeners are stopped; no migration, private env file, owner specification or Phase 6 implementation changed.
+
+## Phase 5 schema repair completion and Git verification
+
+- Completion commit `d4b7590a824cc741fc6ff7600f3e89a65a4ca119` (`fix(ai): separate Gemini grammar from strict plan validation`) pushed to `origin/main`; `git ls-remote` confirmed the identical SHA. All seventeen staged paths passed the current-local-secret/private-key scan. Only `.env.example` is tracked among environment/generated local files. This documentation-only follow-up records the verified source/evidence commit; see Git history for its own SHA.
+- **Phase 5 PASS.** One newly authorized real Gemini request succeeded with the lightweight schema, original strict validation and pending-only persistence; all required regressions passed. No second generation or real-plan approval. Both test listeners are stopped, specifications/migrations/private env files are preserved, and Phase 6 has not started. Stop and await the owner's next phase request.
