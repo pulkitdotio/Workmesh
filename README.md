@@ -1,6 +1,6 @@
 # AI Work OS
 
-A backend-first, multi-tenant team workspace being built one phase at a time. Phase 3 adds secure projects, tasks, assignments, comments and audit retrieval to the verified workspace/invitation foundation. Dependency graphs and AI proposals remain future work. No designed frontend exists.
+A backend-first, multi-tenant team workspace being built one phase at a time. Phase 4 adds a persistent task dependency DAG and deterministic project risk evidence to the verified workspace/project/task foundation. AI proposals remain future work. No designed frontend exists.
 
 ## Stack and prerequisites
 
@@ -66,6 +66,8 @@ Never log configuration objects. `.env*` is ignored except `.env.example`; `.loc
 | `npm run test:live -- --sign-in` | Same regression smoke with in-memory sign-in of existing synthetic users           |
 | `npm run test:live:phase2`       | Real two-user collaboration, invitations, roles, deletion and security walkthrough |
 | `npm run test:live:phase3`       | Real projects/tasks/comments/audits, lifecycle, isolation and assignment cleanup   |
+| `npm run test:live:phase4`       | Real dependency DAG, completion rules, risks, isolation, audits and deletion       |
+| `npm run benchmark:graph`        | Reproducible bounded pure-engine benchmark; no Auth/DB/HTTP latency claim          |
 | `npm run test:expiry -- --wait`  | Verify genuine issued-token rejection after natural expiry                         |
 | `npm run format`                 | Format owned code/docs, preserving owner specs and private env files               |
 | `npm run format:check`           | Check formatting                                                                   |
@@ -90,6 +92,7 @@ src/
     invitations/             # hashed capabilities, transactional redemption
     projects/, tasks/        # scoped work items, lifecycle and member assignments
     comments/, audit/        # chronological comments and admin audit history
+    dependency-graph/        # cycle-safe mutations and pure deterministic risk engine
     ai/                      # reserved provider location
                              # domain services/repositories go in modules/<domain>/
   tests/
@@ -105,6 +108,8 @@ docs/
   API_USAGE.md
 ```
 
-Routes verify identity, validate input and call domain services. Domain services enforce current membership permissions under the active workspace lock; repositories constrain every nested workspace/project/task ID. Mutations and audit records share a transaction. Composite foreign keys independently enforce tenant/resource and assignee-membership relationships. Member removal unassigns only that workspace's tasks and audits the changes. Projects/tasks hard-delete with child cascades and retained workspace audits; workspace soft deletion closes access while retaining domain history. Direct privileged SQL can bypass RLS, so service/repository isolation is independently tested. The Data API is default-deny for all eight application tables. API failures contain safe codes/messages, `details: null`, and a request ID; private responses use `Cache-Control: private, no-store`.
+Routes verify identity, validate input and call domain services. Domain services enforce current membership permissions under the active workspace lock; repositories constrain every nested workspace/project/task ID. Mutations and audit records share a transaction. Composite foreign keys independently enforce tenant/resource and assignee-membership relationships. Member removal unassigns only that workspace's tasks and audits the changes. Projects/tasks hard-delete with child cascades and retained workspace audits; workspace soft deletion closes access while retaining domain history. Direct privileged SQL can bypass RLS, so service/repository isolation is independently tested. The Data API is default-deny for all nine application tables. API failures contain safe codes/messages, `details: null`, and a request ID; private responses use `Cache-Control: private, no-store`.
 
-Read the root specifications and `docs/PROGRESS.md` for actual verification status. Stop after Phase 3; dependencies/risks, AI, RAG, deployment and designed UI require later phase-specific requests. `blocked` is a manual task status; no dependency engine is implemented yet.
+Edges mean prerequisite → dependent. Completion requires all direct prerequisites done; reopen completed dependents before their prerequisites. Graph writes, task transitions and deletions share the existing workspace transaction lock. The risk endpoint reports incomplete prerequisites, strictly overdue incomplete tasks and shortest downstream evidence paths from overdue/manually blocked sources. It never changes stored status or calls an LLM. See [exact rules and limits](docs/API_USAGE.md#phase-4-dependencies-and-deterministic-risks).
+
+Read the root specifications and [progress evidence](docs/PROGRESS.md) for verification status. Stop after Phase 4; Gemini/AI proposals, RAG, deployment and designed UI require later phase-specific requests.

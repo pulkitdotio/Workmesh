@@ -400,6 +400,18 @@ describe("deterministic project risk evidence", () => {
   });
 });
 describe("graph API input schemas", () => {
+  it("canonicalizes valid uppercase UUIDs before graph identity comparisons", () => {
+    const id = "ABCDEFAB-CDEF-4ABC-8DEF-ABCDEFABCDEF";
+    expect(
+      createDependencySchema.parse({
+        prerequisiteTaskId: id,
+        dependentTaskId: id,
+      }),
+    ).toEqual({
+      prerequisiteTaskId: id.toLowerCase(),
+      dependentTaskId: id.toLowerCase(),
+    });
+  });
   it.each([
     {},
     { prerequisiteTaskId: "bad", dependentTaskId: "bad" },

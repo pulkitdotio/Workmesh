@@ -1,6 +1,6 @@
-# API and Auth usage — Phases 1–3
+# API and Auth usage — Phases 1–4
 
-Public `GET /api/health` and authenticated identity/workspace APIs remain available. Phase 2 adds workspace/member/invitation workflows; Phase 3 adds projects, tasks, comments and admin audit retrieval documented below. Dependencies, AI and frontend work remain out of scope.
+Public `GET /api/health` and authenticated identity/workspace APIs remain available. Phase 2 adds workspace/member/invitation workflows; Phase 3 adds projects, tasks, comments and admin audit retrieval; Phase 4 adds dependencies and deterministic risks. AI and frontend work remain out of scope.
 
 ## Authenticate and provision synthetic users
 
@@ -351,7 +351,7 @@ Task creation:
 
 Task GET/POST/PATCH returns all stored camelCase fields: `id`, `workspaceId`, `projectId`, `title`, `description`, `status`, `priority`, `dueAt`, `assigneeId`, `createdBy`, `createdAt`, `updatedAt`, `completedAt`. Timestamps serialize as ISO UTC strings, nullable dates as null. Creator/completion/tenant/identity fields cannot be supplied by clients.
 
-Creating or entering done sets `completedAt` using PostgreSQL's clock. Repeating done or editing another field on a done task preserves completion. Reopening to any other valid status clears it. All four statuses are manually selectable in this phase; `blocked` has no computed dependency meaning. No DAG, prerequisite completion check or risk endpoint exists yet.
+Creating or entering done sets `completedAt` using PostgreSQL's clock. Repeating done or editing another field on a done task preserves completion. Reopening to any other valid status clears it. Phase 4 adds the prerequisite/reopening restrictions below. `blocked` remains manually stored; computed dependency blockers never overwrite status.
 
 Project/task effective no-op patches return the current row without changing timestamps or appending an audit. Other successful patches update `updatedAt`. Names/titles/bodies reject NUL characters and invalid/unknown fields. Phase 3 POST/PATCH JSON has a 32 KiB actual-byte cap and the existing five-second total read deadline; Phase 1–2 endpoint limits remain unchanged. Strict schemas still enforce field limits even within that byte cap.
 
@@ -422,6 +422,132 @@ Use a private Postman environment with `base=http://127.0.0.1:3000/api`, `tokenA
 This walkthrough is fully exercised by `npm run test:live:phase3`, which also checks cookie success/CSRF, invalid/expired tokens, all nested denial surfaces, SQL results and anonymous/JWT Data API denial. Its two test users are reused with public-key sign-in. Generated records are labeled synthetic. Only project IDs created by that invocation are deleted through authenticated APIs; its shared workspace is soft-deleted with retained audits/domain data. Private fixture workspaces are reused. Interrupted runs can leave labeled fixtures for inspection; no cleanup touches unrelated data.
 
 Run `npm run test:live:phase3` alongside the production server after migration. Result-only flags/counts/time are saved to ignored `.local/phase3-live-result.json`; credentials remain in memory. Existing `test:live -- --sign-in`, `test:live:phase2`, and `test:expiry` are separate regression checks. PostgreSQL concurrency/rollback proof comes from `test:integration:local`, not from mocked unit tests or a claim of live stress benchmarking.
+
+## Phase 4 dependencies and deterministic risks
+
+All paths below are under `/api/workspaces/:workspaceId/projects/:projectId`. Both nested IDs must match an active workspace and its project. Existing Auth, current membership, exact-origin cookie CSRF, private no-store responses and safe errors apply.
+
+| Method | Suffix                        | Permission | Result                                |
+| ------ | ----------------------------- | ---------- | ------------------------------------- |
+| GET    | `/dependencies`               | Viewer+    | Flat paginated edge list              |
+| POST   | `/dependencies`               | Member+    | New edge, HTTP 201                    |
+| DELETE | `/dependencies/:dependencyId` | Member+    | `{ data: { id, deleted: true } }`     |
+| GET    | `/risks`                      | Viewer+    | Computed facts and evidence, HTTP 200 |
+
+POST takes exactly `{ "prerequisiteTaskId": "<task-A-uuid>", "dependentTaskId": "<task-B-uuid>" }`. Direction **A → B** means A must finish before B can complete. Both tasks must belong to the requested workspace and project; missing, foreign or mismatched resources return 404 `NOT_FOUND` before semantic graph errors. Accepted UUIDs are canonicalized to lowercase for graph comparisons, matching PostgreSQL. Clients cannot set edge ID, creator, creation time or scope. JSON is capped at 2048 actual UTF-8 bytes with the existing five-second read deadline.
+
+Edge responses contain `id`, `workspaceId`, `projectId`, `prerequisiteTaskId`, `dependentTaskId`, `createdBy`, `createdAt`. The verified actor supplies createdBy. GET accepts only `limit` 1–50 (default 20) and optional UUID `cursor`, ordered ascending edge UUID. It uses the same `{ data: [], pagination: { limit, nextCursor } }` envelope as tasks. Unknown/duplicate parameters are invalid. Pagination remains available even when a graph exceeds analysis limits. DELETE requires the exact edge/project/workspace relationship; missing or repeated deletion is 404. There is no edge PATCH; remove/recreate to change direction.
+
+| Code                      | Status | Meaning                                                                                               |
+| ------------------------- | ------ | ----------------------------------------------------------------------------------------------------- |
+| `DEPENDENCY_SELF`         | 409    | A task cannot depend on itself                                                                        |
+| `DEPENDENCY_EXISTS`       | 409    | Exact directed edge exists                                                                            |
+| `DEPENDENCY_CYCLE`        | 409    | Dependent already reaches proposed prerequisite                                                       |
+| `PREREQUISITE_INCOMPLETE` | 409    | Completing a task or adding an edge would leave a completed dependent with an incomplete prerequisite |
+| `DEPENDENT_COMPLETED`     | 409    | Reopening a prerequisite requires reopening its directly completed dependents first                   |
+| `GRAPH_INVALID`           | 409    | Stored graph violates structural/completion invariants; analysis fails closed                         |
+| `GRAPH_LIMIT_EXCEEDED`    | 422    | Snapshot or complete risk evidence exceeds documented bounds; no partial findings                     |
+
+Completion checks run in the same transaction/lock as the PATCH, before timestamp/field changes or audits. Rejected changes preserve the entire row and history. Repeated status updates and unrelated edits retain Phase 3 semantics. Adding a done prerequisite to a done dependent is allowed if acyclic; an incomplete prerequisite to a done dependent is rejected. No status cascade, override, automatic completion or implicit graph repair exists. Deleting an edge/prerequisite removes that requirement. Task deletion cascades both incoming and outgoing edges; project deletion cascades its entire graph. Their task.deleted/project.deleted audits include `dependenciesDeleted`; explicit edge changes create `task.dependency_added`/`task.dependency_removed` with project ID and both task IDs, entity type `task_dependency`. Every mutation and audit commits or rolls back together. Workspace soft deletion retains graph/history but closes all access.
+
+GET `/risks` accepts no query parameters or client clock. It takes one server `computedAt` instant after reading the protected snapshot; pure logic accepts an injected Date for deterministic tests. It returns `{ data: { projectId, computedAt, overdueTaskIds, blockedTasks, riskSources, downstreamImpact } }`:
+
+- **Overdue:** incomplete, dueAt exists, and dueAt is strictly earlier than computedAt. Equality is not overdue. Completed historical deadlines are excluded; dates use UTC instants.
+- **Dependency-blocked:** each incomplete task with at least one incomplete direct prerequisite yields `{ taskId, incompletePrerequisiteIds, reason: "prerequisite_incomplete" }`. This is independent of manual status. A manual in_progress task may be dependency-blocked; a manually blocked task may have no dependency blocker. Completed tasks are excluded.
+- **Risk source:** incomplete and overdue or manually blocked. `riskSources` lists taskId and ordered reasons (`overdue`, `manual_blocked`). No due date, planned duration, probability or forecast is invented.
+- **Downstream exposure:** iterative BFS along outgoing edges from every source yields each distinct source/affected incomplete pair with `pathTaskIds` containing both endpoints. This is exposure, not proof of a missed future deadline. Choose the shortest path; equal-length paths use lexicographically smallest task-ID sequences via sorted neighbors. Sort task/source/affected IDs ascending; no duplicate diamond pairs. Never cross a completed intermediate. The completion invariant actually rules out incomplete ancestors of completed nodes; inconsistent snapshots fail closed rather than silently suppressing contradictions. Disconnected components stay separate.
+
+The same snapshot and timestamp always produce identical ordered output without mutating tasks or audits. Empty projects yield empty arrays. Algorithms are iterative adjacency-list BFS plus a Kahn validation pass, without recursive call stacks or enumeration of all paths. Cycle insertion checks reachability from dependent back to prerequisite while holding the transaction lock.
+
+**Limits:** analysis and dependency insertion support at most 1000 project tasks and 5000 edges. Repository queries fetch at most limit+1 and reject overflow. A single risk result permits at most 2000 source/affected pairs and 20000 total task-ID occurrences across evidence paths. Exceeding any limit rejects the entire operation with 422, never a truncated or misleading report. A graph can exceed task limits through ordinary task creation; paginated reads, task edits/deletion, edge deletion and project deletion remain available for recovery. Completion checks use scoped EXISTS queries, independent of snapshot limits. Risk output is bounded by these counts (including at most 5000 prerequisite IDs), not a claim of unbounded project support.
+
+### Reproduce the backend-delay demonstration
+
+Use the private authenticated API-client setup above with two existing users and a labeled synthetic workspace/project. No Admin key is used for application calls.
+
+1. Create four todo tasks: **Backend API**, **Frontend Integration**, **QA**, **Launch**. Save IDs A, B, C, D in your private client environment.
+2. POST dependencies A → B, B → C, C → D. GET `/dependencies?limit=1` and follow each nextCursor to retrieve all three edges. Attempt D → A (409 DEPENDENCY_CYCLE), A → A (409 DEPENDENCY_SELF) and A → B again (409 DEPENDENCY_EXISTS).
+3. PATCH B status done while A is todo: 409 PREREQUISITE_INCOMPLETE. Complete A, then B: allowed. Attempt to reopen A: 409 DEPENDENT_COMPLETED. Reopen B, then A: allowed.
+4. PATCH A with `{ "status": "blocked", "dueAt": "<a-real-UTC-instant-earlier-than-now>" }`. GET `/risks`. A is overdue and manually blocked; B/C/D have direct incomplete prerequisites. Downstream impact includes A→B, A→B→C and A→B→C→D. Stored B status remains its manual value. This answers which work is blocked and which downstream activities are exposed without calling an LLM.
+5. Before inviting B's user, verify unrelated-user graph/risk reads and writes return 404. Invite as viewer: reads work, writes return 403. Promote to member: legitimate writes work. Try task/edge IDs from another project/workspace: 404.
+6. Remove an edge or delete its prerequisite and verify requirements/impacts change. Delete a project: edges disappear and safe audit history remains. Deactivate a workspace: all four paths return 404 while retained graph rows remain inaccessible.
+
+`npm run test:live:phase4` automates this against `npm start` after a production build and reviewed migration. It reuses the two synthetic identities with public-key sign-in, keeps tokens in memory, checks SQL/audits and anonymous/A/B Data API denial, exercises actual SSR cookies/CSRF, and writes result-only evidence to ignored `.local/phase4-live-result.json`. Only invocation-owned synthetic A project/task IDs are hard-deleted; generated workspaces are deactivated and B's graph/history retained. Interrupted runs can retain clearly labeled fixtures. No unrelated records, existing real users, environment files or global Auth settings are changed. Concurrency proof is a separate isolated PostgreSQL suite, not a claim of live stress testing.
+
+`npm run benchmark:graph` uses 1000 synthetic tasks, 5000 DAG edges, one risk source and 100 measured pure computeRisks calls after ten warmups. It reports hardware/method/p50/p95 in ignored `.local/phase4-benchmark.json`. It excludes Auth, HTTP, database and serialization. This is not an API latency benchmark.
+
+### Observed synthetic live response
+
+This is the actual `/risks` payload captured by the final production walkthrough at 2026-11-06T08:28:41.771Z. IDs refer only to that invocation's synthetic data; its demonstration project was subsequently deleted through the authorized API and audit history retained.
+
+| Task ID                                | Synthetic task       |
+| -------------------------------------- | -------------------- |
+| `51c35f20-baa0-4204-89c8-1ef42581e036` | Backend API          |
+| `3effcc5e-9d0f-4876-8df0-9028c86f480f` | Frontend Integration |
+| `a43ddfa2-bd8e-4c17-ac40-331d480478cd` | QA                   |
+| `436734ec-d07e-4515-a982-d1909bc182b0` | Launch               |
+
+```json
+{
+  "data": {
+    "projectId": "7b1f596f-7819-4446-8c05-0c7b0510cf8a",
+    "computedAt": "2026-11-06T08:28:28.037Z",
+    "overdueTaskIds": ["51c35f20-baa0-4204-89c8-1ef42581e036"],
+    "blockedTasks": [
+      {
+        "taskId": "3effcc5e-9d0f-4876-8df0-9028c86f480f",
+        "incompletePrerequisiteIds": ["51c35f20-baa0-4204-89c8-1ef42581e036"],
+        "reason": "prerequisite_incomplete"
+      },
+      {
+        "taskId": "436734ec-d07e-4515-a982-d1909bc182b0",
+        "incompletePrerequisiteIds": ["a43ddfa2-bd8e-4c17-ac40-331d480478cd"],
+        "reason": "prerequisite_incomplete"
+      },
+      {
+        "taskId": "a43ddfa2-bd8e-4c17-ac40-331d480478cd",
+        "incompletePrerequisiteIds": ["3effcc5e-9d0f-4876-8df0-9028c86f480f"],
+        "reason": "prerequisite_incomplete"
+      }
+    ],
+    "riskSources": [
+      {
+        "taskId": "51c35f20-baa0-4204-89c8-1ef42581e036",
+        "reasons": ["overdue", "manual_blocked"]
+      }
+    ],
+    "downstreamImpact": [
+      {
+        "sourceTaskId": "51c35f20-baa0-4204-89c8-1ef42581e036",
+        "affectedTaskId": "3effcc5e-9d0f-4876-8df0-9028c86f480f",
+        "pathTaskIds": [
+          "51c35f20-baa0-4204-89c8-1ef42581e036",
+          "3effcc5e-9d0f-4876-8df0-9028c86f480f"
+        ]
+      },
+      {
+        "sourceTaskId": "51c35f20-baa0-4204-89c8-1ef42581e036",
+        "affectedTaskId": "436734ec-d07e-4515-a982-d1909bc182b0",
+        "pathTaskIds": [
+          "51c35f20-baa0-4204-89c8-1ef42581e036",
+          "3effcc5e-9d0f-4876-8df0-9028c86f480f",
+          "a43ddfa2-bd8e-4c17-ac40-331d480478cd",
+          "436734ec-d07e-4515-a982-d1909bc182b0"
+        ]
+      },
+      {
+        "sourceTaskId": "51c35f20-baa0-4204-89c8-1ef42581e036",
+        "affectedTaskId": "a43ddfa2-bd8e-4c17-ac40-331d480478cd",
+        "pathTaskIds": [
+          "51c35f20-baa0-4204-89c8-1ef42581e036",
+          "3effcc5e-9d0f-4876-8df0-9028c86f480f",
+          "a43ddfa2-bd8e-4c17-ac40-331d480478cd"
+        ]
+      }
+    ]
+  }
+}
+```
 
 ## Real verification and token expiry
 

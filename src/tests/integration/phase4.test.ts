@@ -157,7 +157,7 @@ describe.skipIf(!process.env.TEST_DATABASE_URL)(
           b,
           wa,
           pa,
-          candidate(nodes[0]!, nodes[1]!),
+          candidate(nodes[0]!.toUpperCase(), nodes[1]!.toUpperCase()),
         );
         await g.create(a, wa, pa, candidate(nodes[1]!, nodes[2]!));
         expect(first).toMatchObject({
