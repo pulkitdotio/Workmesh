@@ -20,7 +20,7 @@ import { ProposalRepository } from "@/modules/ai/repository";
 import { MockProvider, mockPlan } from "@/modules/ai/mock";
 import { PLAN_SCHEMA_VERSION, resourceMapSchema } from "@/modules/ai/schemas";
 import { PLAN_PROMPT_VERSION } from "@/modules/ai/prompt";
-import type { AIProvider } from "@/modules/ai/provider";
+import { GENERATION_LIMITS, type AIProvider } from "@/modules/ai/provider";
 import { DependencyService } from "@/modules/dependency-graph/service";
 import {
   isolatedDatabase,
@@ -180,6 +180,31 @@ describe.skipIf(!process.env.TEST_DATABASE_URL)(
     afterAll(async () => {
       if (state) await state.pool.end();
     });
+    it("reserves sufficient database time beyond the provider and HTTP deadlines", async () =>
+      fixture(async (ctx) => {
+        const reservation = await new WorkspaceRepository(ctx.tx).withWorkspace(
+          ctx.a,
+          ctx.wa,
+          "approve_ai",
+          (repository, scope) =>
+            new ProposalRepository(repository.db).reserve(
+              scope,
+              new MockProvider(),
+            ),
+        );
+        const leaseMs =
+          reservation.expiresAt.getTime() - reservation.createdAt.getTime();
+        expect(leaseMs).toBeGreaterThanOrEqual(
+          GENERATION_LIMITS.leaseSeconds * 1000 - 1000,
+        );
+        expect(leaseMs).toBeLessThanOrEqual(
+          GENERATION_LIMITS.leaseSeconds * 1000 + 1000,
+        );
+        expect(leaseMs).toBeGreaterThan(GENERATION_LIMITS.liveHttpTimeoutMs);
+        expect(GENERATION_LIMITS.liveHttpTimeoutMs).toBeGreaterThan(
+          GENERATION_LIMITS.timeoutMs,
+        );
+      }));
     it("stores pending mock output, creator/version metadata and zero work items", async () =>
       fixture(async (ctx) => {
         const row = await ctx.ai.generate(ctx.b, ctx.wa, {

@@ -6,9 +6,11 @@ import {
 } from "@/modules/ai/diagnostics";
 import { describeError } from "@/lib/api/errors";
 import { mockPlan } from "@/modules/ai/mock";
+import { generateBounded, GENERATION_LIMITS } from "@/modules/ai/provider";
 
 afterEach(() => {
   vi.unstubAllGlobals();
+  vi.useRealTimers();
 });
 const secret = "unit-secret-must-never-appear";
 function fixture() {
@@ -31,6 +33,71 @@ function sdkBody(text = JSON.stringify(mockPlan)) {
   });
 }
 describe("real installed SDK and safe development diagnostics (no live quota)", () => {
+  it("allows a valid response after the former 20-second deadline", async () => {
+    await import("@google/genai");
+    vi.useFakeTimers();
+    let settled = false;
+    const fetch = vi.fn().mockImplementation(
+      () =>
+        new Promise<Response>((resolve) => {
+          setTimeout(() => resolve(new Response(sdkBody())), 25000);
+        }),
+    );
+    vi.stubGlobal("fetch", fetch);
+    const provider = new GeminiProvider(secret, "gemini-3.5-flash-lite");
+    const result = generateBounded(provider, "Synthetic").finally(() => {
+      settled = true;
+    });
+    const checked = expect(result).resolves.toBe(JSON.stringify(mockPlan));
+    await vi.advanceTimersByTimeAsync(20001);
+    expect(fetch).toHaveBeenCalledTimes(1);
+    expect(settled).toBe(false);
+    await vi.advanceTimersByTimeAsync(5000);
+    await checked;
+    expect(GENERATION_LIMITS.liveHttpTimeoutMs).toBe(75000);
+    expect(GENERATION_LIMITS.leaseSeconds * 1000).toBeGreaterThan(
+      GENERATION_LIMITS.liveHttpTimeoutMs,
+    );
+  });
+  it("coordinates SDK, custom fetch and outer abort at 45 seconds without retries", async () => {
+    await import("@google/genai");
+    vi.useFakeTimers();
+    const deadline = vi.spyOn(AbortSignal, "timeout");
+    let transportSignal: AbortSignal | undefined;
+    const fetch = vi.fn().mockImplementation(
+      (_input: unknown, init: RequestInit) =>
+        new Promise<Response>((_resolve, reject) => {
+          transportSignal = init.signal!;
+          transportSignal.addEventListener(
+            "abort",
+            () => reject(new DOMException(secret, "AbortError")),
+            { once: true },
+          );
+        }),
+    );
+    vi.stubGlobal("fetch", fetch);
+    const diagnostics: ProviderDiagnostic[] = [];
+    const provider = new GeminiProvider(
+      secret,
+      "gemini-3.5-flash-lite",
+      undefined,
+      (value) => diagnostics.push(value),
+    );
+    const checked = expect(
+      generateBounded(provider, "Synthetic"),
+    ).rejects.toMatchObject({ code: "AI_TIMEOUT" });
+    await vi.advanceTimersByTimeAsync(44999);
+    expect(transportSignal?.aborted).toBe(false);
+    expect(deadline).toHaveBeenCalledWith(45000);
+    await vi.advanceTimersByTimeAsync(1);
+    await checked;
+    expect(transportSignal?.aborted).toBe(true);
+    expect(fetch).toHaveBeenCalledTimes(1);
+    expect(diagnostics[0]).toMatchObject({
+      label: "timeout",
+      upstreamHttpStatus: null,
+    });
+  });
   it.each([
     [400, "INVALID_ARGUMENT", "AI_NOT_CONFIGURED", "upstream_invalid_request"],
     [401, "UNAUTHENTICATED", "AI_NOT_CONFIGURED", "upstream_authentication"],

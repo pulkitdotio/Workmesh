@@ -87,7 +87,7 @@ export class ProposalRepository {
         model: provider.model,
         status: "reserved",
         createdAt: sql`clock_timestamp()`,
-        expiresAt: sql`clock_timestamp() + interval '90 seconds'`,
+        expiresAt: sql`clock_timestamp() + ${GENERATION_LIMITS.leaseSeconds}::double precision * interval '1 second'`,
       })
       .returning();
     if (!row) throw new Error("Generation reservation failed");

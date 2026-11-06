@@ -19,6 +19,7 @@ import {
   type ResourceMap,
 } from "../src/modules/ai/schemas";
 import { PLAN_PROMPT_VERSION } from "../src/modules/ai/prompt";
+import { GENERATION_LIMITS } from "../src/modules/ai/provider";
 import { loadTestEnvironment } from "./lib/test-env";
 import { liveIdentities } from "./lib/live-identities";
 nextEnv.loadEnvConfig(process.cwd(), true, { info() {}, error() {} });
@@ -99,7 +100,7 @@ async function main() {
         ...(body ? { "Content-Type": "application/json" } : {}),
       },
       ...(body ? { body: JSON.stringify(body) } : {}),
-      signal: AbortSignal.timeout(45000),
+      signal: AbortSignal.timeout(GENERATION_LIMITS.liveHttpTimeoutMs),
     });
     httpRequests++;
     const result = (await response.json()) as {

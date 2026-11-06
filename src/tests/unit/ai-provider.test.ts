@@ -337,71 +337,78 @@ describe("provider configuration, failures and bounded transport (mocked Gemini)
     expect(request.config.candidateCount).toBeUndefined();
     expect(JSON.stringify(request)).not.toContain("private");
   });
-  it("runs the real SDK request/response adapter over a fully offline HTTP transport", async () => {
-    const fetch = vi.fn().mockResolvedValue(
-      new Response(
-        JSON.stringify({
-          candidates: [
-            {
-              finishReason: "STOP",
-              content: {
-                role: "model",
-                parts: [{ text: JSON.stringify(mockPlan) }],
+  it.each(["verified-flash", "gemini-3.5-flash-lite"])(
+    "runs the real SDK %s request/response adapter over offline HTTP",
+    async (model) => {
+      const fetch = vi.fn().mockResolvedValue(
+        new Response(
+          JSON.stringify({
+            candidates: [
+              {
+                finishReason: "STOP",
+                content: {
+                  role: "model",
+                  parts: [{ text: JSON.stringify(mockPlan) }],
+                },
               },
-            },
-          ],
-          modelVersion: "verified-flash",
-        }),
-        { headers: { "content-type": "application/json" } },
-      ),
-    );
-    vi.stubGlobal("fetch", fetch);
-    const provider = new GeminiProvider("synthetic-unit-key", "verified-flash");
-    expect(
-      parsePlanResponse(
-        await provider.generate(
-          "Synthetic fixture",
-          new AbortController().signal,
+            ],
+            modelVersion: model,
+          }),
+          { headers: { "content-type": "application/json" } },
         ),
-      ),
-    ).toEqual(mockPlan);
-    expect(fetch).toHaveBeenCalledTimes(1);
-    const [input, init] = fetch.mock.calls[0]! as unknown as [
-      RequestInfo | URL,
-      RequestInit,
-    ];
-    expect(String(input)).toBe(
-      "https://generativelanguage.googleapis.com/v1/models/verified-flash:generateContent",
-    );
-    expect(init.method).toBe("POST");
-    expect(init.redirect).toBe("error");
-    expect(init.signal).toBeInstanceOf(AbortSignal);
-    const body = JSON.parse(String(init.body));
-    expect(body).toMatchObject({
-      generationConfig: {
-        responseMimeType: "application/json",
-        responseJsonSchema: planJsonSchema,
-        maxOutputTokens: 8192,
-      },
-    });
-    expect(Object.keys(body).sort()).toEqual([
-      "contents",
-      "generationConfig",
-      "systemInstruction",
-    ]);
-    expect(Object.keys(body.generationConfig).sort()).toEqual([
-      "maxOutputTokens",
-      "responseJsonSchema",
-      "responseMimeType",
-    ]);
-    expect(body.contents).toEqual([
-      { role: "user", parts: [{ text: planUserPrompt("Synthetic fixture") }] },
-    ]);
-    expect(body.systemInstruction).toEqual({
-      role: "user",
-      parts: [{ text: PLAN_SYSTEM_PROMPT }],
-    });
-  });
+      );
+      vi.stubGlobal("fetch", fetch);
+      const provider = new GeminiProvider("synthetic-unit-key", model);
+      expect(
+        parsePlanResponse(
+          await provider.generate(
+            "Synthetic fixture",
+            new AbortController().signal,
+          ),
+        ),
+      ).toEqual(mockPlan);
+      expect(fetch).toHaveBeenCalledTimes(1);
+      const [input, init] = fetch.mock.calls[0]! as unknown as [
+        RequestInfo | URL,
+        RequestInit,
+      ];
+      expect(String(input)).toBe(
+        `https://generativelanguage.googleapis.com/v1/models/${model}:generateContent`,
+      );
+      expect(init.method).toBe("POST");
+      expect(init.redirect).toBe("error");
+      expect(init.signal).toBeInstanceOf(AbortSignal);
+      expect(new Headers(init.headers).get("x-server-timeout")).toBe("45");
+      const body = JSON.parse(String(init.body));
+      expect(body).toMatchObject({
+        generationConfig: {
+          responseMimeType: "application/json",
+          responseJsonSchema: planJsonSchema,
+          maxOutputTokens: 8192,
+        },
+      });
+      expect(Object.keys(body).sort()).toEqual([
+        "contents",
+        "generationConfig",
+        "systemInstruction",
+      ]);
+      expect(Object.keys(body.generationConfig).sort()).toEqual([
+        "maxOutputTokens",
+        "responseJsonSchema",
+        "responseMimeType",
+      ]);
+      expect(body.contents).toEqual([
+        {
+          role: "user",
+          parts: [{ text: planUserPrompt("Synthetic fixture") }],
+        },
+      ]);
+      expect(body.systemInstruction).toEqual({
+        role: "user",
+        parts: [{ text: PLAN_SYSTEM_PROMPT }],
+      });
+    },
+  );
   it.each([
     {},
     { candidates: [] },

@@ -1,8 +1,13 @@
 import { ApiError } from "@/lib/api/errors";
+const generationTimeoutMs = 45000;
 export const GENERATION_LIMITS = {
-  timeoutMs: 20000,
+  // SDK, custom transport and outer abort share this bounded provider deadline.
+  timeoutMs: generationTimeoutMs,
+  // Allow Auth/HTTP/DB overhead after generation; never abandon the HTTP response first.
+  liveHttpTimeoutMs: generationTimeoutMs + 30000,
   maxOutputTokens: 8192,
-  leaseSeconds: 90,
+  // Leaves 45 seconds for final authority checks/persistence and crash recovery.
+  leaseSeconds: generationTimeoutMs / 1000 + 45,
   perUserHour: 3,
   perWorkspaceDay: 10,
   mockPerUserHour: 20,
