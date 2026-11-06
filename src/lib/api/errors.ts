@@ -14,6 +14,10 @@ const errors = {
     status: 409,
     message: "The request conflicts with the current state.",
   },
+  INVITATION_UNAVAILABLE: {
+    status: 422,
+    message: "The invitation cannot be used.",
+  },
   PAYLOAD_TOO_LARGE: { status: 413, message: "The request body is too large." },
   AUTH_UNAVAILABLE: {
     status: 503,

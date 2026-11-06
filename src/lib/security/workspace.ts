@@ -55,8 +55,33 @@ export async function authorizeWorkspace(
 
 export function requireSameOrigin(request: Request, actor: AuthenticatedActor) {
   if (actor.method === "bearer") return;
+  const target = new URL(request.url);
+  // NextRequest rewrites loopback URLs to localhost. Preserve the browser's
+  // actual authority for CSRF checks instead of treating distinct origins alike.
+  const host = request.headers.get("host");
+  if (host) {
+    let incoming: URL;
+    try {
+      incoming = new URL(`${target.protocol}//${host}`);
+    } catch {
+      throw new ApiError("FORBIDDEN");
+    }
+    if (
+      incoming.host !== host.toLowerCase() ||
+      incoming.username ||
+      incoming.password
+    )
+      throw new ApiError("FORBIDDEN");
+    const normalizedLoopback =
+      target.hostname === "localhost" &&
+      ["localhost", "127.0.0.1", "[::1]"].includes(incoming.hostname) &&
+      incoming.port === target.port;
+    if (incoming.origin !== target.origin && !normalizedLoopback)
+      throw new ApiError("FORBIDDEN");
+    target.host = incoming.host;
+  }
   if (
-    request.headers.get("origin") !== new URL(request.url).origin ||
+    request.headers.get("origin") !== target.origin ||
     request.headers.get("sec-fetch-site") === "cross-site"
   )
     throw new ApiError("FORBIDDEN");

@@ -14,6 +14,7 @@ const tables = [
   "workspaces",
   "workspace_memberships",
   "audit_events",
+  "workspace_invitations",
 ];
 const requiredConstraints = [
   "profiles_user_id_users_id_fk",
@@ -23,6 +24,12 @@ const requiredConstraints = [
   "workspaces_name_nonempty",
   "audit_actor_type_valid",
   "audit_metadata_object",
+  "invitations_role_valid",
+  "invitations_hash_valid",
+  "invitations_uses_valid",
+  "invitations_expiry_valid",
+  "workspace_invitations_workspace_id_workspaces_id_fk",
+  "workspace_invitations_created_by_profiles_user_id_fk",
 ];
 nextEnv.loadEnvConfig(process.cwd(), true, { info() {}, error() {} });
 
@@ -124,7 +131,7 @@ async function main() {
         [requiredConstraints],
       );
       const indexes = await client.query(
-        "select indexname from pg_indexes where schemaname='public' and indexname in ('memberships_workspace_user_unique','memberships_one_owner_unique','memberships_user_workspace_idx','audit_workspace_created_idx','workspaces_created_by_idx')",
+        "select indexname from pg_indexes where schemaname='public' and indexname in ('memberships_workspace_user_unique','memberships_one_owner_unique','memberships_user_workspace_idx','audit_workspace_created_idx','workspaces_created_by_idx','invitations_token_hash_unique','invitations_workspace_id_idx','invitations_created_by_idx')",
       );
       const functions = await client.query(
         "select p.proname, has_function_privilege('anon',p.oid,'EXECUTE') as anon_access, has_function_privilege('authenticated',p.oid,'EXECUTE') as authenticated_access from pg_proc p join pg_namespace n on n.oid=p.pronamespace where n.nspname='public' and p.proname=any($1::text[])",
@@ -133,11 +140,12 @@ async function main() {
             "ai_work_assert_owner",
             "ai_work_check_owner",
             "ai_work_immutable_identity",
+            "ai_work_invitation_identity",
           ],
         ],
       );
       const safe =
-        states.rowCount === 4 &&
+        states.rowCount === tables.length &&
         states.rows.every(
           (r) =>
             r.relrowsecurity &&
@@ -146,15 +154,15 @@ async function main() {
             !r.authenticated_access,
         ) &&
         constraints.rowCount === requiredConstraints.length &&
-        indexes.rowCount === 5 &&
-        functions.rowCount === 3 &&
+        indexes.rowCount === 8 &&
+        functions.rowCount === 4 &&
         functions.rows.every((r) => !r.anon_access && !r.authenticated_access);
       if (!safe)
         throw new ConnectionConfigError(
           "Database verification failed: expected constraints, indexes, RLS, or effective role privileges differ. No private values displayed.",
         );
       console.log(
-        "Verified four tables, required constraints/indexes, RLS default deny, and effective anon/authenticated table/function privileges.",
+        "Verified five tables, required constraints/indexes, RLS default deny, and effective anon/authenticated table/function privileges.",
       );
     }
   } finally {

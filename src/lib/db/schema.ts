@@ -2,6 +2,7 @@ import { sql } from "drizzle-orm";
 import {
   check,
   index,
+  integer,
   jsonb,
   pgTable,
   text,
@@ -39,6 +40,7 @@ export const workspaces = pgTable(
       .notNull()
       .references(() => profiles.userId, { onDelete: "restrict" }),
     ...timestamps(),
+    deletedAt: timestamp("deleted_at", { withTimezone: true, mode: "date" }),
   },
   (t) => [
     check(
@@ -46,6 +48,49 @@ export const workspaces = pgTable(
       sql`length(btrim(${t.name})) between 1 and 120`,
     ),
     index("workspaces_created_by_idx").on(t.createdBy),
+  ],
+).enableRLS();
+
+export const workspaceInvitations = pgTable(
+  "workspace_invitations",
+  {
+    id: uuid("id").defaultRandom().primaryKey(),
+    workspaceId: uuid("workspace_id")
+      .notNull()
+      .references(() => workspaces.id, { onDelete: "restrict" }),
+    tokenHash: text("token_hash").notNull(),
+    role: text("role", { enum: ["admin", "member", "viewer"] }).notNull(),
+    createdBy: uuid("created_by")
+      .notNull()
+      .references(() => profiles.userId, { onDelete: "restrict" }),
+    expiresAt: timestamp("expires_at", {
+      withTimezone: true,
+      mode: "date",
+    }).notNull(),
+    maxUses: integer("max_uses").notNull().default(1),
+    usesCount: integer("uses_count").notNull().default(0),
+    revokedAt: timestamp("revoked_at", { withTimezone: true, mode: "date" }),
+    createdAt: timestamp("created_at", { withTimezone: true, mode: "date" })
+      .notNull()
+      .defaultNow(),
+  },
+  (t) => [
+    uniqueIndex("invitations_token_hash_unique").on(t.tokenHash),
+    index("invitations_workspace_id_idx").on(t.workspaceId, t.id),
+    index("invitations_created_by_idx").on(t.createdBy),
+    check(
+      "invitations_role_valid",
+      sql`${t.role} in ('admin', 'member', 'viewer')`,
+    ),
+    check("invitations_hash_valid", sql`${t.tokenHash} ~ '^[0-9a-f]{64}$'`),
+    check(
+      "invitations_uses_valid",
+      sql`${t.maxUses} between 1 and 10 and ${t.usesCount} between 0 and ${t.maxUses}`,
+    ),
+    check(
+      "invitations_expiry_valid",
+      sql`${t.expiresAt} > ${t.createdAt} and ${t.expiresAt} <= ${t.createdAt} + interval '168 hours'`,
+    ),
   ],
 ).enableRLS();
 

@@ -1,5 +1,15 @@
 # Progress
 
+## Phase 2 — Workspace management, members and secure invitations
+
+Status: implementation and first live walkthrough verified on 2026-11-06; final regression/documentation milestone in progress. Phase 3 has not started.
+
+- Added full workspace metadata management and owner-only soft deletion, paginated member administration, invitation issuance/history/revocation/redemption, strict validation and atomic safe audits.
+- Reviewed/applied `0002_phase2_workspace_invitations.sql` to the existing development project. Three migrations applied, zero pending. Catalog verification passed for all five default-deny tables, effective ordinary-role privileges, constraints/indexes and restricted functions; Auth relation identity preserved.
+- Current checks passed: lint, explicit typecheck, 109 offline unit tests, 26 genuine isolated PostgreSQL cases, production build, formatting and zero-vulnerability npm audit. Concurrency proof observed two independent database backends waiting on the workspace lock, then exactly one successful single-use redemption. The initial observer snapshot issue was corrected without weakening the assertion.
+- Actual production HTTP walkthrough passed at 12:19:32 IST: two existing synthetic users signed in legitimately with the public key; 80 HTTP checks plus JWT/anonymous Data API requests and SQL/audit verification covered collaboration, all tenant surfaces, roles/owner protection, removal, expired/revoked/replayed invitations, SSR cookies/CSRF and soft deletion. Existing Phase 1 live smoke and genuine expired-session rejection also passed. Test secrets stayed in memory; private environment files were not modified and the Admin key was not used for ordinary tests.
+- Next: finish repeatable live harness documentation and remaining concurrency regression checks, commit/push the final verified milestone, then stop. No Phase 3, UI, Gemini, email or deployment work.
+
 ## Phase 1 — Database foundations, authentication and workspace security
 
 Status: **PASS — Phase 1 complete**, verified on 2026-11-05. Phase 2 has not started.

@@ -7,3 +7,6 @@ export const workspaceListSchema = z.strictObject({
   cursor: z.uuid().optional(),
 });
 export type WorkspacePage = z.infer<typeof workspaceListSchema>;
+export const memberRoleSchema = z.strictObject({
+  role: z.enum(["admin", "member", "viewer"]),
+});

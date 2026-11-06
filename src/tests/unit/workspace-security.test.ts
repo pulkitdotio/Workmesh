@@ -96,4 +96,39 @@ describe("workspace-scoped authorization", () => {
       requireSameOrigin(new Request("http://localhost/api/workspaces"), actor),
     ).not.toThrow();
   });
+  it("uses the exact loopback Host after NextRequest normalization without merging origins", () => {
+    const cookieActor = { ...actor, method: "cookie" } as AuthenticatedActor;
+    const request = (host: string, origin: string) =>
+      new Request("http://localhost:3000/api/workspaces", {
+        headers: {
+          Host: host,
+          Origin: origin,
+          "X-Forwarded-Host": "unrelated.example",
+        },
+      });
+    expect(() =>
+      requireSameOrigin(
+        request("127.0.0.1:3000", "http://127.0.0.1:3000"),
+        cookieActor,
+      ),
+    ).not.toThrow();
+    expect(() =>
+      requireSameOrigin(
+        request("127.0.0.1:3000", "http://localhost:3000"),
+        cookieActor,
+      ),
+    ).toThrow();
+    expect(() =>
+      requireSameOrigin(
+        request("unrelated.example", "http://unrelated.example"),
+        cookieActor,
+      ),
+    ).toThrow();
+    expect(() =>
+      requireSameOrigin(
+        request("127.0.0.1:3000", "https://127.0.0.1:3000"),
+        cookieActor,
+      ),
+    ).toThrow();
+  });
 });
