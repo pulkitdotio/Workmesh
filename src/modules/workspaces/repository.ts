@@ -15,6 +15,8 @@ import {
   type WorkspaceScope,
 } from "@/lib/security/workspace";
 import type { WorkspacePage } from "./schemas";
+import { buildAuditEvent } from "@/modules/audit/repository";
+import { unassignMemberTasks } from "@/modules/tasks/assignment";
 
 export class WorkspaceRepository {
   constructor(readonly db: DatabaseSession) {}
@@ -60,15 +62,9 @@ export class WorkspaceRepository {
     entityId: string,
     metadata: Record<string, unknown> = {},
   ) {
-    await this.db.insert(auditEvents).values({
-      workspaceId: scope.workspaceId,
-      actorUserId: scope.actorId,
-      actorType: "user",
-      action,
-      entityType,
-      entityId,
-      metadata,
-    });
+    await this.db
+      .insert(auditEvents)
+      .values(buildAuditEvent(scope, action, entityType, entityId, metadata));
   }
 
   async profile(actor: AuthenticatedActor) {
@@ -275,6 +271,7 @@ export class WorkspaceRepository {
 
   async removeMember(scope: WorkspaceScope, userId: string) {
     const target = await this.targetMember(scope, userId);
+    const unassignedTasks = await unassignMemberTasks(this.db, scope, userId);
     await this.db
       .delete(workspaceMemberships)
       .where(
@@ -288,7 +285,11 @@ export class WorkspaceRepository {
       "membership.removed",
       "workspace_membership",
       target.id,
-      { userId, role: target.role },
+      {
+        userId,
+        role: target.role,
+        ...(unassignedTasks ? { unassignedTasks } : {}),
+      },
     );
     return { userId, removed: true };
   }

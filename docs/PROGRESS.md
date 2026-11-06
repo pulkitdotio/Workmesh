@@ -1,5 +1,16 @@
 # Progress
 
+## Phase 3 — Projects, tasks, comments and audit logging
+
+Status: implementation and first live walkthrough verified on 2026-11-06; final regression/documentation milestone in progress. Phase 4 has not started.
+
+- Added three constrained default-deny tables, immutable scopes, composite project/task/comment/assignment foreign keys, scoped CRUD/comment APIs and admin audit retrieval. Project/task hard deletion cascades children while retaining workspace audits; workspace deactivation remains soft and closes all new paths.
+- Task lifecycle, nullable patch handling, current-member assignment validation and transaction-based member-removal unassignment/audits are implemented under the existing workspace lock. Comments/audits use full-microsecond keyset cursors. All new operations retain verified Auth, role checks, no-cache responses, cookie CSRF, strict input and safe errors.
+- Reviewed/applied `0003_phase3_work_items.sql` to the existing development project after local PostgreSQL verification. Four migrations applied, zero pending. All eight tables, required foreign keys/checks/indexes, RLS and effective ordinary-role privileges verified; Auth relation identity preserved.
+- Checks passed so far: 178 offline unit tests, 59 real isolated PostgreSQL cases (31 unchanged Phase 1–2 plus 28 Phase 3), lint, typecheck and production build. Integration covers CRUD, lifecycle, assignees/removal, nested isolation, role restrictions, microsecond pagination, all mutation audit rollbacks and actual concurrent database operations. Final complete suite is pending after documentation/live-harness finalization.
+- Actual production-build walkthrough passed at **13:09:12 IST** (`2026-11-06T07:39:12.198Z`): two existing users, 132 HTTP checks and 18 anonymous/user-JWT Data API denials, plus direct scoped SQL verification. No mocked live results or Auth Admin bypass. Final regression commands will include existing Phase 1–2 smoke and genuine expired-session rejection.
+- Next: finalize live harness/API documentation, complete the full regression suite, commit/push the final verified milestone and stop. No Phase 4 dependency graph, AI, RAG, frontend, deployment or paid infrastructure.
+
 ## Phase 2 — Workspace management, members and secure invitations
 
 Status: **PASS — Phase 2 complete**, verified on 2026-11-06. Phase 3 has not started.

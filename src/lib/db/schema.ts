@@ -1,6 +1,7 @@
 import { sql } from "drizzle-orm";
 import {
   check,
+  foreignKey,
   index,
   integer,
   jsonb,
@@ -48,6 +49,45 @@ export const workspaces = pgTable(
       sql`length(btrim(${t.name})) between 1 and 120`,
     ),
     index("workspaces_created_by_idx").on(t.createdBy),
+  ],
+).enableRLS();
+
+export const projects = pgTable(
+  "projects",
+  {
+    id: uuid("id").defaultRandom().primaryKey(),
+    workspaceId: uuid("workspace_id")
+      .notNull()
+      .references(() => workspaces.id, { onDelete: "restrict" }),
+    name: varchar("name", { length: 160 }).notNull(),
+    description: text("description"),
+    status: text("status", {
+      enum: ["planned", "active", "on_hold", "completed"],
+    })
+      .notNull()
+      .default("planned"),
+    createdBy: uuid("created_by")
+      .notNull()
+      .references(() => profiles.userId, { onDelete: "restrict" }),
+    ...timestamps(),
+  },
+  (t) => [
+    uniqueIndex("projects_workspace_id_unique").on(t.workspaceId, t.id),
+    index("projects_workspace_updated_idx").on(t.workspaceId, t.updatedAt),
+    index("projects_workspace_status_id_idx").on(t.workspaceId, t.status, t.id),
+    index("projects_created_by_idx").on(t.createdBy),
+    check(
+      "projects_name_valid",
+      sql`length(btrim(${t.name})) between 1 and 160`,
+    ),
+    check(
+      "projects_description_valid",
+      sql`${t.description} is null or length(${t.description}) <= 4000`,
+    ),
+    check(
+      "projects_status_valid",
+      sql`${t.status} in ('planned', 'active', 'on_hold', 'completed')`,
+    ),
   ],
 ).enableRLS();
 
@@ -161,6 +201,119 @@ export const auditEvents = pgTable(
       t.workspaceId,
       t.createdAt.desc(),
       t.id,
+    ),
+  ],
+).enableRLS();
+
+export const tasks = pgTable(
+  "tasks",
+  {
+    id: uuid("id").defaultRandom().primaryKey(),
+    workspaceId: uuid("workspace_id").notNull(),
+    projectId: uuid("project_id").notNull(),
+    title: varchar("title", { length: 200 }).notNull(),
+    description: text("description"),
+    status: text("status", { enum: ["todo", "in_progress", "blocked", "done"] })
+      .notNull()
+      .default("todo"),
+    priority: text("priority", { enum: ["low", "medium", "high", "urgent"] })
+      .notNull()
+      .default("medium"),
+    dueAt: timestamp("due_at", { withTimezone: true, mode: "date" }),
+    assigneeId: uuid("assignee_id"),
+    createdBy: uuid("created_by")
+      .notNull()
+      .references(() => profiles.userId, { onDelete: "restrict" }),
+    ...timestamps(),
+    completedAt: timestamp("completed_at", {
+      withTimezone: true,
+      mode: "date",
+    }),
+  },
+  (t) => [
+    uniqueIndex("tasks_scope_id_unique").on(t.workspaceId, t.projectId, t.id),
+    foreignKey({
+      name: "tasks_project_scope_fk",
+      columns: [t.workspaceId, t.projectId],
+      foreignColumns: [projects.workspaceId, projects.id],
+    }).onDelete("cascade"),
+    foreignKey({
+      name: "tasks_assignee_membership_fk",
+      columns: [t.workspaceId, t.assigneeId],
+      foreignColumns: [
+        workspaceMemberships.workspaceId,
+        workspaceMemberships.userId,
+      ],
+    }).onDelete("restrict"),
+    index("tasks_scope_status_due_idx").on(
+      t.workspaceId,
+      t.projectId,
+      t.status,
+      t.dueAt,
+    ),
+    index("tasks_scope_priority_id_idx").on(
+      t.workspaceId,
+      t.projectId,
+      t.priority,
+      t.id,
+    ),
+    index("tasks_assignee_status_idx").on(t.assigneeId, t.status),
+    index("tasks_created_by_idx").on(t.createdBy),
+    check(
+      "tasks_title_valid",
+      sql`length(btrim(${t.title})) between 1 and 200`,
+    ),
+    check(
+      "tasks_description_valid",
+      sql`${t.description} is null or length(${t.description}) <= 4000`,
+    ),
+    check(
+      "tasks_status_valid",
+      sql`${t.status} in ('todo', 'in_progress', 'blocked', 'done')`,
+    ),
+    check(
+      "tasks_priority_valid",
+      sql`${t.priority} in ('low', 'medium', 'high', 'urgent')`,
+    ),
+    check(
+      "tasks_completion_valid",
+      sql`(${t.status} = 'done') = (${t.completedAt} is not null)`,
+    ),
+  ],
+).enableRLS();
+
+export const taskComments = pgTable(
+  "task_comments",
+  {
+    id: uuid("id").defaultRandom().primaryKey(),
+    workspaceId: uuid("workspace_id").notNull(),
+    projectId: uuid("project_id").notNull(),
+    taskId: uuid("task_id").notNull(),
+    authorId: uuid("author_id")
+      .notNull()
+      .references(() => profiles.userId, { onDelete: "restrict" }),
+    body: text("body").notNull(),
+    createdAt: timestamp("created_at", { withTimezone: true, mode: "date" })
+      .notNull()
+      .defaultNow(),
+  },
+  (t) => [
+    foreignKey({
+      name: "comments_task_scope_fk",
+      columns: [t.workspaceId, t.projectId, t.taskId],
+      foreignColumns: [tasks.workspaceId, tasks.projectId, tasks.id],
+    }).onDelete("cascade"),
+    index("comments_scope_created_idx").on(
+      t.workspaceId,
+      t.projectId,
+      t.taskId,
+      t.createdAt,
+      t.id,
+    ),
+    index("comments_author_idx").on(t.authorId),
+    check(
+      "comments_body_valid",
+      sql`length(btrim(${t.body})) between 1 and 2000`,
     ),
   ],
 ).enableRLS();

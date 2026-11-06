@@ -18,6 +18,10 @@ const errors = {
     status: 422,
     message: "The invitation cannot be used.",
   },
+  INVALID_ASSIGNEE: {
+    status: 422,
+    message: "The assignee must be a current workspace member.",
+  },
   PAYLOAD_TOO_LARGE: { status: 413, message: "The request body is too large." },
   AUTH_UNAVAILABLE: {
     status: 503,

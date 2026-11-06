@@ -15,6 +15,9 @@ const tables = [
   "workspace_memberships",
   "audit_events",
   "workspace_invitations",
+  "projects",
+  "tasks",
+  "task_comments",
 ];
 const requiredConstraints = [
   "profiles_user_id_users_id_fk",
@@ -30,6 +33,43 @@ const requiredConstraints = [
   "invitations_expiry_valid",
   "workspace_invitations_workspace_id_workspaces_id_fk",
   "workspace_invitations_created_by_profiles_user_id_fk",
+  "projects_workspace_id_workspaces_id_fk",
+  "projects_created_by_profiles_user_id_fk",
+  "tasks_project_scope_fk",
+  "tasks_assignee_membership_fk",
+  "tasks_created_by_profiles_user_id_fk",
+  "comments_task_scope_fk",
+  "task_comments_author_id_profiles_user_id_fk",
+  "projects_name_valid",
+  "projects_description_valid",
+  "projects_status_valid",
+  "tasks_title_valid",
+  "tasks_description_valid",
+  "tasks_status_valid",
+  "tasks_priority_valid",
+  "tasks_completion_valid",
+  "comments_body_valid",
+];
+const requiredIndexes = [
+  "memberships_workspace_user_unique",
+  "memberships_one_owner_unique",
+  "memberships_user_workspace_idx",
+  "audit_workspace_created_idx",
+  "workspaces_created_by_idx",
+  "invitations_token_hash_unique",
+  "invitations_workspace_id_idx",
+  "invitations_created_by_idx",
+  "projects_workspace_id_unique",
+  "projects_workspace_updated_idx",
+  "projects_workspace_status_id_idx",
+  "projects_created_by_idx",
+  "tasks_scope_id_unique",
+  "tasks_scope_status_due_idx",
+  "tasks_scope_priority_id_idx",
+  "tasks_assignee_status_idx",
+  "tasks_created_by_idx",
+  "comments_scope_created_idx",
+  "comments_author_idx",
 ];
 nextEnv.loadEnvConfig(process.cwd(), true, { info() {}, error() {} });
 
@@ -131,7 +171,8 @@ async function main() {
         [requiredConstraints],
       );
       const indexes = await client.query(
-        "select indexname from pg_indexes where schemaname='public' and indexname in ('memberships_workspace_user_unique','memberships_one_owner_unique','memberships_user_workspace_idx','audit_workspace_created_idx','workspaces_created_by_idx','invitations_token_hash_unique','invitations_workspace_id_idx','invitations_created_by_idx')",
+        "select indexname from pg_indexes where schemaname='public' and indexname=any($1::text[])",
+        [requiredIndexes],
       );
       const functions = await client.query(
         "select p.proname, has_function_privilege('anon',p.oid,'EXECUTE') as anon_access, has_function_privilege('authenticated',p.oid,'EXECUTE') as authenticated_access from pg_proc p join pg_namespace n on n.oid=p.pronamespace where n.nspname='public' and p.proname=any($1::text[])",
@@ -141,6 +182,7 @@ async function main() {
             "ai_work_check_owner",
             "ai_work_immutable_identity",
             "ai_work_invitation_identity",
+            "ai_work_item_identity",
           ],
         ],
       );
@@ -154,15 +196,15 @@ async function main() {
             !r.authenticated_access,
         ) &&
         constraints.rowCount === requiredConstraints.length &&
-        indexes.rowCount === 8 &&
-        functions.rowCount === 4 &&
+        indexes.rowCount === requiredIndexes.length &&
+        functions.rowCount === 5 &&
         functions.rows.every((r) => !r.anon_access && !r.authenticated_access);
       if (!safe)
         throw new ConnectionConfigError(
           "Database verification failed: expected constraints, indexes, RLS, or effective role privileges differ. No private values displayed.",
         );
       console.log(
-        "Verified five tables, required constraints/indexes, RLS default deny, and effective anon/authenticated table/function privileges.",
+        "Verified eight tables, required constraints/indexes, RLS default deny, and effective anon/authenticated table/function privileges.",
       );
     }
   } finally {
