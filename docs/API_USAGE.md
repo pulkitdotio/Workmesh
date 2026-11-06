@@ -1,6 +1,6 @@
-# API and Auth usage — Phases 1–4
+# API and Auth usage — Phases 1–5
 
-Public `GET /api/health` and authenticated identity/workspace APIs remain available. Phase 2 adds workspace/member/invitation workflows; Phase 3 adds projects, tasks, comments and admin audit retrieval; Phase 4 adds dependencies and deterministic risks. AI and frontend work remain out of scope.
+Public `GET /api/health` and authenticated identity/workspace APIs remain available. Phase 2 adds workspace/member/invitation workflows; Phase 3 adds projects, tasks, comments and admin audit retrieval; Phase 4 adds dependencies and deterministic risks; Phase 5 adds approval-gated AI plan proposals. Frontend work remains out of scope.
 
 ## Authenticate and provision synthetic users
 
@@ -548,6 +548,136 @@ This is the actual `/risks` payload captured by the final production walkthrough
   }
 }
 ```
+
+## Phase 5 AI plan proposals
+
+All five operations below are under `/api/workspaces/:workspaceId/ai/plan-proposals` and require **Admin or Owner**. Member/Viewer are denied even on lists/review or repeated decisions. Identity is Supabase-verified and current membership is checked under the active-workspace transaction lock. Foreign/missing proposal IDs return 404; a real member with an insufficient role gets 403. All responses are private/no-store and cookie mutations retain exact-origin CSRF protection. There is no proposal PATCH/DELETE route, automatic approval or model-controlled action executor.
+
+| Method | Suffix                 | Purpose                                                   |
+| ------ | ---------------------- | --------------------------------------------------------- |
+| POST   | none                   | Generate and store a validated pending proposal, HTTP 201 |
+| GET    | none                   | Cursor-paginated metadata, optional status filter         |
+| GET    | `/:proposalId`         | Review the stored brief, validated plan and metadata      |
+| POST   | `/:proposalId/approve` | Explicit human approval and atomic materialization        |
+| POST   | `/:proposalId/reject`  | Reject pending without creating work                      |
+
+Generate with exactly `{ "brief": "Synthetic demo: plan an onboarding API release.", "targetProjectId": null }`. Brief is trimmed, nonempty, max 5000 UTF-16 units and rejects NUL. Unknown fields are invalid. The generation body is limited to 32 KiB actual UTF-8 bytes and the existing five-second read deadline. A valid response stores **zero projects, tasks and dependencies**. A same-workspace non-null target returns 422 TARGET_PROJECT_UNSUPPORTED after scope validation; a foreign/missing target returns 404. This version supports creating a new project on approval, with no partial append workflow.
+
+Generation returns `{ data: { id, workspaceId, targetProjectId, createdBy, brief, proposedPlan, status, provider, model, schemaVersion, promptVersion, errorCode, approvedBy, approvedAt, rejectedBy, rejectedAt, createdResourceMap, createdAt, updatedAt } }`. Initial status is pending and decision/mapping fields are null. Creator always comes from verified Auth. GET detail revalidates stored plan/version before returning it. GET list accepts limit 1–50 (default 20), UUID cursor and optional pending/approved/rejected/failed status. Unknown/duplicate query keys are rejected. Order is ascending proposal UUID with the existing flat data/pagination envelope. Lists omit brief/plan/mapping and include counts plus safe version/provider/lifecycle metadata.
+
+### Provider configuration and free-tier use
+
+`AI_PROVIDER=mock` is the default, deterministic four-task/three-edge fixture. It uses no Gemini key, model, credits or network and is always labeled mock / mock-plan-v1. The fixed offline fixture does not claim live AI tailoring to every brief. The official @google/genai 3.0.0 adapter is server-only and loaded lazily for generation; neither approval nor ordinary CRUD invokes it.
+
+Gemini requires the existing private GEMINI_API_KEY, a bare model ID in GEMINI_MODEL, AI_PROVIDER=gemini and GEMINI_FREE_TIER_CONFIRMED=true. Confirmation is an explicit operational acknowledgement after reviewing current pricing and the project's billing tier, not a guarantee inferred from an API key. No billing, paid fallback, grounding, tools, image generation, automatic retries or external execution is enabled.
+
+On 2026-11-06 the existing key's SDK model listing included stable **gemini-3.8-flash** with generateContent. [Current pricing](https://ai.google.dev/gemini-api/docs/pricing#gemini-3.8-flash) lists standard input/output as free-tier eligible. The owner confirmed AI Studio shows no billing account and no payment method. This replaced an assumption that the older 2.5 candidate remained the appropriate current model. **The one actual generation returned HTTP 503 AI_UNAVAILABLE; no valid Gemini proposal/work items were created. Live Gemini generation is not verified.** Model availability/listing, offline SDK tests and a real generation result are separate evidence.
+
+Free-tier content may be used to improve Google's products; send only synthetic/non-confidential demo content. Quotas are model/project specific and can vary; do not assume a fixed RPM from examples. See [pricing/data use](https://ai.google.dev/gemini-api/docs/pricing), [current rate limits](https://ai.google.dev/gemini-api/docs/rate-limits) and [structured-output semantics](https://ai.google.dev/gemini-api/docs/structured-output). The application never fetches another tenant's records for a generation prompt: context contains only the authorized caller's submitted brief and fixed versioned instructions.
+
+For local mock acceptance, build and start the production backend with a temporary process setting, keeping both private environment files intact:
+
+```powershell
+npm.cmd run build
+$env:AI_PROVIDER = 'mock'
+npm.cmd start -- --hostname 127.0.0.1
+# Separate terminal:
+npm.cmd run test:live:phase5
+```
+
+For a deliberately authorized single Gemini smoke, stop that server first, then start it with temporary non-secret settings. The existing key is loaded privately; never put it on the command line:
+
+```powershell
+$env:AI_PROVIDER = 'gemini'
+$env:GEMINI_MODEL = 'gemini-3.8-flash'
+$env:GEMINI_FREE_TIER_CONFIRMED = 'true'
+npm.cmd start -- --hostname 127.0.0.1
+# Separate terminal, same selected model:
+$env:GEMINI_MODEL = 'gemini-3.8-flash'
+npm.cmd run test:live:gemini
+```
+
+Recheck model pricing/access and Free/no-billing status before future runs. `test:live:gemini` makes exactly one generation POST per invocation, reports failure with a nonzero exit, writes result-only evidence under ignored `.local/phase5-gemini-result.json`, never retries/switches models, and never approves a real Gemini proposal automatically. Successful synthetic pending proposals remain available for review; the actual attempt in this run created only a failed quota-ledger record. No private environment file is rewritten. There are no live AI calls in ordinary unit/integration suites or prior-phase regression commands.
+
+### Strict proposed-plan contract
+
+The authoritative Zod schema is **plan-v1**, with generation prompt **planning-v1**. Its JSON Schema is sent using the SDK's supported responseJsonSchema/application-json mechanism; SDK JSON formatting is followed by local parse/semantic validation. Validate again before approval. Shape:
+
+```json
+{
+  "project": {
+    "name": "Synthetic onboarding launch",
+    "description": "A demo release."
+  },
+  "tasks": [
+    {
+      "tempId": "t1",
+      "title": "Authentication API",
+      "description": "Verify identity.",
+      "priority": "high",
+      "dueAt": null
+    },
+    {
+      "tempId": "t2",
+      "title": "Profile setup",
+      "description": null,
+      "priority": "medium",
+      "dueAt": null
+    }
+  ],
+  "dependencies": [{ "prerequisiteTempId": "t1", "dependentTempId": "t2" }],
+  "milestones": ["Implementation", "Verification"]
+}
+```
+
+Only known fields: project name 1–160, nullable description max 4000; 1–30 tasks, unique lowercase temporary IDs matching `t[a-z0-9_-]{1,31}`, titles 1–200, nullable descriptions max 4000, low/medium/high/urgent priorities, nullable ISO due instants with Z/offset. At most 60 distinct non-self edges, existing temporary endpoints and no cycles, using the Phase 4 pure engine. Optional milestones are at most ten labels, each 1–80; they remain review metadata without extra database entities. Names/descriptions reject NUL. No model-supplied database IDs, actor, workspace, assignee, role, task status, SQL or tool fields. Validated compact plan max 96 KiB. Invalid JSON/schema/references/cycles/oversize output is rejected before any pending proposal or work-item write.
+
+### Generation limits, errors and lifecycle
+
+Generation reserves in PostgreSQL under workspace/current authority, then a single actor advisory transaction lock. All locks/transactions are released before provider HTTP. Persist only after rechecking active workspace/current Admin/Owner and a still-valid reservation. Demotion/removal/deactivation while generating prevents persistence. A separate restricted ai_generation_attempts table stores safe metadata and failed attempts, without briefs/output/keys/tokens. Provider failure creates no proposal; failed proposal status remains reserved for explicit historical records rather than disguising an in-flight generation.
+
+| Limit                                       | Gemini                  | Mock            |
+| ------------------------------------------- | ----------------------- | --------------- |
+| Per user globally, rolling hour             | 3 attempts              | 20 attempts     |
+| Per workspace, rolling 24 hours             | 10 attempts             | 50 attempts     |
+| In-flight per workspace, all providers      | 1                       | 1               |
+| Provider deadline / crash reservation lease | 20 seconds / 90 seconds | Same            |
+| Maximum output tokens / SDK or text bytes   | 8192 / 128 KiB          | Same text bound |
+
+Successes and failures count; invalid/unauthorized requests before reservation do not. Mock attempts do not consume Gemini budgets. Expired reservations are failed under lock on the next authorized reservation. The partial unique workspace reservation index and actor lock work across server instances. The limiter is not an in-memory Map. Generation POST is not idempotent: do not automatically retry it; each accepted attempt can create a new pending proposal, never work items.
+
+| Error                      | HTTP | Meaning                                                                |
+| -------------------------- | ---- | ---------------------------------------------------------------------- |
+| AI_NOT_CONFIGURED          | 503  | Missing/invalid model/key/provider config or free-tier acknowledgement |
+| AI_MODEL_UNAVAILABLE       | 503  | Configured model unavailable                                           |
+| AI_UNAVAILABLE             | 503  | Provider/network generation unavailable; raw cause is withheld         |
+| AI_TIMEOUT                 | 504  | Bounded generation deadline or expired reservation                     |
+| AI_QUOTA_EXCEEDED          | 429  | Provider quota exhaustion                                              |
+| AI_RATE_LIMITED            | 429  | Durable user/workspace budget exhausted                                |
+| AI_BUSY                    | 429  | Another generation holds the workspace slot                            |
+| AI_INVALID_RESPONSE        | 502  | Empty, truncated, malformed, oversized or semantically invalid output  |
+| PROPOSAL_INVALID           | 409  | Stored plan/version/mapping cannot be safely applied                   |
+| PROPOSAL_NOT_PENDING       | 409  | Conflicting terminal decision                                          |
+| TARGET_PROJECT_UNSUPPORTED | 422  | New-project planning only                                              |
+
+All errors use the existing safe error envelope without provider bodies, secrets or stack traces. Provider failures leave ordinary CRUD functional. There are no automatic SDK retries or paid fallbacks.
+
+Approval and rejection POSTs require exactly an empty JSON object `{}` (2048-byte cap); arbitrary actor/status/plan payloads are rejected. State transitions are pending → approved or pending → rejected only. Approval takes workspace/current Admin/Owner then proposal FOR UPDATE, revalidates versions/plan/DAG, creates one planned project and todo/unassigned tasks using existing validators/repositories, maps temporary IDs to PostgreSQL UUIDs, adds edges using shared Phase 4 mutation rules, and commits all records/audits/approver/time/mapping together. No model call occurs during approval. Any project/task/edge/status/audit failure rolls back the entire application.
+
+Approval returns `{ data: { proposalId, status: "approved", alreadyApplied: false, resources: { projectId, taskIds: { t1: "<uuid>" }, dependencyIds: ["<uuid>"] } } }`. Repeat authorization returns the same mapping with alreadyApplied true, no new writes/audits or changed timestamps. Real independent concurrent approvals produce one application and one repeat. Approve/reject races have one terminal winner. Rejection returns `{ data: { proposalId, status: "rejected", alreadyRejected: false } }`; repeated rejection returns true without another audit. Approved/rejected plans cannot return to pending or be edited. Deleting an applied project leaves immutable review/mapping history; repeat approval never recreates it. Workspace deactivation retains history and closes all five paths.
+
+### End-to-end synthetic walkthrough and evidence
+
+1. Sign in as the two existing synthetic users using public-key Auth; create two labeled workspaces. Owner/Admin POSTs a brief with targetProjectId null. GET detail to review the pending plan; GET list contains metadata only. Verify no project/task/edge rows exist before approval.
+2. An unrelated user gets 404 on every proposal path. Invite as Viewer then Member: generation/list/review/approval/rejection remain 403. Promote to Admin for the explicitly authorized synthetic approval fixture.
+3. POST `/:proposalId/approve` with `{}`. Save resources.projectId/taskIds/dependencyIds. Verify one project, four todo tasks and three correct scoped edges for the mock fixture. Repeat approval: same mapping, no duplicated rows or audits.
+4. GET the created project's existing `/risks`. Phase 4 incomplete blockers work; invalid completion/cycle/reopening remain rejected. Mark a source blocked/overdue and obtain the actual downstream path without an AI call.
+5. Generate a separate pending mock proposal, reject it, repeat rejection, and attempt approval (409). No new work. Demote/remove the former admin: decisions immediately fail despite prior access. Check authorized audits for ai.proposal_created/approved/rejected plus project/task/dependency creation; briefs/tokens are absent from audit metadata.
+6. Delete only invocation-owned materialized projects and verify proposal/history/mapping remain without recreation. Deactivate synthetic workspaces; all proposal APIs deny access. No unrelated records or users are changed/deleted.
+
+`test:live:phase5` passed **90 actual HTTP checks plus 24 anonymous/A/B Data API denials** and direct scoped SQL against production Next.js and real Supabase Auth. Planning was explicitly MockProvider. Result-only evidence lives in ignored `.local/phase5-live-result.json`. Interrupted runs can retain clearly labeled synthetic fixtures. The first run exposed an invalid column in the Data API test body; the corrected valid table-specific payloads prove real privilege denial. No prior test was weakened. Actual database concurrency/rollback proof is the separate isolated SQL suite, not a claim that sequential live HTTP proves independent transaction overlap.
+
+The single real Gemini attempt returned **503 AI_UNAVAILABLE** and was safely recorded as failed; no pending proposal/work item was created and no retry was performed. An offline test separately exercises the real SDK request/response code over a mocked HTTP transport. This is adapter evidence, not successful live Gemini generation. The exact upstream cause was not available through the redacted API contract; quota, regional restriction or outage is not asserted without evidence. Complete that live acceptance gate before progressing beyond Phase 5.
 
 ## Real verification and token expiry
 

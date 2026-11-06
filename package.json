@@ -20,6 +20,8 @@
     "test:live:phase2": "node --conditions=react-server --import tsx scripts/live-phase2.ts",
     "test:live:phase3": "node --conditions=react-server --import tsx scripts/live-phase3.ts",
     "test:live:phase4": "node --conditions=react-server --import tsx scripts/live-phase4.ts",
+    "test:live:phase5": "node --conditions=react-server --import tsx scripts/live-phase5.ts",
+    "test:live:gemini": "node --conditions=react-server --import tsx scripts/live-phase5.ts --gemini",
     "benchmark:graph": "tsx scripts/benchmark-graph.ts",
     "test:expiry": "tsx scripts/test-expiry.ts",
     "auth:test-login": "tsx scripts/auth-test-login.ts",

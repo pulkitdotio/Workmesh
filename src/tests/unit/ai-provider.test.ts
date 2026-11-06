@@ -337,6 +337,50 @@ describe("provider configuration, failures and bounded transport (mocked Gemini)
     expect(request.config.tools).toBeUndefined();
     expect(JSON.stringify(request)).not.toContain("private");
   });
+  it("runs the real SDK request/response adapter over a fully offline HTTP transport", async () => {
+    const fetch = vi.fn().mockResolvedValue(
+      new Response(
+        JSON.stringify({
+          candidates: [
+            {
+              finishReason: "STOP",
+              content: {
+                role: "model",
+                parts: [{ text: JSON.stringify(mockPlan) }],
+              },
+            },
+          ],
+          modelVersion: "verified-flash",
+        }),
+        { headers: { "content-type": "application/json" } },
+      ),
+    );
+    vi.stubGlobal("fetch", fetch);
+    const provider = new GeminiProvider("synthetic-unit-key", "verified-flash");
+    expect(
+      parsePlanResponse(
+        await provider.generate(
+          "Synthetic fixture",
+          new AbortController().signal,
+        ),
+      ),
+    ).toEqual(mockPlan);
+    expect(fetch).toHaveBeenCalledTimes(1);
+    const [input, init] = fetch.mock.calls[0]! as unknown as [
+      RequestInfo | URL,
+      RequestInit,
+    ];
+    expect(String(input)).toContain("generativelanguage.googleapis.com");
+    const body = JSON.parse(String(init.body));
+    expect(body).toMatchObject({
+      generationConfig: {
+        responseMimeType: "application/json",
+        responseJsonSchema: planJsonSchema,
+        maxOutputTokens: 8192,
+        candidateCount: 1,
+      },
+    });
+  });
   it.each([
     {},
     { candidates: [] },
