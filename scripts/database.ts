@@ -19,6 +19,8 @@ const tables = [
   "tasks",
   "task_comments",
   "task_dependencies",
+  "plan_proposals",
+  "ai_generation_attempts",
 ];
 const requiredConstraints = [
   "profiles_user_id_users_id_fk",
@@ -54,6 +56,24 @@ const requiredConstraints = [
   "dependencies_prerequisite_scope_fk",
   "dependencies_dependent_scope_fk",
   "task_dependencies_created_by_profiles_user_id_fk",
+  "plan_proposals_workspace_id_workspaces_id_fk",
+  "plan_proposals_created_by_profiles_user_id_fk",
+  "plan_proposals_approved_by_profiles_user_id_fk",
+  "plan_proposals_rejected_by_profiles_user_id_fk",
+  "proposals_target_scope_fk",
+  "proposals_new_project_only",
+  "proposals_brief_valid",
+  "proposals_status_valid",
+  "proposals_provider_valid",
+  "proposals_versions_valid",
+  "proposals_plan_valid",
+  "proposals_decision_valid",
+  "ai_generation_attempts_workspace_id_workspaces_id_fk",
+  "ai_generation_attempts_actor_user_id_profiles_user_id_fk",
+  "generation_status_valid",
+  "generation_provider_valid",
+  "generation_lease_valid",
+  "generation_result_valid",
 ];
 const requiredIndexes = [
   "memberships_workspace_user_unique",
@@ -80,6 +100,16 @@ const requiredIndexes = [
   "dependencies_incoming_idx",
   "dependencies_scope_id_idx",
   "dependencies_created_by_idx",
+  "proposals_workspace_id_idx",
+  "proposals_workspace_status_id_idx",
+  "proposals_target_idx",
+  "proposals_creator_idx",
+  "proposals_approver_idx",
+  "proposals_rejecter_idx",
+  "generation_one_reserved_workspace_idx",
+  "generation_workspace_created_idx",
+  "generation_workspace_actor_created_idx",
+  "generation_actor_idx",
 ];
 nextEnv.loadEnvConfig(process.cwd(), true, { info() {}, error() {} });
 
@@ -194,6 +224,8 @@ async function main() {
             "ai_work_invitation_identity",
             "ai_work_item_identity",
             "ai_dependency_identity",
+            "ai_proposal_identity",
+            "ai_generation_identity",
           ],
         ],
       );
@@ -208,14 +240,14 @@ async function main() {
         ) &&
         constraints.rowCount === requiredConstraints.length &&
         indexes.rowCount === requiredIndexes.length &&
-        functions.rowCount === 6 &&
+        functions.rowCount === 8 &&
         functions.rows.every((r) => !r.anon_access && !r.authenticated_access);
       if (!safe)
         throw new ConnectionConfigError(
           "Database verification failed: expected constraints, indexes, RLS, or effective role privileges differ. No private values displayed.",
         );
       console.log(
-        "Verified nine tables, required constraints/indexes, RLS default deny, and effective anon/authenticated table/function privileges.",
+        "Verified eleven tables, required constraints/indexes, RLS default deny, and effective anon/authenticated table/function privileges.",
       );
     }
   } finally {

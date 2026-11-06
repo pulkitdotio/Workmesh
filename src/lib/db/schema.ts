@@ -369,3 +369,137 @@ export const taskDependencies = pgTable(
     index("dependencies_created_by_idx").on(t.createdBy),
   ],
 ).enableRLS();
+
+export const planProposals = pgTable(
+  "plan_proposals",
+  {
+    id: uuid("id").defaultRandom().primaryKey(),
+    workspaceId: uuid("workspace_id")
+      .notNull()
+      .references(() => workspaces.id, { onDelete: "restrict" }),
+    targetProjectId: uuid("target_project_id"),
+    createdBy: uuid("created_by")
+      .notNull()
+      .references(() => profiles.userId, { onDelete: "restrict" }),
+    brief: text("brief").notNull(),
+    proposedPlan: jsonb("proposed_plan").$type<unknown>(),
+    status: text("status", {
+      enum: ["pending", "approved", "rejected", "failed"],
+    })
+      .notNull()
+      .default("pending"),
+    provider: text("provider", { enum: ["mock", "gemini"] }).notNull(),
+    model: varchar("model", { length: 120 }).notNull(),
+    schemaVersion: varchar("schema_version", { length: 40 }).notNull(),
+    promptVersion: varchar("prompt_version", { length: 40 }).notNull(),
+    errorCode: varchar("error_code", { length: 64 }),
+    approvedBy: uuid("approved_by").references(() => profiles.userId, {
+      onDelete: "restrict",
+    }),
+    approvedAt: timestamp("approved_at", { withTimezone: true, mode: "date" }),
+    rejectedBy: uuid("rejected_by").references(() => profiles.userId, {
+      onDelete: "restrict",
+    }),
+    rejectedAt: timestamp("rejected_at", { withTimezone: true, mode: "date" }),
+    createdResourceMap: jsonb("created_resource_map").$type<unknown>(),
+    ...timestamps(),
+  },
+  (t) => [
+    foreignKey({
+      name: "proposals_target_scope_fk",
+      columns: [t.workspaceId, t.targetProjectId],
+      foreignColumns: [projects.workspaceId, projects.id],
+    }).onDelete("restrict"),
+    check("proposals_new_project_only", sql`${t.targetProjectId} is null`),
+    check(
+      "proposals_brief_valid",
+      sql`length(btrim(${t.brief})) between 1 and 5000`,
+    ),
+    check(
+      "proposals_status_valid",
+      sql`${t.status} in ('pending','approved','rejected','failed')`,
+    ),
+    check(
+      "proposals_provider_valid",
+      sql`${t.provider} in ('mock','gemini') and ${t.model} ~ '^[a-z0-9][a-z0-9._-]{0,119}$'`,
+    ),
+    check(
+      "proposals_versions_valid",
+      sql`${t.schemaVersion} ~ '^[a-z0-9-]{1,40}$' and ${t.promptVersion} ~ '^[a-z0-9-]{1,40}$'`,
+    ),
+    check(
+      "proposals_plan_valid",
+      sql`(${t.status} = 'failed' and ${t.proposedPlan} is null and ${t.errorCode} is not null) or (${t.status} <> 'failed' and jsonb_typeof(${t.proposedPlan}) = 'object' and ${t.proposedPlan} is not null and ${t.errorCode} is null and octet_length(${t.proposedPlan}::text) <= 131072)`,
+    ),
+    check(
+      "proposals_decision_valid",
+      sql`(${t.status} = 'approved' and ${t.approvedBy} is not null and ${t.approvedAt} is not null and ${t.approvedAt} >= ${t.createdAt} and ${t.rejectedBy} is null and ${t.rejectedAt} is null and ${t.createdResourceMap} is not null and jsonb_typeof(${t.createdResourceMap}) = 'object' and octet_length(${t.createdResourceMap}::text) <= 16384) or (${t.status} = 'rejected' and ${t.rejectedBy} is not null and ${t.rejectedAt} is not null and ${t.rejectedAt} >= ${t.createdAt} and ${t.approvedBy} is null and ${t.approvedAt} is null and ${t.createdResourceMap} is null) or (${t.status} in ('pending','failed') and ${t.approvedBy} is null and ${t.approvedAt} is null and ${t.rejectedBy} is null and ${t.rejectedAt} is null and ${t.createdResourceMap} is null)`,
+    ),
+    index("proposals_workspace_id_idx").on(t.workspaceId, t.id),
+    index("proposals_workspace_status_id_idx").on(
+      t.workspaceId,
+      t.status,
+      t.id,
+    ),
+    index("proposals_target_idx").on(t.workspaceId, t.targetProjectId),
+    index("proposals_creator_idx").on(t.createdBy),
+    index("proposals_approver_idx").on(t.approvedBy),
+    index("proposals_rejecter_idx").on(t.rejectedBy),
+  ],
+).enableRLS();
+
+// Durable quota reservations, with no brief, output, key or token content.
+export const aiGenerationAttempts = pgTable(
+  "ai_generation_attempts",
+  {
+    id: uuid("id").defaultRandom().primaryKey(),
+    workspaceId: uuid("workspace_id")
+      .notNull()
+      .references(() => workspaces.id, { onDelete: "restrict" }),
+    actorUserId: uuid("actor_user_id")
+      .notNull()
+      .references(() => profiles.userId, { onDelete: "restrict" }),
+    provider: text("provider", { enum: ["mock", "gemini"] }).notNull(),
+    model: varchar("model", { length: 120 }).notNull(),
+    status: text("status", {
+      enum: ["reserved", "succeeded", "failed"],
+    }).notNull(),
+    createdAt: timestamp("created_at", { withTimezone: true, mode: "date" })
+      .notNull()
+      .defaultNow(),
+    expiresAt: timestamp("expires_at", {
+      withTimezone: true,
+      mode: "date",
+    }).notNull(),
+    finishedAt: timestamp("finished_at", { withTimezone: true, mode: "date" }),
+    errorCode: varchar("error_code", { length: 64 }),
+  },
+  (t) => [
+    check(
+      "generation_status_valid",
+      sql`${t.status} in ('reserved','succeeded','failed')`,
+    ),
+    check(
+      "generation_provider_valid",
+      sql`${t.provider} in ('mock','gemini') and ${t.model} ~ '^[a-z0-9][a-z0-9._-]{0,119}$'`,
+    ),
+    check(
+      "generation_lease_valid",
+      sql`${t.expiresAt} > ${t.createdAt} and ${t.expiresAt} <= ${t.createdAt} + interval '120 seconds'`,
+    ),
+    check(
+      "generation_result_valid",
+      sql`(${t.status}='reserved' and ${t.finishedAt} is null and ${t.errorCode} is null) or (${t.status}='succeeded' and ${t.finishedAt} >= ${t.createdAt} and ${t.finishedAt} is not null and ${t.errorCode} is null) or (${t.status}='failed' and ${t.finishedAt} >= ${t.createdAt} and ${t.finishedAt} is not null and ${t.errorCode} ~ '^[A-Z_]{1,64}$' and ${t.errorCode} is not null)`,
+    ),
+    uniqueIndex("generation_one_reserved_workspace_idx")
+      .on(t.workspaceId)
+      .where(sql`${t.status} = 'reserved'`),
+    index("generation_workspace_created_idx").on(t.workspaceId, t.createdAt),
+    index("generation_workspace_actor_created_idx").on(
+      t.workspaceId,
+      t.actorUserId,
+      t.createdAt,
+    ),
+    index("generation_actor_idx").on(t.actorUserId),
+  ],
+).enableRLS();

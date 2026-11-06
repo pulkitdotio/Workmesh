@@ -6,7 +6,8 @@ import { databaseOperation } from "@/lib/db/errors";
 import type { WorkspaceRepository } from "@/modules/workspaces/repository";
 import { ProjectRepository } from "@/modules/projects/repository";
 import { TaskRepository } from "@/modules/tasks/repository";
-import { computeRisks, validateDependency } from "./engine";
+import { computeRisks } from "./engine";
+import { addValidatedDependency } from "./mutation";
 import { DependencyRepository } from "./repository";
 import {
   graphScopeSchema,
@@ -69,19 +70,13 @@ export class DependencyService {
           ].sort())
             await tasks.get(scope, ids.projectId, id);
           const graph = new DependencyRepository(repository.db);
-          validateDependency(
-            await graph.snapshot(scope, ids.projectId),
-            candidate,
-          );
-          const edge = await graph.create(scope, ids.projectId, candidate);
-          await repository.audit(
+          return addValidatedDependency(
+            repository,
             scope,
-            "task.dependency_added",
-            "task_dependency",
-            edge.id,
-            { projectId: ids.projectId, ...candidate },
+            ids.projectId,
+            candidate,
+            await graph.snapshot(scope, ids.projectId),
           );
-          return edge;
         },
       ),
     );

@@ -36,6 +36,13 @@
       "when": 1793952357530,
       "tag": "0004_phase4_dependency_graph",
       "breakpoints": true
+    },
+    {
+      "idx": 5,
+      "version": "7",
+      "when": 1793968808133,
+      "tag": "0005_phase5_plan_proposals",
+      "breakpoints": true
     }
   ]
 }

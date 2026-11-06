@@ -6,7 +6,8 @@ Status: **IN PROGRESS — proposal/database/live gates pending** (2026-11-06).
 
 - Implemented the official Google Gen AI SDK 3.0.0 adapter, deterministic four-task mock, versioned prompt/strict plan schema, bounded response parsing, cancellation, safe provider errors and lazy configuration. Initial provider suite passed with 288 offline unit tests total; no live generation has been claimed.
 - Verified model listing with the existing key and current official pricing: stable gemini-3.8-flash supports generateContent and is free-tier eligible. Owner explicitly confirmed AI Studio shows no billing account, with no billing/payment method enabled. The planned one-time synthetic generation will use ephemeral process configuration; private environment files remain preserved.
-- Proposal reservation, new-project materialization, exactly-once approval/rejection, real SQL/concurrency tests and authenticated live walkthrough are in progress. No migration applied yet; no Phase 5 PASS claim. Phase 6 is not started.
+- Provider milestone commit `5969a98f638fcd501626981ad109df7098a26bab` is pushed and remote SHA verified. Proposal reservation, new-project materialization and exactly-once approval/rejection now pass 316 offline tests and 146 real isolated PostgreSQL cases. These include independent concurrent approvals, approve/reject races, atomic rollback, global quota races and authority changes during generation. Live gates remain pending; no Phase 5 PASS claim.
+- Reviewed/applied `0005_phase5_plan_proposals.sql` after local tests: six migrations applied, zero pending; eleven default-deny tables, 34 required indexes and eight restricted functions verified. Existing Auth relation identity and prior migrations preserved. Phase 6 is not started.
 
 ## Phase 4 — Dependency DAG and deterministic project risk
 
