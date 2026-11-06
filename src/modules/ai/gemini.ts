@@ -1,7 +1,8 @@
 import "server-only";
 import type { GoogleGenAI } from "@google/genai";
 import { ApiError } from "@/lib/api/errors";
-import { planJsonSchema, parsePlanResponse, PLAN_LIMITS } from "./schemas";
+import { parsePlanResponse, PLAN_LIMITS } from "./schemas";
+import { geminiPlanOutputSchema } from "./gemini-schema";
 import { PLAN_SYSTEM_PROMPT, planUserPrompt } from "./prompt";
 import {
   GENERATION_LIMITS,
@@ -12,16 +13,19 @@ import {
   developmentDiagnosticReporter,
   httpDiagnosticLabel,
   recognizedCategory,
+  recognizedErrorFields,
   transportFailureLabel,
   type ApiCategory,
   type DiagnosticLabel,
   type DiagnosticReporter,
+  type ProviderFieldPath,
 } from "./diagnostics";
 
 type TransportObservation = {
   upstreamHttpStatus: number | null;
   apiCategory: ApiCategory | null;
   label: DiagnosticLabel | null;
+  fieldPaths: ProviderFieldPath[];
 };
 
 // Bound the entire SDK response before its JSON parser, including provider error bodies.
@@ -112,6 +116,7 @@ export async function boundedGeminiFetch(
       const error = parsed.error;
       if (error && typeof error === "object" && "status" in error)
         observe({ apiCategory: recognizedCategory(error.status) });
+      observe({ fieldPaths: recognizedErrorFields(error) });
     }
   } catch {
     // Preserve observed non-2xx status even when its error body is malformed.
@@ -142,6 +147,7 @@ export class GeminiProvider implements AIProvider {
       upstreamHttpStatus: null,
       apiCategory: null,
       label: null,
+      fieldPaths: [],
     };
     const observe = (value: Partial<TransportObservation>) =>
       Object.assign(observation, value);
@@ -152,6 +158,7 @@ export class GeminiProvider implements AIProvider {
           upstreamHttpStatus: observation.upstreamHttpStatus,
           apiCategory: observation.apiCategory,
           elapsedMs: Math.round(performance.now() - started),
+          fieldPaths: observation.fieldPaths,
         });
       } catch {
         /* Diagnostics must never change generation behavior. */
@@ -175,7 +182,7 @@ export class GeminiProvider implements AIProvider {
         config: {
           systemInstruction: PLAN_SYSTEM_PROMPT,
           responseMimeType: "application/json",
-          responseJsonSchema: planJsonSchema,
+          responseJsonSchema: geminiPlanOutputSchema,
           maxOutputTokens: GENERATION_LIMITS.maxOutputTokens,
           abortSignal: signal,
         },

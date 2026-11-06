@@ -187,6 +187,7 @@ async function main() {
         "AI_UNAVAILABLE",
         "AI_MODEL_UNAVAILABLE",
         "AI_NOT_CONFIGURED",
+        "AI_PROVIDER_REQUEST_REJECTED",
         "AI_INVALID_RESPONSE",
       ];
       check(

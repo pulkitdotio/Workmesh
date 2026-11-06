@@ -1,6 +1,7 @@
 import "server-only";
 
-// Closed vocabulary only. Never accept an exception, URL, body, header or model/key value.
+// Emit a closed vocabulary only. Reporters never receive raw exceptions, bodies,
+// headers, URLs or model/key values; structured error inspection below discards them.
 export type DiagnosticLabel =
   | "success"
   | "upstream_invalid_request"
@@ -37,11 +38,78 @@ export type ApiCategory = (typeof categories)[number];
 export function recognizedCategory(value: unknown): ApiCategory | null {
   return categories.find((category) => category === value) ?? null;
 }
+// Canonical roots only; never log arbitrary suffixes, array contents or descriptions.
+const providerFields = {
+  "generation_config.response_json_schema": [
+    "generation_config.response_json_schema",
+    "generationConfig.responseJsonSchema",
+  ],
+  "generation_config.response_schema": [
+    "generation_config.response_schema",
+    "generationConfig.responseSchema",
+  ],
+  "generation_config.response_mime_type": [
+    "generation_config.response_mime_type",
+    "generationConfig.responseMimeType",
+  ],
+  "generation_config.max_output_tokens": [
+    "generation_config.max_output_tokens",
+    "generationConfig.maxOutputTokens",
+  ],
+  "generation_config.candidate_count": [
+    "generation_config.candidate_count",
+    "generationConfig.candidateCount",
+  ],
+  "generation_config.thinking_config": [
+    "generation_config.thinking_config",
+    "generationConfig.thinkingConfig",
+  ],
+  generation_config: ["generation_config", "generationConfig"],
+  system_instruction: ["system_instruction", "systemInstruction"],
+  contents: ["contents"],
+  model: ["model"],
+} as const;
+export type ProviderFieldPath = keyof typeof providerFields;
+const fieldNames = Object.keys(providerFields) as ProviderFieldPath[];
+export function recognizedErrorFields(error: unknown): ProviderFieldPath[] {
+  if (
+    !error ||
+    typeof error !== "object" ||
+    !("details" in error) ||
+    !Array.isArray(error.details)
+  )
+    return [];
+  const found = new Set<ProviderFieldPath>();
+  for (const detail of error.details.slice(0, 16)) {
+    if (
+      !detail ||
+      typeof detail !== "object" ||
+      detail["@type"] !== "type.googleapis.com/google.rpc.BadRequest" ||
+      !Array.isArray(detail.fieldViolations)
+    )
+      continue;
+    for (const violation of detail.fieldViolations.slice(0, 32)) {
+      const field: unknown = violation?.field;
+      if (typeof field !== "string" || field.length > 512) continue;
+      const match = fieldNames.find((name) =>
+        providerFields[name].some(
+          (alias) =>
+            field === alias ||
+            field.startsWith(alias + ".") ||
+            field.startsWith(alias + "["),
+        ),
+      );
+      if (match) found.add(match);
+    }
+  }
+  return [...found].sort().slice(0, 8);
+}
 export interface ProviderDiagnostic {
   label: DiagnosticLabel;
   upstreamHttpStatus: number | null;
   apiCategory: ApiCategory | null;
   elapsedMs: number;
+  fieldPaths: ProviderFieldPath[];
 }
 export type DiagnosticReporter = (diagnostic: ProviderDiagnostic) => void;
 export function developmentDiagnosticReporter(
@@ -58,6 +126,10 @@ export function developmentDiagnosticReporter(
         upstreamHttpStatus: diagnostic.upstreamHttpStatus,
         apiCategory: diagnostic.apiCategory,
         elapsedMs: diagnostic.elapsedMs,
+        fieldPaths: [...new Set(diagnostic.fieldPaths)]
+          .filter((field) => fieldNames.includes(field))
+          .sort()
+          .slice(0, 8),
       }),
     );
   };

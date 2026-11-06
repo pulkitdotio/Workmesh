@@ -40,6 +40,10 @@ const errors = {
     status: 503,
     message: "AI generation is not configured for verified free-tier use.",
   },
+  AI_PROVIDER_REQUEST_REJECTED: {
+    status: 502,
+    message: "The AI provider rejected the generation request.",
+  },
   AI_UNAVAILABLE: {
     status: 503,
     message: "The AI provider is temporarily unavailable.",

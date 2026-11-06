@@ -82,7 +82,7 @@ export const planSchema = z
       ctx.addIssue({ code: "custom", message: "The plan is too large." });
   });
 export type Plan = z.infer<typeof planSchema>;
-// Zod's JSON Schema describes the provider shape; cross-reference/DAG checks run again locally.
+// Full application-schema export for inspection/tests; never send it to Gemini.
 export const planJsonSchema = z.toJSONSchema(planSchema, { target: "draft-7" });
 export function parsePlanResponse(raw: unknown): Plan {
   if (

@@ -4,6 +4,7 @@ import { ApiError, describeError } from "@/lib/api/errors";
 import { createAIProvider } from "@/modules/ai/factory";
 import { MockProvider, mockPlan } from "@/modules/ai/mock";
 import { GeminiProvider, boundedGeminiFetch } from "@/modules/ai/gemini";
+import { geminiPlanOutputSchema } from "@/modules/ai/gemini-schema";
 import {
   generateBounded,
   mapProviderError,
@@ -261,6 +262,8 @@ describe("provider configuration, failures and bounded transport (mocked Gemini)
   });
   it.each([
     [429, "AI_QUOTA_EXCEEDED"],
+    [400, "AI_PROVIDER_REQUEST_REJECTED"],
+    [422, "AI_PROVIDER_REQUEST_REJECTED"],
     [404, "AI_MODEL_UNAVAILABLE"],
     [401, "AI_NOT_CONFIGURED"],
     [403, "AI_NOT_CONFIGURED"],
@@ -329,7 +332,7 @@ describe("provider configuration, failures and bounded transport (mocked Gemini)
       model: "verified-flash",
       config: {
         responseMimeType: "application/json",
-        responseJsonSchema: planJsonSchema,
+        responseJsonSchema: geminiPlanOutputSchema,
         maxOutputTokens: GENERATION_LIMITS.maxOutputTokens,
       },
     });
@@ -383,7 +386,7 @@ describe("provider configuration, failures and bounded transport (mocked Gemini)
       expect(body).toMatchObject({
         generationConfig: {
           responseMimeType: "application/json",
-          responseJsonSchema: planJsonSchema,
+          responseJsonSchema: geminiPlanOutputSchema,
           maxOutputTokens: 8192,
         },
       });

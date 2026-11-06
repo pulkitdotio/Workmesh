@@ -99,12 +99,22 @@ describe("real installed SDK and safe development diagnostics (no live quota)", 
     });
   });
   it.each([
-    [400, "INVALID_ARGUMENT", "AI_NOT_CONFIGURED", "upstream_invalid_request"],
+    [
+      400,
+      "INVALID_ARGUMENT",
+      "AI_PROVIDER_REQUEST_REJECTED",
+      "upstream_invalid_request",
+    ],
     [401, "UNAUTHENTICATED", "AI_NOT_CONFIGURED", "upstream_authentication"],
     [403, "PERMISSION_DENIED", "AI_NOT_CONFIGURED", "upstream_permission"],
     [404, "NOT_FOUND", "AI_MODEL_UNAVAILABLE", "upstream_model_missing"],
     [408, "DEADLINE_EXCEEDED", "AI_TIMEOUT", "timeout"],
-    [422, "INVALID_ARGUMENT", "AI_NOT_CONFIGURED", "upstream_invalid_request"],
+    [
+      422,
+      "INVALID_ARGUMENT",
+      "AI_PROVIDER_REQUEST_REJECTED",
+      "upstream_invalid_request",
+    ],
     [429, "RESOURCE_EXHAUSTED", "AI_QUOTA_EXCEEDED", "upstream_quota"],
     [500, "INTERNAL", "AI_UNAVAILABLE", "upstream_error"],
     [503, "UNAVAILABLE", "AI_UNAVAILABLE", "upstream_unavailable"],
@@ -138,6 +148,7 @@ describe("real installed SDK and safe development diagnostics (no live quota)", 
           upstreamHttpStatus: status,
           apiCategory: category,
           elapsedMs: expect.any(Number),
+          fieldPaths: [],
         },
       ]);
       expect(JSON.stringify([diagnostics, describeError(error)])).not.toContain(
@@ -203,6 +214,7 @@ describe("real installed SDK and safe development diagnostics (no live quota)", 
       upstreamHttpStatus: null,
       apiCategory: null,
       elapsedMs: expect.any(Number),
+      fieldPaths: [],
     });
   });
   it.each([
@@ -325,6 +337,7 @@ describe("real installed SDK and safe development diagnostics (no live quota)", 
       upstreamHttpStatus: 503,
       apiCategory: "UNAVAILABLE",
       elapsedMs: 12,
+      fieldPaths: [],
       ...{ message: secret, body: secret },
     });
     expect(log).toHaveBeenCalledTimes(1);
@@ -335,8 +348,77 @@ describe("real installed SDK and safe development diagnostics (no live quota)", 
         upstreamHttpStatus: 503,
         apiCategory: "UNAVAILABLE",
         elapsedMs: 12,
+        fieldPaths: [],
       }),
     ]);
+  });
+  it("extracts only allowlisted canonical roots from structured BadRequest violations", async () => {
+    const fetch = vi.fn().mockResolvedValue(
+      new Response(
+        JSON.stringify({
+          error: {
+            status: "INVALID_ARGUMENT",
+            message: secret,
+            details: [
+              {
+                "@type": "type.googleapis.com/google.rpc.BadRequest",
+                fieldViolations: [
+                  {
+                    field:
+                      "generationConfig.responseJsonSchema.properties.tasks.items",
+                    description: secret,
+                  },
+                  {
+                    field:
+                      "generation_config.response_json_schema.properties.private",
+                    description: secret,
+                  },
+                  {
+                    field: "generation_config.max_output_tokens",
+                    description: secret,
+                  },
+                  { field: "contents[0].parts[0].text", description: secret },
+                  { field: secret, description: secret },
+                  { field: "https://private.invalid/?key=" + secret },
+                  {
+                    field:
+                      "generationConfig.responseJsonSchema" + "x".repeat(600),
+                  },
+                ],
+              },
+              {
+                "@type": "unrecognized",
+                fieldViolations: [{ field: "model", description: secret }],
+              },
+            ],
+          },
+        }),
+        { status: 400 },
+      ),
+    );
+    vi.stubGlobal("fetch", fetch);
+    const { provider, diagnostics } = fixture();
+    const error = await provider
+      .generate("Synthetic", new AbortController().signal)
+      .catch((e: unknown) => e);
+    expect(error).toMatchObject({ code: "AI_PROVIDER_REQUEST_REJECTED" });
+    expect(diagnostics[0]).toMatchObject({
+      label: "upstream_invalid_request",
+      apiCategory: "INVALID_ARGUMENT",
+      upstreamHttpStatus: 400,
+      fieldPaths: [
+        "contents",
+        "generation_config.max_output_tokens",
+        "generation_config.response_json_schema",
+      ],
+    });
+    expect(JSON.stringify(diagnostics)).not.toContain(secret);
+    expect(describeError(error)).toMatchObject({
+      status: 502,
+      code: "AI_PROVIDER_REQUEST_REJECTED",
+    });
+    expect(JSON.stringify(describeError(error))).not.toContain("fieldPaths");
+    expect(fetch).toHaveBeenCalledTimes(1);
   });
   it("ignores a broken diagnostic sink", async () => {
     vi.stubGlobal("fetch", vi.fn().mockResolvedValue(new Response(sdkBody())));

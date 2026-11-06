@@ -18,6 +18,7 @@ import { WorkspaceRepository } from "@/modules/workspaces/repository";
 import { ProposalService } from "@/modules/ai/service";
 import { ProposalRepository } from "@/modules/ai/repository";
 import { MockProvider, mockPlan } from "@/modules/ai/mock";
+import { GeminiProvider } from "@/modules/ai/gemini";
 import { PLAN_SCHEMA_VERSION, resourceMapSchema } from "@/modules/ai/schemas";
 import { PLAN_PROMPT_VERSION } from "@/modules/ai/prompt";
 import { GENERATION_LIMITS, type AIProvider } from "@/modules/ai/provider";
@@ -597,6 +598,7 @@ describe.skipIf(!process.env.TEST_DATABASE_URL)(
       "timeout",
       "quota",
       "unavailable",
+      "requestRejected",
     ])(
       "persists only a safe failed attempt for %s provider failure",
       async (mode) =>
@@ -613,12 +615,18 @@ describe.skipIf(!process.env.TEST_DATABASE_URL)(
                 ? "AI_QUOTA_EXCEEDED"
                 : mode === "unavailable"
                   ? "AI_UNAVAILABLE"
-                  : "AI_INVALID_RESPONSE";
+                  : mode === "requestRejected"
+                    ? "AI_PROVIDER_REQUEST_REJECTED"
+                    : "AI_INVALID_RESPONSE";
           const svc = ai(ctx.db, () => ({
             name: "mock",
             model: "failed-fixture",
             generate: async () => {
-              if (["timeout", "quota", "unavailable"].includes(mode))
+              if (
+                ["timeout", "quota", "unavailable", "requestRejected"].includes(
+                  mode,
+                )
+              )
                 throw new ApiError(code);
               return mode === "json"
                 ? "private invalid json"
@@ -642,6 +650,77 @@ describe.skipIf(!process.env.TEST_DATABASE_URL)(
             errorCode: code,
           });
           await ctx.projects.create(ctx.a, ctx.wa, { name: "CRUD unaffected" });
+        }),
+    );
+    it.each(["valid", "cycle", "unauthorized"])(
+      "keeps strict validation and SQL authorization with the real SDK over mocked HTTP: %s",
+      async (mode) =>
+        fixture(async (ctx) => {
+          const plan = structuredClone(mockPlan);
+          if (mode === "cycle")
+            plan.dependencies.push({
+              prerequisiteTempId: "t4",
+              dependentTempId: "t1",
+            });
+          const fetch = vi.fn().mockResolvedValue(
+            new Response(
+              JSON.stringify({
+                candidates: [
+                  {
+                    finishReason: "STOP",
+                    content: { parts: [{ text: JSON.stringify(plan) }] },
+                  },
+                ],
+              }),
+            ),
+          );
+          vi.stubGlobal("fetch", fetch);
+          try {
+            const svc = ai(
+              ctx.db,
+              () =>
+                new GeminiProvider(
+                  "synthetic-integration-key",
+                  "gemini-3.5-flash-lite",
+                ),
+            );
+            if (mode === "valid") {
+              const proposal = await svc.generate(ctx.a, ctx.wa, {
+                brief: "Synthetic SDK validation fixture",
+              });
+              expect(proposal).toMatchObject({
+                status: "pending",
+                provider: "gemini",
+                model: "gemini-3.5-flash-lite",
+                proposedPlan: mockPlan,
+              });
+            } else
+              await expect(
+                svc.generate(mode === "unauthorized" ? ctx.c : ctx.a, ctx.wa, {
+                  brief: "Synthetic SDK validation fixture",
+                }),
+              ).rejects.toMatchObject({
+                code: mode === "cycle" ? "AI_INVALID_RESPONSE" : "NOT_FOUND",
+              });
+            const snap = await snapshot(ctx);
+            expect(snap.proposals).toHaveLength(mode === "valid" ? 1 : 0);
+            expect(snap.projects).toHaveLength(0);
+            expect(snap.tasks).toHaveLength(0);
+            expect(snap.edges).toHaveLength(0);
+            expect(fetch).toHaveBeenCalledTimes(
+              mode === "unauthorized" ? 0 : 1,
+            );
+            const rows = await ctx.db.select().from(attempts);
+            if (mode === "unauthorized") expect(rows).toHaveLength(0);
+            else
+              expect(rows[0]).toMatchObject({
+                provider: "gemini",
+                status: mode === "valid" ? "succeeded" : "failed",
+                errorCode: mode === "valid" ? null : "AI_INVALID_RESPONSE",
+              });
+          } finally {
+            vi.unstubAllGlobals();
+          }
         }),
     );
     it("recovers expired reservations without allowing stale persistence", async () =>
