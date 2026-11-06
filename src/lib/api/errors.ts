@@ -36,6 +36,50 @@ const errors = {
     status: 422,
     message: "The graph or its risk evidence exceeds the supported limits.",
   },
+  AI_NOT_CONFIGURED: {
+    status: 503,
+    message: "AI generation is not configured for verified free-tier use.",
+  },
+  AI_UNAVAILABLE: {
+    status: 503,
+    message: "The AI provider is temporarily unavailable.",
+  },
+  AI_MODEL_UNAVAILABLE: {
+    status: 503,
+    message: "The configured AI model is unavailable.",
+  },
+  AI_TIMEOUT: {
+    status: 504,
+    message: "AI generation timed out. Try again later.",
+  },
+  AI_QUOTA_EXCEEDED: {
+    status: 429,
+    message: "The AI provider quota is exhausted. Try again later.",
+  },
+  AI_RATE_LIMITED: {
+    status: 429,
+    message: "The generation limit has been reached. Try again later.",
+  },
+  AI_BUSY: {
+    status: 429,
+    message: "This workspace already has a generation in progress.",
+  },
+  AI_INVALID_RESPONSE: {
+    status: 502,
+    message: "The AI provider did not return a valid bounded plan.",
+  },
+  PROPOSAL_INVALID: {
+    status: 409,
+    message: "The stored proposal cannot be safely applied.",
+  },
+  PROPOSAL_NOT_PENDING: {
+    status: 409,
+    message: "This proposal is no longer pending.",
+  },
+  TARGET_PROJECT_UNSUPPORTED: {
+    status: 422,
+    message: "This version supports plans for new projects only.",
+  },
   INVITATION_UNAVAILABLE: {
     status: 422,
     message: "The invitation cannot be used.",

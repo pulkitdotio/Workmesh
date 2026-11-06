@@ -1,5 +1,13 @@
 # Progress
 
+## Phase 5 — Gemini provider and human-approved planning
+
+Status: **IN PROGRESS — proposal/database/live gates pending** (2026-11-06).
+
+- Implemented the official Google Gen AI SDK 3.0.0 adapter, deterministic four-task mock, versioned prompt/strict plan schema, bounded response parsing, cancellation, safe provider errors and lazy configuration. Initial provider suite passed with 288 offline unit tests total; no live generation has been claimed.
+- Verified model listing with the existing key and current official pricing: stable gemini-3.8-flash supports generateContent and is free-tier eligible. Owner explicitly confirmed AI Studio shows no billing account, with no billing/payment method enabled. The planned one-time synthetic generation will use ephemeral process configuration; private environment files remain preserved.
+- Proposal reservation, new-project materialization, exactly-once approval/rejection, real SQL/concurrency tests and authenticated live walkthrough are in progress. No migration applied yet; no Phase 5 PASS claim. Phase 6 is not started.
+
 ## Phase 4 — Dependency DAG and deterministic project risk
 
 Status: **PASS — Phase 4 complete**, verified on 2026-11-06. Phase 5 is not started.

@@ -55,6 +55,8 @@ export function getAiConfig(env: Environment = process.env) {
         .string()
         .trim()
         .min(1)
+        .max(120)
+        .regex(/^[a-z0-9][a-z0-9._-]*$/)
         .refine(
           (model) => model !== "choose_verified_free_tier_generation_model",
         ),
