@@ -1,6 +1,6 @@
 # AI Work OS
 
-A backend-first, multi-tenant team workspace being built one phase at a time. Phase 2 adds workspace administration, membership roles and secure invitations to the verified Supabase foundation. Project/task management and AI proposals remain future work. No designed frontend exists.
+A backend-first, multi-tenant team workspace being built one phase at a time. Phase 3 adds secure projects, tasks, assignments, comments and audit retrieval to the verified workspace/invitation foundation. Dependency graphs and AI proposals remain future work. No designed frontend exists.
 
 ## Stack and prerequisites
 
@@ -65,6 +65,7 @@ Never log configuration objects. `.env*` is ignored except `.env.example`; `.loc
 | `npm run test:live`              | Real HTTP/Auth/tenant/cookie/Data API smoke tests                                  |
 | `npm run test:live -- --sign-in` | Same regression smoke with in-memory sign-in of existing synthetic users           |
 | `npm run test:live:phase2`       | Real two-user collaboration, invitations, roles, deletion and security walkthrough |
+| `npm run test:live:phase3`       | Real projects/tasks/comments/audits, lifecycle, isolation and assignment cleanup   |
 | `npm run test:expiry -- --wait`  | Verify genuine issued-token rejection after natural expiry                         |
 | `npm run format`                 | Format owned code/docs, preserving owner specs and private env files               |
 | `npm run format:check`           | Check formatting                                                                   |
@@ -87,6 +88,8 @@ src/
   modules/
     workspaces/              # service, scoped repository, schemas
     invitations/             # hashed capabilities, transactional redemption
+    projects/, tasks/        # scoped work items, lifecycle and member assignments
+    comments/, audit/        # chronological comments and admin audit history
     ai/                      # reserved provider location
                              # domain services/repositories go in modules/<domain>/
   tests/
@@ -102,6 +105,6 @@ docs/
   API_USAGE.md
 ```
 
-Routes verify identity, validate input and call domain services. Domain services enforce membership permissions before scoped resource access; repositories bind actor/workspace predicates. Workspace mutations lock the active workspace and recheck current permissions in the same transaction as audit insertion. Invitation redemption locks and conditionally consumes the hashed capability with its new membership. Soft deletion closes access while preserving owner and audit records. Direct privileged SQL can bypass RLS, so service/repository isolation is independently tested. The Data API is default-deny for all five application tables. API failures contain safe codes/messages, `details: null`, and a request ID; private responses use `Cache-Control: private, no-store`.
+Routes verify identity, validate input and call domain services. Domain services enforce current membership permissions under the active workspace lock; repositories constrain every nested workspace/project/task ID. Mutations and audit records share a transaction. Composite foreign keys independently enforce tenant/resource and assignee-membership relationships. Member removal unassigns only that workspace's tasks and audits the changes. Projects/tasks hard-delete with child cascades and retained workspace audits; workspace soft deletion closes access while retaining domain history. Direct privileged SQL can bypass RLS, so service/repository isolation is independently tested. The Data API is default-deny for all eight application tables. API failures contain safe codes/messages, `details: null`, and a request ID; private responses use `Cache-Control: private, no-store`.
 
-Read the root specifications and `docs/PROGRESS.md` for actual verification status. Stop after Phase 2; projects/tasks, AI, RAG, deployment and designed UI require later phase-specific requests.
+Read the root specifications and `docs/PROGRESS.md` for actual verification status. Stop after Phase 3; dependencies/risks, AI, RAG, deployment and designed UI require later phase-specific requests. `blocked` is a manual task status; no dependency engine is implemented yet.

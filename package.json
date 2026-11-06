@@ -18,6 +18,7 @@
     "test:integration:local": "tsx scripts/test-postgres.ts",
     "test:live": "node --conditions=react-server --import tsx scripts/live-smoke.ts",
     "test:live:phase2": "node --conditions=react-server --import tsx scripts/live-phase2.ts",
+    "test:live:phase3": "node --conditions=react-server --import tsx scripts/live-phase3.ts",
     "test:expiry": "tsx scripts/test-expiry.ts",
     "auth:test-login": "tsx scripts/auth-test-login.ts",
     "auth:test-setup": "tsx scripts/auth-test-setup.ts",

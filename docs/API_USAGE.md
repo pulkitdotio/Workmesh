@@ -1,6 +1,6 @@
-# API and Auth usage — Phases 1–2
+# API and Auth usage — Phases 1–3
 
-Public `GET /api/health` and authenticated identity/workspace APIs from Phase 1 remain available. Phase 2 adds workspace metadata/deactivation, member administration and invitation workflows documented below. Project/task/AI/frontend work remains out of scope.
+Public `GET /api/health` and authenticated identity/workspace APIs remain available. Phase 2 adds workspace/member/invitation workflows; Phase 3 adds projects, tasks, comments and admin audit retrieval documented below. Dependencies, AI and frontend work remain out of scope.
 
 ## Authenticate and provision synthetic users
 
@@ -31,7 +31,7 @@ Ignored `.local/auth-test-users.json` preserves project-bound fixture IDs/passwo
 
 Route handlers call Supabase Auth `getUser()` to verify identity server-side. Unverified `getSession()` contents, `userId` JSON, role headers and `x-user-id` are never authorization evidence. Invalid/expired bearer tokens return 401; malformed Authorization headers never fall back to cookies. Auth outages return safe 503 responses.
 
-Cookie sessions use a new `@supabase/ssr` server client per request with Next.js `cookies().getAll/set`. Route handlers can persist refreshed cookies before producing a response. Every private response, including errors, uses `Cache-Control: private, no-store`. Cookie-authenticated POST/PATCH/DELETE requests require an exact matching `Origin`; bearer clients are not subject to that cookie CSRF check. Next.js normalizes loopback URLs, so the guard preserves the actual loopback Host before comparing origins; localhost and 127.0.0.1 remain distinct origins. Do not spoof Host or rely on X-Forwarded-Host. JSON bodies are limited to 2048 UTF-8 bytes even without Content-Length and have a five-second total read deadline.
+Cookie sessions use a new `@supabase/ssr` server client per request with Next.js `cookies().getAll/set`. Route handlers can persist refreshed cookies before producing a response. Every private response, including errors, uses `Cache-Control: private, no-store`. Cookie-authenticated POST/PATCH/DELETE requests require an exact matching `Origin`; bearer clients are not subject to that cookie CSRF check. Next.js normalizes loopback URLs, so the guard preserves the actual loopback Host before comparing origins; localhost and 127.0.0.1 remain distinct origins. Do not spoof Host or rely on X-Forwarded-Host. Phase 1–2 JSON bodies are limited to 2048 UTF-8 bytes even without Content-Length; Phase 3 text-bearing routes allow 32 KiB as detailed below. All retain the five-second total read deadline.
 
 No `proxy.ts` is needed for these route-only flows: handlers can write refresh cookies, and no protected Server Component exists. If later adding authenticated Server Components, implement Next.js 16 Proxy cookie synchronization and keep verification in the routes/services. This follows the distinction in [Supabase SSR guidance](https://supabase.com/docs/guides/auth/server-side/creating-a-client?queryGroups=framework&framework=nextjs).
 
@@ -252,7 +252,7 @@ Edge cases:
 8. Test a revoked invitation and replay of the consumed single-use token: generic 422. An expired fixture is rejected with the same error. Issuing a second invitation never changes an existing member's role.
 9. A DELETEs the shared workspace. Owner/audits remain stored; outstanding tokens cannot redeem; subsequent reads/mutations and repeated delete return 404. Other workspaces are untouched.
 
-Audit events include workspace.updated/deactivated, membership.role_changed/removed, invitation.created/revoked/redeemed and the original workspace.created. Actor IDs, entity IDs, timestamps and safe metadata are persisted in the mutation transaction. Ordinary users cannot modify audit records. The paginated audit-reading endpoint belongs to Phase 3 and is not implemented in this phase; live verification checks actual database events.
+Audit events include workspace.updated/deactivated, membership.role_changed/removed, invitation.created/revoked/redeemed and the original workspace.created. Actor IDs, entity IDs, timestamps and safe metadata are persisted in the mutation transaction. Ordinary users cannot modify audit records. Phase 3 adds the paginated audit-reading endpoint described below. Since Phase 3, removing a member also unassigns their tasks in that workspace and appends safe assignment audits atomically.
 
 ### Reproduce real verification
 
@@ -273,6 +273,155 @@ npm run test:integration:local
 The Phase 2 harness performs actual HTTP and SQL checks, including bearer/cookie success, cookie CSRF denials, all tenant surfaces, roles/ownership, invitation lifecycle, membership removal, default-deny Data API and deactivation. It inserts one explicitly expired, clearly scoped synthetic invitation for expiry testing; it does not alter existing invitation timestamps, clocks or global TTL. Local PostgreSQL tests independently prove concurrency and rollback. The live walkthrough uses two authenticated identities; its purpose is collaboration/security, not a claim of a multi-client database stress benchmark.
 
 Synthetic live fixtures are retained. Each run soft-deletes its newly created shared workspace on success and revokes its private-workspace test invitation; private fixture workspaces are reused. An interrupted/failed run can leave a labeled synthetic workspace for inspection. No destructive cleanup of unrelated records occurs. `.local/phase2-live-result.json` stores only result flags/counts/time, no credentials/tokens. Unit mocks, isolated PostgreSQL, and live Supabase evidence are reported separately in `docs/PROGRESS.md`.
+
+## Phase 3 — Projects, tasks, comments and audit history
+
+All operations use the established verified bearer/SSR-cookie identity, private no-store responses and cookie CSRF protection. Every nested UUID is validated, the active workspace is locked and current membership/permission is rechecked, then the project/task must match all URL IDs. A valid role in one workspace does not authorize another workspace. Missing/inaccessible/mismatched/inactive resources return 404; a current member lacking permission receives 403.
+
+| Method | Path                                                                      | Permission  |
+| ------ | ------------------------------------------------------------------------- | ----------- |
+| GET    | `/api/workspaces/:workspaceId/projects`                                   | Viewer+     |
+| POST   | `/api/workspaces/:workspaceId/projects`                                   | Member+     |
+| GET    | `/api/workspaces/:workspaceId/projects/:projectId`                        | Viewer+     |
+| PATCH  | `/api/workspaces/:workspaceId/projects/:projectId`                        | Member+     |
+| DELETE | `/api/workspaces/:workspaceId/projects/:projectId`                        | Admin/Owner |
+| GET    | `/api/workspaces/:workspaceId/projects/:projectId/tasks`                  | Viewer+     |
+| POST   | `/api/workspaces/:workspaceId/projects/:projectId/tasks`                  | Member+     |
+| GET    | `/api/workspaces/:workspaceId/projects/:projectId/tasks/:taskId`          | Viewer+     |
+| PATCH  | `/api/workspaces/:workspaceId/projects/:projectId/tasks/:taskId`          | Member+     |
+| DELETE | `/api/workspaces/:workspaceId/projects/:projectId/tasks/:taskId`          | Member+     |
+| GET    | `/api/workspaces/:workspaceId/projects/:projectId/tasks/:taskId/comments` | Viewer+     |
+| POST   | `/api/workspaces/:workspaceId/projects/:projectId/tasks/:taskId/comments` | Member+     |
+| GET    | `/api/workspaces/:workspaceId/audit-events`                               | Admin/Owner |
+
+All three creation endpoints return 201; other successful operations return 200. No comment PATCH/DELETE or audit mutation endpoint exists. Project status is metadata and does not automatically change child tasks or prohibit further edits.
+
+### Payloads and lifecycle
+
+Project creation:
+
+```json
+{
+  "name": "SaaS Product Launch",
+  "description": "Launch brief",
+  "status": "planned"
+}
+```
+
+`name` is trimmed, nonempty, at most 160 UTF-16 units. Description is nullable, at most 4000; default null. Status is planned/active/on_hold/completed, default planned. PATCH allows any nonempty subset of those fields. Example `{ "description": null }` clears description without resetting name/status. Unknown fields or an empty patch return 400.
+
+Project GET/POST/PATCH response example:
+
+```json
+{
+  "data": {
+    "id": "33333333-3333-4333-8333-333333333333",
+    "workspaceId": "22222222-2222-4222-8222-222222222222",
+    "name": "SaaS Product Launch",
+    "description": "Launch brief",
+    "status": "planned",
+    "createdBy": "11111111-1111-4111-8111-111111111111",
+    "createdAt": "2026-11-06T07:00:00.000Z",
+    "updatedAt": "2026-11-06T07:00:00.000Z"
+  }
+}
+```
+
+Task creation:
+
+```json
+{
+  "title": "Implement authentication API",
+  "description": "Build and test endpoints",
+  "status": "todo",
+  "priority": "high",
+  "dueAt": "2026-12-15T12:00:00Z",
+  "assigneeId": null
+}
+```
+
+| Field       | Validation/default                                      | PATCH behavior                                    |
+| ----------- | ------------------------------------------------------- | ------------------------------------------------- |
+| title       | Trimmed, 1–200 UTF-16 units, required on creation       | Omission preserves title                          |
+| description | Nullable, max 4000; default null                        | Null clears; omission preserves                   |
+| status      | todo/in_progress/blocked/done; default todo             | Manual transition rules below                     |
+| priority    | low/medium/high/urgent; default medium                  | Omission preserves                                |
+| dueAt       | Nullable valid ISO instant with Z/offset; default null  | Null clears; equivalent offset instant is a no-op |
+| assigneeId  | Nullable UUID of current workspace member; default null | Null unassigns; supplied member revalidated       |
+
+Task GET/POST/PATCH returns all stored camelCase fields: `id`, `workspaceId`, `projectId`, `title`, `description`, `status`, `priority`, `dueAt`, `assigneeId`, `createdBy`, `createdAt`, `updatedAt`, `completedAt`. Timestamps serialize as ISO UTC strings, nullable dates as null. Creator/completion/tenant/identity fields cannot be supplied by clients.
+
+Creating or entering done sets `completedAt` using PostgreSQL's clock. Repeating done or editing another field on a done task preserves completion. Reopening to any other valid status clears it. All four statuses are manually selectable in this phase; `blocked` has no computed dependency meaning. No DAG, prerequisite completion check or risk endpoint exists yet.
+
+Project/task effective no-op patches return the current row without changing timestamps or appending an audit. Other successful patches update `updatedAt`. Names/titles/bodies reject NUL characters and invalid/unknown fields. Phase 3 POST/PATCH JSON has a 32 KiB actual-byte cap and the existing five-second total read deadline; Phase 1–2 endpoint limits remain unchanged. Strict schemas still enforce field limits even within that byte cap.
+
+Assignments may target any current workspace role, including viewer. Nonexistent/foreign-workspace/removed assignees receive generic 422 `INVALID_ASSIGNEE`, without a user-existence lookup response. Removing a member unassigns only their tasks in that workspace and logs each cleanup plus membership removal in one transaction. Task status and completion stay intact; assignments in other workspaces remain. Concurrent member removal and assignment cannot leave an inactive assignee.
+
+### Comments, deletion and audit history
+
+Create a comment with exactly `{ "body": "Authentication API is ready for testing." }`. Body is trimmed, nonempty and capped at 2000 UTF-16 units. Author always comes from verified identity. HTTP 201 data contains `id`, `workspaceId`, `projectId`, `taskId`, `authorId`, `body`, `createdAt`. No Auth metadata is exposed.
+
+Project/task DELETE returns `{ "data": { "id": "<target-uuid>", "deleted": true } }`. Project deletion hard-deletes its tasks/comments; task deletion hard-deletes only that task/comments. Other projects/workspaces and the workspace audit history remain. Missing/repeated deletion returns 404. Workspace DELETE continues to soft-delete and retain domain records, making all project/task/comment/audit APIs inaccessible. No restoration/purge or comment mutation endpoint exists.
+
+Audit events include project.created/updated/deleted, task.created/updated/status_changed/assigned/deleted and task.comment_created, alongside existing workspace/member/invitation events. Multiple task-change events in one request share the mutation transaction. Task updates record changed field names and status/assignment summaries, not complete descriptions or comment bodies. Member-removal cleanup records `reason: membership_removed`. A failed mutation/audit leaves no partial data or history entry.
+
+Audit GET response example:
+
+```json
+{
+  "data": [
+    {
+      "id": "66666666-6666-4666-8666-666666666666",
+      "workspaceId": "22222222-2222-4222-8222-222222222222",
+      "actorUserId": "11111111-1111-4111-8111-111111111111",
+      "actorType": "user",
+      "action": "task.status_changed",
+      "entityType": "task",
+      "entityId": "44444444-4444-4444-8444-444444444444",
+      "metadata": {
+        "projectId": "33333333-3333-4333-8333-333333333333",
+        "previousStatus": "todo",
+        "status": "done"
+      },
+      "createdAt": "2026-11-06T07:00:00.000Z"
+    }
+  ],
+  "pagination": { "limit": 20, "nextCursor": null }
+}
+```
+
+Only admin/owner may retrieve audits. Ordinary users cannot alter/delete audit records, and Data API access remains default-deny. Backend SQL independently enforces workspace scopes; privileged ORM access is not secured by RLS alone.
+
+### Pagination and filters
+
+All Phase 3 lists use `limit` 1–50 (default 20), optional cursor, and the flat `{ data: [], pagination: { limit, nextCursor } }` envelope. Unknown and duplicate query keys are rejected, as are malformed filters/cursors.
+
+- Projects: ascending UUID; optional `status=planned|active|on_hold|completed`. Cursor is the last project UUID.
+- Tasks: ascending UUID; optional `status`, `priority`, and `assigneeId=<uuid>|unassigned`. Filters combine with AND. Cursor is the last task UUID; every query also constrains workspace and project.
+- Comments: oldest-first createdAt, ascending UUID ties. Cursor is an opaque validated base64url timestamp/UUID pair, returned in `nextCursor`.
+- Audits: newest-first createdAt, ascending UUID ties. Uses the same opaque cursor format. Full PostgreSQL microseconds are retained internally so events sharing a millisecond do not repeat or disappear. API timestamp display remains ordinary ISO milliseconds.
+
+Pass `nextCursor` back unchanged with the same filters. Cursors are untrusted positioning input, never authorization. Pages are keyset continuations rather than snapshots of concurrent changes. Do not substitute a UUID for a comment/audit cursor or decode/rebuild its timestamp using JavaScript Date.
+
+### End-to-end Postman walkthrough
+
+Use a private Postman environment with `base=http://127.0.0.1:3000/api`, `tokenA`, `tokenB`, `workspaceId`, `projectId`, `taskId`, `userBId`, and `invitationToken`. Keep credential/token values local and out of shared exports. Authenticate both existing test users legitimately first; ordinary calls never use an Admin key. Save returned IDs manually from successful creation responses.
+
+1. A: `POST {{base}}/workspaces`, bearer `{{tokenA}}`, JSON `{ "name": "Phase 3 demo" }`. Save workspaceId.
+2. A: `POST {{base}}/workspaces/{{workspaceId}}/invitations`, JSON `{ "role": "member" }`. Save the one-time token privately.
+3. B: `POST {{base}}/invitations/accept`, bearer `{{tokenB}}`, JSON `{ "token": "{{invitationToken}}" }`. Save userBId from response. A could instead invite viewer, then PATCH the member's role to member after testing read-only denials.
+4. B: `POST {{base}}/workspaces/{{workspaceId}}/projects`, JSON `{ "name": "Launch", "status": "active" }`. Save projectId. A and B can GET this project; an unrelated workspace's user receives 404.
+5. B: `POST {{base}}/workspaces/{{workspaceId}}/projects/{{projectId}}/tasks`, JSON `{ "title": "Authentication API", "priority": "high", "assigneeId": "{{userBId}}", "dueAt": "2026-12-15T12:00:00Z" }`. Save taskId. Create a second unassigned task for pagination/filter checks.
+6. B: PATCH that task with `{ "status": "done" }`, then `{ "title": "Authentication API ready" }`; completion time must be unchanged. Reopen with `{ "status": "in_progress", "dueAt": null }`; completion becomes null and omitted fields remain intact.
+7. B: POST the task's `/comments` with `{ "body": "Ready for integration testing." }`. GET `/comments?limit=1` and continue using its returned cursor.
+8. A or B: GET `/tasks?priority=high&assigneeId={{userBId}}&limit=1`; verify filtering and continue by cursor. Try a mismatched project/task path and expect 404.
+9. B as member: GET `/audit-events` and DELETE the project both return 403. A can retrieve the audit list. A may promote B to admin through the membership endpoint, after which B may read audits/delete projects.
+10. A: DELETE B's membership. The task remains, becomes unassigned, and audit records cleanup; B immediately loses access. Reassigning B now returns 422.
+11. A: DELETE the task; its comments disappear and task.deleted remains in audit. DELETE the project; project.deleted remains. A may then DELETE the workspace to deactivate it; all subsequent domain paths return 404.
+
+This walkthrough is fully exercised by `npm run test:live:phase3`, which also checks cookie success/CSRF, invalid/expired tokens, all nested denial surfaces, SQL results and anonymous/JWT Data API denial. Its two test users are reused with public-key sign-in. Generated records are labeled synthetic. Only project IDs created by that invocation are deleted through authenticated APIs; its shared workspace is soft-deleted with retained audits/domain data. Private fixture workspaces are reused. Interrupted runs can leave labeled fixtures for inspection; no cleanup touches unrelated data.
+
+Run `npm run test:live:phase3` alongside the production server after migration. Result-only flags/counts/time are saved to ignored `.local/phase3-live-result.json`; credentials remain in memory. Existing `test:live -- --sign-in`, `test:live:phase2`, and `test:expiry` are separate regression checks. PostgreSQL concurrency/rollback proof comes from `test:integration:local`, not from mocked unit tests or a claim of live stress benchmarking.
 
 ## Real verification and token expiry
 
