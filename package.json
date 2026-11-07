@@ -24,7 +24,14 @@
     "test:live:gemini": "node --conditions=react-server --import tsx scripts/live-phase5.ts --gemini",
     "test:live:phase6": "node --conditions=react-server --import tsx scripts/live-phase6.ts",
     "test:live:embeddings": "node --conditions=react-server --import tsx scripts/live-phase6.ts --gemini",
+    "demo:seed": "node --conditions=react-server --import tsx scripts/seed-demo.ts",
+    "demo:verify": "node --conditions=react-server --import tsx scripts/verify-demo.ts",
+    "api:generate": "tsx scripts/openapi.ts --write",
+    "api:check": "tsx scripts/openapi.ts",
+    "api:verify-live": "node --conditions=react-server --import tsx scripts/verify-api.ts",
+    "test:live:grounded": "node --conditions=react-server --import tsx scripts/live-grounded.ts",
     "benchmark:graph": "tsx scripts/benchmark-graph.ts",
+    "benchmark:database": "tsx scripts/test-postgres.ts --benchmark",
     "test:expiry": "tsx scripts/test-expiry.ts",
     "auth:test-login": "tsx scripts/auth-test-login.ts",
     "auth:test-setup": "tsx scripts/auth-test-setup.ts",
@@ -48,17 +55,21 @@
     "zod": "4.6.7"
   },
   "devDependencies": {
+    "@apidevtools/swagger-parser": "13.1.0",
     "@types/node": "^24.0.0",
     "@types/pg": "^8.23.1",
     "@types/react": "^19.0.0",
     "@types/react-dom": "^19.0.0",
+    "ajv": "8.20.0",
+    "ajv-formats": "3.0.1",
     "drizzle-kit": "^0.31.11",
     "eslint": "9.39.5",
     "eslint-config-next": "16.4.5",
     "prettier": "3.9.10",
     "tsx": "^4.23.15",
     "typescript": "6.0.3",
-    "vitest": "5.1.0"
+    "vitest": "5.1.0",
+    "yaml": "2.9.1"
   },
   "overrides": {
     "@typescript-eslint/typescript-estree": {

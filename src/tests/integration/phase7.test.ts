@@ -16,6 +16,7 @@ import { DocumentService } from "@/modules/documents/service";
 import { IndexingService } from "@/modules/documents/indexing";
 import { SearchService } from "@/modules/documents/search";
 import { MockEmbeddingProvider } from "@/modules/embeddings/mock";
+import { embeddingSpace } from "@/modules/embeddings/provider";
 import { ProposalService } from "@/modules/ai/service";
 import { MockProvider } from "@/modules/ai/mock";
 import type { AIProvider } from "@/modules/ai/provider";
@@ -628,6 +629,88 @@ describe.skipIf(!process.env.TEST_DATABASE_URL)(
         }
         await denied;
         expect(d.generate).toHaveBeenCalledTimes(1);
+      }));
+    it("supersedes a real task-title edit during health generation", () =>
+      committed(async (c) => {
+        const d = delayed(),
+          pending = c.grounded(d.provider).summary(c.b, c.wa, c.project.id, {});
+        const expected = expect(pending).rejects.toMatchObject({
+          code: "AI_EVIDENCE_SUPERSEDED",
+        });
+        await d.started;
+        try {
+          await modules(other.db).tasks.update(
+            c.a,
+            c.wa,
+            c.project.id,
+            c.source.id,
+            { title: "Changed current task title" },
+          );
+        } finally {
+          d.release();
+        }
+        await expected;
+      }));
+    it("rechecks health authority after independent workspace deactivation", () =>
+      committed(async (c) => {
+        const d = delayed(),
+          pending = c.grounded(d.provider).summary(c.b, c.wa, c.project.id, {});
+        const expected = expect(pending).rejects.toMatchObject({
+          code: "NOT_FOUND",
+        });
+        await d.started;
+        try {
+          await modules(other.db).invites.deactivate(c.a, c.wa);
+        } finally {
+          d.release();
+        }
+        await expected;
+      }));
+    it("skips answer generation for incompatible embedding spaces (synthetic query provider)", () =>
+      fixture(async (c) => {
+        const mock = new MockEmbeddingProvider(),
+          search = new SearchService(c.repository, () => ({
+            name: "gemini",
+            model: "gemini-embedding-001",
+            space: embeddingSpace("gemini", "gemini-embedding-001"),
+            embed: (...args) => mock.embed(...args),
+          }));
+        const generate = vi.fn();
+        const grounded = new GroundedService(
+          c.repository,
+          () => ({ name: "mock", model: "unused", generate }),
+          search,
+        );
+        expect(
+          await grounded.ask(c.b, c.wa, { query: "onboarding QA" }),
+        ).toMatchObject({ hasEvidence: false, citations: [] });
+        expect(generate).not.toHaveBeenCalled();
+      }));
+    it("returns query-embedding failure without invoking answer generation", () =>
+      fixture(async (c) => {
+        const mock = new MockEmbeddingProvider(),
+          search = new SearchService(c.repository, () => ({
+            name: mock.name,
+            model: mock.model,
+            space: mock.space,
+            embed: async () => {
+              throw new ApiError("EMBEDDING_QUOTA_EXCEEDED");
+            },
+          })),
+          generate = vi.fn();
+        const grounded = new GroundedService(
+          c.repository,
+          () => ({ name: "mock", model: "unused", generate }),
+          search,
+        );
+        await expect(
+          grounded.ask(c.b, c.wa, { query: "onboarding QA" }),
+        ).rejects.toMatchObject({ code: "EMBEDDING_QUOTA_EXCEEDED" });
+        expect(generate).not.toHaveBeenCalled();
+        expect(await c.db.select().from(aiGenerationAttempts)).toHaveLength(0);
+        expect((await c.docs.get(c.a, c.wa, c.doc.id)).indexStatus).toBe(
+          "indexed",
+        );
       }));
   },
 );

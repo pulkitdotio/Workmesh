@@ -1,6 +1,6 @@
 # AI Work OS
 
-A backend-first, multi-tenant team workspace being built one phase at a time. **Phase 6 is complete:** authorized document CRUD, versioned indexing, real/mock 768-dimensional embeddings and tenant-scoped pgvector search return current source evidence. Real Gemini generation still creates pending proposals for explicit human approval. See [PROGRESS.md](docs/PROGRESS.md) for separate live and mocked verification. No designed frontend exists.
+A backend-first, multi-tenant team workspace being built one phase at a time. **Phase 7 is complete:** approval-gated planning, deterministic dependency risks, grounded health explanations, current-source document Q&A and tenant-scoped pgvector search work together through authenticated APIs. Start with the [reproducible demo](docs/DEMO.md), [OpenAPI specification](docs/openapi.yaml) and [verification evidence](docs/PROGRESS.md). No designed frontend or deployment exists.
 
 ## Stack and prerequisites
 
@@ -84,6 +84,20 @@ No GitHub Actions workflow is enabled: this private repository has a strict zero
 
 ## Structure and boundaries
 
+Phase 7 development commands:
+
+| Command                        | Purpose                                                                                |
+| ------------------------------ | -------------------------------------------------------------------------------------- |
+| `npm run demo:seed -- --apply` | Safely create/reuse labeled mock-only fixtures; acknowledgement required               |
+| `npm run demo:verify`          | Complete real authenticated HTTP/SQL journey, stale-source/role/CSRF/session checks    |
+| `npm run api:generate`         | Regenerate OpenAPI 3.1 from source contracts and explicit response projections         |
+| `npm run api:check`            | Validate syntax/schema/local references, freshness and exact route/method coverage     |
+| `npm run api:verify-live`      | Validate real mock-mode response bodies against OpenAPI                                |
+| `npm run benchmark:database`   | Fresh isolated real PostgreSQL/pgvector service measurements                           |
+| `npm run test:live:grounded`   | Separately authorized maximum one real health and one real answer generation; no retry |
+
+Generation mode/model are shared across plan/health/ask, with the same durable actor/workspace budget. The focused health/Q&A adapter selects exact deterministic risk statements or current document quotations; it cannot execute actions or publish arbitrary unsupported prose. No evidence skips answer generation. Fresh authority/source/session checks guard results after HTTP. See [endpoint contracts and limits](docs/API_USAGE.md#phase-7-grounded-health-and-document-answers), [backend overview](docs/BACKEND_OVERVIEW.md) and [measurements](docs/BENCHMARKS.md).
+
 ```text
 app/
   api/{health,me,workspaces,invitations}/.../route.ts
@@ -102,6 +116,7 @@ src/
     ai/                      # strict providers, durable reservations, approved plan materialization
     documents/               # scoped CRUD, deterministic chunks, versioned indexing and search
     embeddings/              # separate mock/Gemini adapters and durable embedding budgets
+    grounded/                # exact risk statements, cited quotations and fresh authority/source checks
                              # domain services/repositories go in modules/<domain>/
   tests/
     unit/                    # offline tests
@@ -124,6 +139,8 @@ Plan generation stores only pending review data. Explicit Admin/Owner approval c
 
 Phase 6 search uses actual cosine distance after SQL workspace/current-version/profile filtering, with fresh authority after provider calls. Body edits atomically invalidate old chunks; late indexing cannot republish edited/deleted content or bypass changed membership. RLS/default-deny grants remain independent of privileged service isolation. Additive migration 0006 enables vector0.8.2 in extensions; seven migrations and fourteen protected tables verify without resetting data.
 
-Phase 6 verification passed **432 offline units**, **192 real isolated PostgreSQL/pgvector cases**, **62 live mock HTTP checks + 36 Data API denials**, the previous **90 HTTP + 24 denials** proposal regression, and separately **11 HTTP checks using exactly two real Gemini embeddings** (both upstream200, relevant score0.75697399634278). Lint, typecheck, production build, formatting, migration verification and zero-vulnerability npm audit passed. The isolated Windows vector runtime uses PG16.15, while live Supabase uses PG17.11; both use vector0.8.2. Manual indexing, bounded exact search and conservative free-tier caps are deliberate constraints.
+Phase 6 verification passed **432 offline units**, **192 real isolated PostgreSQL/pgvector cases**, **62 live mock HTTP checks + 36 Data API denials**, the previous **90 HTTP + 24 denials** proposal regression, and separately **11 HTTP checks using exactly two real Gemini embeddings** (both upstream 200, relevant score0.75697399634278). Lint, typecheck, production build, formatting, migration verification and zero-vulnerability npm audit passed. The isolated Windows vector runtime uses PG16.15, while live Supabase uses PG17.11; both use vector0.8.2. Manual indexing, bounded exact search and conservative free-tier caps are deliberate constraints.
 
-Read the root specifications and [progress evidence](docs/PROGRESS.md) for details. **Stop after Phase 6.** Optional `/ai/ask`, AI-health narratives, workers, designed UI and deployment are not implemented. Phase 7 requires an explicit request.
+Phase 7 final verification passed **491 offline units / 27 files**, **226 real isolated SQL/pgvector cases / seven files**, the complete **59 HTTP + 12 Data API** mock demo (all 59 response bodies schema-validated), **21 additional live contract checks**, and previous **90/24** proposal plus **62/36** document HTTP/Data API regressions. Separately, exactly one real Gemini health summary and one real answer succeeded (both upstream 200), with current validated facts/citations and zero work mutations. Lint, typecheck, build, formatting, eight-migration verification, OpenAPI coverage and zero-vulnerability npm audit passed.
+
+Read [progress](docs/PROGRESS.md) for exact scope, commits and limitations. **Stop after Phase 7.** Manual indexing, bounded exact search, extractive answers, coarse workspace locking and free-tier variability are deliberate constraints. Workers, designed UI and deployment remain unimplemented. Phase 8 handoff/deployment readiness requires an explicit request.

@@ -1,0 +1,5803 @@
+openapi: 3.1.0
+info:
+  title: AI Work OS backend
+  version: 0.7.0
+  description: Phases 0–7 implemented backend. No UI/deployment. Supabase bearer
+    or SSR-cookie identity plus current workspace RBAC. Generation is bounded,
+    metered and never mutates work; plan application requires explicit approval.
+    Summary/answers are validated-extractive, not unrestricted prose. See
+    API_USAGE.md and DEMO.md for lifecycle, errors, quotas and limitations.
+servers:
+  - url: http://127.0.0.1:3000
+    description: Local backend; existing Supabase project configured privately
+paths:
+  /api/health:
+    get:
+      operationId: get__api_health
+      summary: Application liveness
+      description: "Minimum role: public. Liveness only; no external service check."
+      tags:
+        - Workspace
+      x-minimum-role: public
+      security: []
+      parameters: []
+      responses:
+        "200":
+          description: Successful response
+          headers:
+            X-Request-Id: &a28
+              schema: &a1
+                type: string
+                format: uuid
+              description: Server-generated correlation ID.
+            Cache-Control:
+              schema:
+                type: string
+              description: no-store
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  data:
+                    type: object
+                    properties:
+                      status:
+                        type: string
+                        const: ok
+                    required:
+                      - status
+                    additionalProperties: false
+                required:
+                  - data
+                additionalProperties: false
+        "400":
+          $ref: "#/components/responses/Error400"
+        "401":
+          $ref: "#/components/responses/Error401"
+        "403":
+          $ref: "#/components/responses/Error403"
+        "404":
+          $ref: "#/components/responses/Error404"
+        "408":
+          $ref: "#/components/responses/Error408"
+        "409":
+          $ref: "#/components/responses/Error409"
+        "413":
+          $ref: "#/components/responses/Error413"
+        "422":
+          $ref: "#/components/responses/Error422"
+        "429":
+          $ref: "#/components/responses/Error429"
+        "500":
+          $ref: "#/components/responses/Error500"
+        "502":
+          $ref: "#/components/responses/Error502"
+        "503":
+          $ref: "#/components/responses/Error503"
+        "504":
+          $ref: "#/components/responses/Error504"
+  /api/me:
+    get:
+      operationId: get__api_me
+      summary: Verified identity and workspace memberships
+      description:
+        "Minimum role: authenticated. Verified Supabase identity required.
+        Tenant-scoped routes additionally check current active workspace
+        membership and nested scope server-side. No client role/user override."
+      tags:
+        - Workspace
+      x-minimum-role: authenticated
+      security:
+        - BearerAuth: []
+        - SupabaseCookie: []
+      parameters: []
+      responses:
+        "200":
+          description: Successful response
+          headers:
+            X-Request-Id:
+              schema: *a1
+              description: Server-generated correlation ID.
+            Cache-Control:
+              schema:
+                type: string
+              description: private, no-store
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  data:
+                    $ref: "#/components/schemas/Me"
+                required:
+                  - data
+                additionalProperties: false
+        "400":
+          $ref: "#/components/responses/Error400"
+        "401":
+          $ref: "#/components/responses/Error401"
+        "403":
+          $ref: "#/components/responses/Error403"
+        "404":
+          $ref: "#/components/responses/Error404"
+        "408":
+          $ref: "#/components/responses/Error408"
+        "409":
+          $ref: "#/components/responses/Error409"
+        "413":
+          $ref: "#/components/responses/Error413"
+        "422":
+          $ref: "#/components/responses/Error422"
+        "429":
+          $ref: "#/components/responses/Error429"
+        "500":
+          $ref: "#/components/responses/Error500"
+        "502":
+          $ref: "#/components/responses/Error502"
+        "503":
+          $ref: "#/components/responses/Error503"
+        "504":
+          $ref: "#/components/responses/Error504"
+  /api/workspaces:
+    get:
+      operationId: get__api_workspaces
+      summary: List own active workspaces
+      description:
+        "Minimum role: authenticated. Verified Supabase identity required.
+        Tenant-scoped routes additionally check current active workspace
+        membership and nested scope server-side. No client role/user override."
+      tags:
+        - Workspace
+      x-minimum-role: authenticated
+      security:
+        - BearerAuth: []
+        - SupabaseCookie: []
+      parameters:
+        - in: query
+          name: limit
+          required: false
+          schema:
+            default: 20
+            type: integer
+            minimum: 1
+            maximum: 50
+          description: Bounded filter; duplicate or unknown query parameters are rejected.
+        - in: query
+          name: cursor
+          required: false
+          schema:
+            type: string
+            format: uuid
+            pattern: ^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$
+          description:
+            Opaque continuation returned by pagination.nextCursor. UUID for
+            ordinary lists; base64url microsecond-time/UUID for comments/audits.
+      responses:
+        "200":
+          description: Successful response
+          headers:
+            X-Request-Id:
+              schema: *a1
+              description: Server-generated correlation ID.
+            Cache-Control:
+              schema:
+                type: string
+              description: private, no-store
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  data:
+                    type: array
+                    items:
+                      $ref: "#/components/schemas/Workspace"
+                    maxItems: 50
+                  pagination:
+                    type: object
+                    properties:
+                      limit:
+                        type: integer
+                        minimum: 1
+                        maximum: 50
+                      nextCursor:
+                        anyOf:
+                          - type: string
+                            maxLength: 160
+                          - &a2
+                            type: "null"
+                    required:
+                      - limit
+                      - nextCursor
+                    additionalProperties: false
+                required:
+                  - data
+                  - pagination
+                additionalProperties: false
+        "400":
+          $ref: "#/components/responses/Error400"
+        "401":
+          $ref: "#/components/responses/Error401"
+        "403":
+          $ref: "#/components/responses/Error403"
+        "404":
+          $ref: "#/components/responses/Error404"
+        "408":
+          $ref: "#/components/responses/Error408"
+        "409":
+          $ref: "#/components/responses/Error409"
+        "413":
+          $ref: "#/components/responses/Error413"
+        "422":
+          $ref: "#/components/responses/Error422"
+        "429":
+          $ref: "#/components/responses/Error429"
+        "500":
+          $ref: "#/components/responses/Error500"
+        "502":
+          $ref: "#/components/responses/Error502"
+        "503":
+          $ref: "#/components/responses/Error503"
+        "504":
+          $ref: "#/components/responses/Error504"
+    post:
+      operationId: post__api_workspaces
+      summary: Create workspace and owner membership atomically
+      description:
+        "Minimum role: authenticated. Verified Supabase identity required.
+        Tenant-scoped routes additionally check current active workspace
+        membership and nested scope server-side. No client role/user override."
+      tags:
+        - Workspace
+      x-minimum-role: authenticated
+      security:
+        - BearerAuth: []
+        - SupabaseCookie: []
+      parameters:
+        - in: header
+          name: Origin
+          required: false
+          schema:
+            type: string
+            format: uri
+          description: Required to satisfy same-origin CSRF checks for
+            cookie-authenticated writes, including search/Q&A POST. Bearer
+            clients do not use cookie CSRF.
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/WorkspaceInput"
+      responses:
+        "201":
+          description: Successful response
+          headers:
+            X-Request-Id:
+              schema: *a1
+              description: Server-generated correlation ID.
+            Cache-Control:
+              schema:
+                type: string
+              description: private, no-store
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  data:
+                    $ref: "#/components/schemas/Workspace"
+                required:
+                  - data
+                additionalProperties: false
+        "400":
+          $ref: "#/components/responses/Error400"
+        "401":
+          $ref: "#/components/responses/Error401"
+        "403":
+          $ref: "#/components/responses/Error403"
+        "404":
+          $ref: "#/components/responses/Error404"
+        "408":
+          $ref: "#/components/responses/Error408"
+        "409":
+          $ref: "#/components/responses/Error409"
+        "413":
+          $ref: "#/components/responses/Error413"
+        "422":
+          $ref: "#/components/responses/Error422"
+        "429":
+          $ref: "#/components/responses/Error429"
+        "500":
+          $ref: "#/components/responses/Error500"
+        "502":
+          $ref: "#/components/responses/Error502"
+        "503":
+          $ref: "#/components/responses/Error503"
+        "504":
+          $ref: "#/components/responses/Error504"
+  /api/workspaces/{workspaceId}:
+    get:
+      operationId: get__api_workspaces_workspaceId_
+      summary: Read authorized active workspace
+      description: "Minimum role: viewer. Verified Supabase identity required.
+        Tenant-scoped routes additionally check current active workspace
+        membership and nested scope server-side. No client role/user override."
+      tags:
+        - Workspace
+      x-minimum-role: viewer
+      security:
+        - BearerAuth: []
+        - SupabaseCookie: []
+      parameters:
+        - in: path
+          name: workspaceId
+          required: true
+          schema: *a1
+          description:
+            Server validates tenant/resource scope; UUID possession is not
+            authorization.
+      responses:
+        "200":
+          description: Successful response
+          headers:
+            X-Request-Id:
+              schema: *a1
+              description: Server-generated correlation ID.
+            Cache-Control:
+              schema:
+                type: string
+              description: private, no-store
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  data:
+                    $ref: "#/components/schemas/Workspace"
+                required:
+                  - data
+                additionalProperties: false
+        "400":
+          $ref: "#/components/responses/Error400"
+        "401":
+          $ref: "#/components/responses/Error401"
+        "403":
+          $ref: "#/components/responses/Error403"
+        "404":
+          $ref: "#/components/responses/Error404"
+        "408":
+          $ref: "#/components/responses/Error408"
+        "409":
+          $ref: "#/components/responses/Error409"
+        "413":
+          $ref: "#/components/responses/Error413"
+        "422":
+          $ref: "#/components/responses/Error422"
+        "429":
+          $ref: "#/components/responses/Error429"
+        "500":
+          $ref: "#/components/responses/Error500"
+        "502":
+          $ref: "#/components/responses/Error502"
+        "503":
+          $ref: "#/components/responses/Error503"
+        "504":
+          $ref: "#/components/responses/Error504"
+    patch:
+      operationId: patch__api_workspaces_workspaceId_
+      summary: Rename workspace
+      description: "Minimum role: admin. Verified Supabase identity required.
+        Tenant-scoped routes additionally check current active workspace
+        membership and nested scope server-side. No client role/user override."
+      tags:
+        - Workspace
+      x-minimum-role: admin
+      security:
+        - BearerAuth: []
+        - SupabaseCookie: []
+      parameters:
+        - in: path
+          name: workspaceId
+          required: true
+          schema: *a1
+          description:
+            Server validates tenant/resource scope; UUID possession is not
+            authorization.
+        - in: header
+          name: Origin
+          required: false
+          schema:
+            type: string
+            format: uri
+          description: Required to satisfy same-origin CSRF checks for
+            cookie-authenticated writes, including search/Q&A POST. Bearer
+            clients do not use cookie CSRF.
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/WorkspaceInput"
+      responses:
+        "200":
+          description: Successful response
+          headers:
+            X-Request-Id:
+              schema: *a1
+              description: Server-generated correlation ID.
+            Cache-Control:
+              schema:
+                type: string
+              description: private, no-store
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  data:
+                    $ref: "#/components/schemas/Workspace"
+                required:
+                  - data
+                additionalProperties: false
+        "400":
+          $ref: "#/components/responses/Error400"
+        "401":
+          $ref: "#/components/responses/Error401"
+        "403":
+          $ref: "#/components/responses/Error403"
+        "404":
+          $ref: "#/components/responses/Error404"
+        "408":
+          $ref: "#/components/responses/Error408"
+        "409":
+          $ref: "#/components/responses/Error409"
+        "413":
+          $ref: "#/components/responses/Error413"
+        "422":
+          $ref: "#/components/responses/Error422"
+        "429":
+          $ref: "#/components/responses/Error429"
+        "500":
+          $ref: "#/components/responses/Error500"
+        "502":
+          $ref: "#/components/responses/Error502"
+        "503":
+          $ref: "#/components/responses/Error503"
+        "504":
+          $ref: "#/components/responses/Error504"
+    delete:
+      operationId: delete__api_workspaces_workspaceId_
+      summary: Deactivate workspace and revoke invitations
+      description: "Minimum role: owner. Verified Supabase identity required.
+        Tenant-scoped routes additionally check current active workspace
+        membership and nested scope server-side. No client role/user override."
+      tags:
+        - Workspace
+      x-minimum-role: owner
+      security:
+        - BearerAuth: []
+        - SupabaseCookie: []
+      parameters:
+        - in: path
+          name: workspaceId
+          required: true
+          schema: *a1
+          description:
+            Server validates tenant/resource scope; UUID possession is not
+            authorization.
+        - in: header
+          name: Origin
+          required: false
+          schema:
+            type: string
+            format: uri
+          description: Required to satisfy same-origin CSRF checks for
+            cookie-authenticated writes, including search/Q&A POST. Bearer
+            clients do not use cookie CSRF.
+      responses:
+        "200":
+          description: Successful response
+          headers:
+            X-Request-Id:
+              schema: *a1
+              description: Server-generated correlation ID.
+            Cache-Control:
+              schema:
+                type: string
+              description: private, no-store
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  data:
+                    type: object
+                    properties:
+                      id: *a1
+                      deletedAt: &a3
+                        type: string
+                        format: date-time
+                    required:
+                      - id
+                      - deletedAt
+                    additionalProperties: false
+                required:
+                  - data
+                additionalProperties: false
+        "400":
+          $ref: "#/components/responses/Error400"
+        "401":
+          $ref: "#/components/responses/Error401"
+        "403":
+          $ref: "#/components/responses/Error403"
+        "404":
+          $ref: "#/components/responses/Error404"
+        "408":
+          $ref: "#/components/responses/Error408"
+        "409":
+          $ref: "#/components/responses/Error409"
+        "413":
+          $ref: "#/components/responses/Error413"
+        "422":
+          $ref: "#/components/responses/Error422"
+        "429":
+          $ref: "#/components/responses/Error429"
+        "500":
+          $ref: "#/components/responses/Error500"
+        "502":
+          $ref: "#/components/responses/Error502"
+        "503":
+          $ref: "#/components/responses/Error503"
+        "504":
+          $ref: "#/components/responses/Error504"
+  /api/workspaces/{workspaceId}/members:
+    get:
+      operationId: get__api_workspaces_workspaceId_members
+      summary: List current workspace members
+      description: "Minimum role: viewer. Verified Supabase identity required.
+        Tenant-scoped routes additionally check current active workspace
+        membership and nested scope server-side. No client role/user override."
+      tags:
+        - Workspace
+      x-minimum-role: viewer
+      security:
+        - BearerAuth: []
+        - SupabaseCookie: []
+      parameters:
+        - in: path
+          name: workspaceId
+          required: true
+          schema: *a1
+          description:
+            Server validates tenant/resource scope; UUID possession is not
+            authorization.
+        - in: query
+          name: limit
+          required: false
+          schema:
+            default: 20
+            type: integer
+            minimum: 1
+            maximum: 50
+          description: Bounded filter; duplicate or unknown query parameters are rejected.
+        - in: query
+          name: cursor
+          required: false
+          schema:
+            type: string
+            format: uuid
+            pattern: ^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$
+          description:
+            Opaque continuation returned by pagination.nextCursor. UUID for
+            ordinary lists; base64url microsecond-time/UUID for comments/audits.
+      responses:
+        "200":
+          description: Successful response
+          headers:
+            X-Request-Id:
+              schema: *a1
+              description: Server-generated correlation ID.
+            Cache-Control:
+              schema:
+                type: string
+              description: private, no-store
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  data:
+                    type: array
+                    items:
+                      $ref: "#/components/schemas/Member"
+                    maxItems: 50
+                  pagination:
+                    type: object
+                    properties:
+                      limit:
+                        type: integer
+                        minimum: 1
+                        maximum: 50
+                      nextCursor:
+                        anyOf:
+                          - type: string
+                            maxLength: 160
+                          - *a2
+                    required:
+                      - limit
+                      - nextCursor
+                    additionalProperties: false
+                required:
+                  - data
+                  - pagination
+                additionalProperties: false
+        "400":
+          $ref: "#/components/responses/Error400"
+        "401":
+          $ref: "#/components/responses/Error401"
+        "403":
+          $ref: "#/components/responses/Error403"
+        "404":
+          $ref: "#/components/responses/Error404"
+        "408":
+          $ref: "#/components/responses/Error408"
+        "409":
+          $ref: "#/components/responses/Error409"
+        "413":
+          $ref: "#/components/responses/Error413"
+        "422":
+          $ref: "#/components/responses/Error422"
+        "429":
+          $ref: "#/components/responses/Error429"
+        "500":
+          $ref: "#/components/responses/Error500"
+        "502":
+          $ref: "#/components/responses/Error502"
+        "503":
+          $ref: "#/components/responses/Error503"
+        "504":
+          $ref: "#/components/responses/Error504"
+  /api/workspaces/{workspaceId}/members/{userId}:
+    patch:
+      operationId: patch__api_workspaces_workspaceId_members_userId_
+      summary: Change non-owner member role
+      description: "Minimum role: admin. Verified Supabase identity required.
+        Tenant-scoped routes additionally check current active workspace
+        membership and nested scope server-side. No client role/user override."
+      tags:
+        - Workspace
+      x-minimum-role: admin
+      security:
+        - BearerAuth: []
+        - SupabaseCookie: []
+      parameters:
+        - in: path
+          name: workspaceId
+          required: true
+          schema: *a1
+          description:
+            Server validates tenant/resource scope; UUID possession is not
+            authorization.
+        - in: path
+          name: userId
+          required: true
+          schema: *a1
+          description:
+            Server validates tenant/resource scope; UUID possession is not
+            authorization.
+        - in: header
+          name: Origin
+          required: false
+          schema:
+            type: string
+            format: uri
+          description: Required to satisfy same-origin CSRF checks for
+            cookie-authenticated writes, including search/Q&A POST. Bearer
+            clients do not use cookie CSRF.
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/MemberRoleInput"
+      responses:
+        "200":
+          description: Successful response
+          headers:
+            X-Request-Id:
+              schema: *a1
+              description: Server-generated correlation ID.
+            Cache-Control:
+              schema:
+                type: string
+              description: private, no-store
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  data:
+                    type: object
+                    properties:
+                      userId: *a1
+                      role:
+                        type: string
+                        enum:
+                          - admin
+                          - member
+                          - viewer
+                    required:
+                      - userId
+                      - role
+                    additionalProperties: false
+                required:
+                  - data
+                additionalProperties: false
+        "400":
+          $ref: "#/components/responses/Error400"
+        "401":
+          $ref: "#/components/responses/Error401"
+        "403":
+          $ref: "#/components/responses/Error403"
+        "404":
+          $ref: "#/components/responses/Error404"
+        "408":
+          $ref: "#/components/responses/Error408"
+        "409":
+          $ref: "#/components/responses/Error409"
+        "413":
+          $ref: "#/components/responses/Error413"
+        "422":
+          $ref: "#/components/responses/Error422"
+        "429":
+          $ref: "#/components/responses/Error429"
+        "500":
+          $ref: "#/components/responses/Error500"
+        "502":
+          $ref: "#/components/responses/Error502"
+        "503":
+          $ref: "#/components/responses/Error503"
+        "504":
+          $ref: "#/components/responses/Error504"
+    delete:
+      operationId: delete__api_workspaces_workspaceId_members_userId_
+      summary: Remove non-owner member and unassign scoped tasks
+      description: "Minimum role: admin. Verified Supabase identity required.
+        Tenant-scoped routes additionally check current active workspace
+        membership and nested scope server-side. No client role/user override."
+      tags:
+        - Workspace
+      x-minimum-role: admin
+      security:
+        - BearerAuth: []
+        - SupabaseCookie: []
+      parameters:
+        - in: path
+          name: workspaceId
+          required: true
+          schema: *a1
+          description:
+            Server validates tenant/resource scope; UUID possession is not
+            authorization.
+        - in: path
+          name: userId
+          required: true
+          schema: *a1
+          description:
+            Server validates tenant/resource scope; UUID possession is not
+            authorization.
+        - in: header
+          name: Origin
+          required: false
+          schema:
+            type: string
+            format: uri
+          description: Required to satisfy same-origin CSRF checks for
+            cookie-authenticated writes, including search/Q&A POST. Bearer
+            clients do not use cookie CSRF.
+      responses:
+        "200":
+          description: Successful response
+          headers:
+            X-Request-Id:
+              schema: *a1
+              description: Server-generated correlation ID.
+            Cache-Control:
+              schema:
+                type: string
+              description: private, no-store
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  data:
+                    type: object
+                    properties:
+                      userId: *a1
+                      removed:
+                        type: boolean
+                        const: true
+                    required:
+                      - userId
+                      - removed
+                    additionalProperties: false
+                required:
+                  - data
+                additionalProperties: false
+        "400":
+          $ref: "#/components/responses/Error400"
+        "401":
+          $ref: "#/components/responses/Error401"
+        "403":
+          $ref: "#/components/responses/Error403"
+        "404":
+          $ref: "#/components/responses/Error404"
+        "408":
+          $ref: "#/components/responses/Error408"
+        "409":
+          $ref: "#/components/responses/Error409"
+        "413":
+          $ref: "#/components/responses/Error413"
+        "422":
+          $ref: "#/components/responses/Error422"
+        "429":
+          $ref: "#/components/responses/Error429"
+        "500":
+          $ref: "#/components/responses/Error500"
+        "502":
+          $ref: "#/components/responses/Error502"
+        "503":
+          $ref: "#/components/responses/Error503"
+        "504":
+          $ref: "#/components/responses/Error504"
+  /api/workspaces/{workspaceId}/invitations:
+    get:
+      operationId: get__api_workspaces_workspaceId_invitations
+      summary: List invitation metadata, never token/hash
+      description: "Minimum role: admin. Verified Supabase identity required.
+        Tenant-scoped routes additionally check current active workspace
+        membership and nested scope server-side. No client role/user override."
+      tags:
+        - Invitations
+      x-minimum-role: admin
+      security:
+        - BearerAuth: []
+        - SupabaseCookie: []
+      parameters:
+        - in: path
+          name: workspaceId
+          required: true
+          schema: *a1
+          description:
+            Server validates tenant/resource scope; UUID possession is not
+            authorization.
+        - in: query
+          name: limit
+          required: false
+          schema:
+            default: 20
+            type: integer
+            minimum: 1
+            maximum: 50
+          description: Bounded filter; duplicate or unknown query parameters are rejected.
+        - in: query
+          name: cursor
+          required: false
+          schema:
+            type: string
+            format: uuid
+            pattern: ^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$
+          description:
+            Opaque continuation returned by pagination.nextCursor. UUID for
+            ordinary lists; base64url microsecond-time/UUID for comments/audits.
+      responses:
+        "200":
+          description: Successful response
+          headers:
+            X-Request-Id:
+              schema: *a1
+              description: Server-generated correlation ID.
+            Cache-Control:
+              schema:
+                type: string
+              description: private, no-store
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  data:
+                    type: array
+                    items:
+                      $ref: "#/components/schemas/Invitation"
+                    maxItems: 50
+                  pagination:
+                    type: object
+                    properties:
+                      limit:
+                        type: integer
+                        minimum: 1
+                        maximum: 50
+                      nextCursor:
+                        anyOf:
+                          - type: string
+                            maxLength: 160
+                          - *a2
+                    required:
+                      - limit
+                      - nextCursor
+                    additionalProperties: false
+                required:
+                  - data
+                  - pagination
+                additionalProperties: false
+        "400":
+          $ref: "#/components/responses/Error400"
+        "401":
+          $ref: "#/components/responses/Error401"
+        "403":
+          $ref: "#/components/responses/Error403"
+        "404":
+          $ref: "#/components/responses/Error404"
+        "408":
+          $ref: "#/components/responses/Error408"
+        "409":
+          $ref: "#/components/responses/Error409"
+        "413":
+          $ref: "#/components/responses/Error413"
+        "422":
+          $ref: "#/components/responses/Error422"
+        "429":
+          $ref: "#/components/responses/Error429"
+        "500":
+          $ref: "#/components/responses/Error500"
+        "502":
+          $ref: "#/components/responses/Error502"
+        "503":
+          $ref: "#/components/responses/Error503"
+        "504":
+          $ref: "#/components/responses/Error504"
+    post:
+      operationId: post__api_workspaces_workspaceId_invitations
+      summary: Issue bounded-use opaque invitation, token shown once
+      description: "Minimum role: admin. Verified Supabase identity required.
+        Tenant-scoped routes additionally check current active workspace
+        membership and nested scope server-side. No client role/user override."
+      tags:
+        - Invitations
+      x-minimum-role: admin
+      security:
+        - BearerAuth: []
+        - SupabaseCookie: []
+      parameters:
+        - in: path
+          name: workspaceId
+          required: true
+          schema: *a1
+          description:
+            Server validates tenant/resource scope; UUID possession is not
+            authorization.
+        - in: header
+          name: Origin
+          required: false
+          schema:
+            type: string
+            format: uri
+          description: Required to satisfy same-origin CSRF checks for
+            cookie-authenticated writes, including search/Q&A POST. Bearer
+            clients do not use cookie CSRF.
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/InvitationInput"
+      responses:
+        "201":
+          description: Successful response
+          headers:
+            X-Request-Id:
+              schema: *a1
+              description: Server-generated correlation ID.
+            Cache-Control:
+              schema:
+                type: string
+              description: private, no-store
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  data:
+                    $ref: "#/components/schemas/IssuedInvitation"
+                required:
+                  - data
+                additionalProperties: false
+        "400":
+          $ref: "#/components/responses/Error400"
+        "401":
+          $ref: "#/components/responses/Error401"
+        "403":
+          $ref: "#/components/responses/Error403"
+        "404":
+          $ref: "#/components/responses/Error404"
+        "408":
+          $ref: "#/components/responses/Error408"
+        "409":
+          $ref: "#/components/responses/Error409"
+        "413":
+          $ref: "#/components/responses/Error413"
+        "422":
+          $ref: "#/components/responses/Error422"
+        "429":
+          $ref: "#/components/responses/Error429"
+        "500":
+          $ref: "#/components/responses/Error500"
+        "502":
+          $ref: "#/components/responses/Error502"
+        "503":
+          $ref: "#/components/responses/Error503"
+        "504":
+          $ref: "#/components/responses/Error504"
+  /api/workspaces/{workspaceId}/invitations/{invitationId}:
+    delete:
+      operationId: delete__api_workspaces_workspaceId_invitations_invitationId_
+      summary: Revoke invitation idempotently
+      description: "Minimum role: admin. Verified Supabase identity required.
+        Tenant-scoped routes additionally check current active workspace
+        membership and nested scope server-side. No client role/user override."
+      tags:
+        - Invitations
+      x-minimum-role: admin
+      security:
+        - BearerAuth: []
+        - SupabaseCookie: []
+      parameters:
+        - in: path
+          name: workspaceId
+          required: true
+          schema: *a1
+          description:
+            Server validates tenant/resource scope; UUID possession is not
+            authorization.
+        - in: path
+          name: invitationId
+          required: true
+          schema: *a1
+          description:
+            Server validates tenant/resource scope; UUID possession is not
+            authorization.
+        - in: header
+          name: Origin
+          required: false
+          schema:
+            type: string
+            format: uri
+          description: Required to satisfy same-origin CSRF checks for
+            cookie-authenticated writes, including search/Q&A POST. Bearer
+            clients do not use cookie CSRF.
+      responses:
+        "200":
+          description: Successful response
+          headers:
+            X-Request-Id:
+              schema: *a1
+              description: Server-generated correlation ID.
+            Cache-Control:
+              schema:
+                type: string
+              description: private, no-store
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  data:
+                    $ref: "#/components/schemas/Invitation"
+                required:
+                  - data
+                additionalProperties: false
+        "400":
+          $ref: "#/components/responses/Error400"
+        "401":
+          $ref: "#/components/responses/Error401"
+        "403":
+          $ref: "#/components/responses/Error403"
+        "404":
+          $ref: "#/components/responses/Error404"
+        "408":
+          $ref: "#/components/responses/Error408"
+        "409":
+          $ref: "#/components/responses/Error409"
+        "413":
+          $ref: "#/components/responses/Error413"
+        "422":
+          $ref: "#/components/responses/Error422"
+        "429":
+          $ref: "#/components/responses/Error429"
+        "500":
+          $ref: "#/components/responses/Error500"
+        "502":
+          $ref: "#/components/responses/Error502"
+        "503":
+          $ref: "#/components/responses/Error503"
+        "504":
+          $ref: "#/components/responses/Error504"
+  /api/invitations/accept:
+    post:
+      operationId: post__api_invitations_accept
+      summary: Redeem active invitation transactionally
+      description:
+        "Minimum role: authenticated. Verified Supabase identity required.
+        Tenant-scoped routes additionally check current active workspace
+        membership and nested scope server-side. No client role/user override."
+      tags:
+        - Invitations
+      x-minimum-role: authenticated
+      security:
+        - BearerAuth: []
+        - SupabaseCookie: []
+      parameters:
+        - in: header
+          name: Origin
+          required: false
+          schema:
+            type: string
+            format: uri
+          description: Required to satisfy same-origin CSRF checks for
+            cookie-authenticated writes, including search/Q&A POST. Bearer
+            clients do not use cookie CSRF.
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/AcceptInvitationInput"
+      responses:
+        "200":
+          description: Successful response
+          headers:
+            X-Request-Id:
+              schema: *a1
+              description: Server-generated correlation ID.
+            Cache-Control:
+              schema:
+                type: string
+              description: private, no-store
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  data:
+                    $ref: "#/components/schemas/Membership"
+                required:
+                  - data
+                additionalProperties: false
+        "400":
+          $ref: "#/components/responses/Error400"
+        "401":
+          $ref: "#/components/responses/Error401"
+        "403":
+          $ref: "#/components/responses/Error403"
+        "404":
+          $ref: "#/components/responses/Error404"
+        "408":
+          $ref: "#/components/responses/Error408"
+        "409":
+          $ref: "#/components/responses/Error409"
+        "413":
+          $ref: "#/components/responses/Error413"
+        "422":
+          $ref: "#/components/responses/Error422"
+        "429":
+          $ref: "#/components/responses/Error429"
+        "500":
+          $ref: "#/components/responses/Error500"
+        "502":
+          $ref: "#/components/responses/Error502"
+        "503":
+          $ref: "#/components/responses/Error503"
+        "504":
+          $ref: "#/components/responses/Error504"
+  /api/workspaces/{workspaceId}/projects:
+    get:
+      operationId: get__api_workspaces_workspaceId_projects
+      summary: List scoped projects
+      description: "Minimum role: viewer. Verified Supabase identity required.
+        Tenant-scoped routes additionally check current active workspace
+        membership and nested scope server-side. No client role/user override."
+      tags:
+        - Projects
+      x-minimum-role: viewer
+      security:
+        - BearerAuth: []
+        - SupabaseCookie: []
+      parameters:
+        - in: path
+          name: workspaceId
+          required: true
+          schema: *a1
+          description:
+            Server validates tenant/resource scope; UUID possession is not
+            authorization.
+        - in: query
+          name: limit
+          required: false
+          schema:
+            default: 20
+            type: integer
+            minimum: 1
+            maximum: 50
+          description: Bounded filter; duplicate or unknown query parameters are rejected.
+        - in: query
+          name: cursor
+          required: false
+          schema:
+            type: string
+            format: uuid
+            pattern: ^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$
+          description:
+            Opaque continuation returned by pagination.nextCursor. UUID for
+            ordinary lists; base64url microsecond-time/UUID for comments/audits.
+        - in: query
+          name: status
+          required: false
+          schema:
+            type: string
+            enum:
+              - planned
+              - active
+              - on_hold
+              - completed
+          description: Bounded filter; duplicate or unknown query parameters are rejected.
+      responses:
+        "200":
+          description: Successful response
+          headers:
+            X-Request-Id:
+              schema: *a1
+              description: Server-generated correlation ID.
+            Cache-Control:
+              schema:
+                type: string
+              description: private, no-store
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  data:
+                    type: array
+                    items:
+                      $ref: "#/components/schemas/Project"
+                    maxItems: 50
+                  pagination:
+                    type: object
+                    properties:
+                      limit:
+                        type: integer
+                        minimum: 1
+                        maximum: 50
+                      nextCursor:
+                        anyOf:
+                          - type: string
+                            maxLength: 160
+                          - *a2
+                    required:
+                      - limit
+                      - nextCursor
+                    additionalProperties: false
+                required:
+                  - data
+                  - pagination
+                additionalProperties: false
+        "400":
+          $ref: "#/components/responses/Error400"
+        "401":
+          $ref: "#/components/responses/Error401"
+        "403":
+          $ref: "#/components/responses/Error403"
+        "404":
+          $ref: "#/components/responses/Error404"
+        "408":
+          $ref: "#/components/responses/Error408"
+        "409":
+          $ref: "#/components/responses/Error409"
+        "413":
+          $ref: "#/components/responses/Error413"
+        "422":
+          $ref: "#/components/responses/Error422"
+        "429":
+          $ref: "#/components/responses/Error429"
+        "500":
+          $ref: "#/components/responses/Error500"
+        "502":
+          $ref: "#/components/responses/Error502"
+        "503":
+          $ref: "#/components/responses/Error503"
+        "504":
+          $ref: "#/components/responses/Error504"
+    post:
+      operationId: post__api_workspaces_workspaceId_projects
+      summary: Create scoped project
+      description: "Minimum role: member. Verified Supabase identity required.
+        Tenant-scoped routes additionally check current active workspace
+        membership and nested scope server-side. No client role/user override."
+      tags:
+        - Projects
+      x-minimum-role: member
+      security:
+        - BearerAuth: []
+        - SupabaseCookie: []
+      parameters:
+        - in: path
+          name: workspaceId
+          required: true
+          schema: *a1
+          description:
+            Server validates tenant/resource scope; UUID possession is not
+            authorization.
+        - in: header
+          name: Origin
+          required: false
+          schema:
+            type: string
+            format: uri
+          description: Required to satisfy same-origin CSRF checks for
+            cookie-authenticated writes, including search/Q&A POST. Bearer
+            clients do not use cookie CSRF.
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/ProjectInput"
+      responses:
+        "201":
+          description: Successful response
+          headers:
+            X-Request-Id:
+              schema: *a1
+              description: Server-generated correlation ID.
+            Cache-Control:
+              schema:
+                type: string
+              description: private, no-store
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  data:
+                    $ref: "#/components/schemas/Project"
+                required:
+                  - data
+                additionalProperties: false
+        "400":
+          $ref: "#/components/responses/Error400"
+        "401":
+          $ref: "#/components/responses/Error401"
+        "403":
+          $ref: "#/components/responses/Error403"
+        "404":
+          $ref: "#/components/responses/Error404"
+        "408":
+          $ref: "#/components/responses/Error408"
+        "409":
+          $ref: "#/components/responses/Error409"
+        "413":
+          $ref: "#/components/responses/Error413"
+        "422":
+          $ref: "#/components/responses/Error422"
+        "429":
+          $ref: "#/components/responses/Error429"
+        "500":
+          $ref: "#/components/responses/Error500"
+        "502":
+          $ref: "#/components/responses/Error502"
+        "503":
+          $ref: "#/components/responses/Error503"
+        "504":
+          $ref: "#/components/responses/Error504"
+  /api/workspaces/{workspaceId}/projects/{projectId}:
+    get:
+      operationId: get__api_workspaces_workspaceId_projects_projectId_
+      summary: Read scoped project
+      description: "Minimum role: viewer. Verified Supabase identity required.
+        Tenant-scoped routes additionally check current active workspace
+        membership and nested scope server-side. No client role/user override."
+      tags:
+        - Projects
+      x-minimum-role: viewer
+      security:
+        - BearerAuth: []
+        - SupabaseCookie: []
+      parameters:
+        - in: path
+          name: workspaceId
+          required: true
+          schema: *a1
+          description:
+            Server validates tenant/resource scope; UUID possession is not
+            authorization.
+        - in: path
+          name: projectId
+          required: true
+          schema: *a1
+          description:
+            Server validates tenant/resource scope; UUID possession is not
+            authorization.
+      responses:
+        "200":
+          description: Successful response
+          headers:
+            X-Request-Id:
+              schema: *a1
+              description: Server-generated correlation ID.
+            Cache-Control:
+              schema:
+                type: string
+              description: private, no-store
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  data:
+                    $ref: "#/components/schemas/Project"
+                required:
+                  - data
+                additionalProperties: false
+        "400":
+          $ref: "#/components/responses/Error400"
+        "401":
+          $ref: "#/components/responses/Error401"
+        "403":
+          $ref: "#/components/responses/Error403"
+        "404":
+          $ref: "#/components/responses/Error404"
+        "408":
+          $ref: "#/components/responses/Error408"
+        "409":
+          $ref: "#/components/responses/Error409"
+        "413":
+          $ref: "#/components/responses/Error413"
+        "422":
+          $ref: "#/components/responses/Error422"
+        "429":
+          $ref: "#/components/responses/Error429"
+        "500":
+          $ref: "#/components/responses/Error500"
+        "502":
+          $ref: "#/components/responses/Error502"
+        "503":
+          $ref: "#/components/responses/Error503"
+        "504":
+          $ref: "#/components/responses/Error504"
+    patch:
+      operationId: patch__api_workspaces_workspaceId_projects_projectId_
+      summary: Patch project, preserving omitted fields
+      description: "Minimum role: member. Verified Supabase identity required.
+        Tenant-scoped routes additionally check current active workspace
+        membership and nested scope server-side. No client role/user override."
+      tags:
+        - Projects
+      x-minimum-role: member
+      security:
+        - BearerAuth: []
+        - SupabaseCookie: []
+      parameters:
+        - in: path
+          name: workspaceId
+          required: true
+          schema: *a1
+          description:
+            Server validates tenant/resource scope; UUID possession is not
+            authorization.
+        - in: path
+          name: projectId
+          required: true
+          schema: *a1
+          description:
+            Server validates tenant/resource scope; UUID possession is not
+            authorization.
+        - in: header
+          name: Origin
+          required: false
+          schema:
+            type: string
+            format: uri
+          description: Required to satisfy same-origin CSRF checks for
+            cookie-authenticated writes, including search/Q&A POST. Bearer
+            clients do not use cookie CSRF.
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/ProjectPatch"
+      responses:
+        "200":
+          description: Successful response
+          headers:
+            X-Request-Id:
+              schema: *a1
+              description: Server-generated correlation ID.
+            Cache-Control:
+              schema:
+                type: string
+              description: private, no-store
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  data:
+                    $ref: "#/components/schemas/Project"
+                required:
+                  - data
+                additionalProperties: false
+        "400":
+          $ref: "#/components/responses/Error400"
+        "401":
+          $ref: "#/components/responses/Error401"
+        "403":
+          $ref: "#/components/responses/Error403"
+        "404":
+          $ref: "#/components/responses/Error404"
+        "408":
+          $ref: "#/components/responses/Error408"
+        "409":
+          $ref: "#/components/responses/Error409"
+        "413":
+          $ref: "#/components/responses/Error413"
+        "422":
+          $ref: "#/components/responses/Error422"
+        "429":
+          $ref: "#/components/responses/Error429"
+        "500":
+          $ref: "#/components/responses/Error500"
+        "502":
+          $ref: "#/components/responses/Error502"
+        "503":
+          $ref: "#/components/responses/Error503"
+        "504":
+          $ref: "#/components/responses/Error504"
+    delete:
+      operationId: delete__api_workspaces_workspaceId_projects_projectId_
+      summary: Delete project graph; linked documents must be unlinked first
+      description: "Minimum role: admin. Verified Supabase identity required.
+        Tenant-scoped routes additionally check current active workspace
+        membership and nested scope server-side. No client role/user override."
+      tags:
+        - Projects
+      x-minimum-role: admin
+      security:
+        - BearerAuth: []
+        - SupabaseCookie: []
+      parameters:
+        - in: path
+          name: workspaceId
+          required: true
+          schema: *a1
+          description:
+            Server validates tenant/resource scope; UUID possession is not
+            authorization.
+        - in: path
+          name: projectId
+          required: true
+          schema: *a1
+          description:
+            Server validates tenant/resource scope; UUID possession is not
+            authorization.
+        - in: header
+          name: Origin
+          required: false
+          schema:
+            type: string
+            format: uri
+          description: Required to satisfy same-origin CSRF checks for
+            cookie-authenticated writes, including search/Q&A POST. Bearer
+            clients do not use cookie CSRF.
+      responses:
+        "200":
+          description: Successful response
+          headers:
+            X-Request-Id:
+              schema: *a1
+              description: Server-generated correlation ID.
+            Cache-Control:
+              schema:
+                type: string
+              description: private, no-store
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  data:
+                    $ref: "#/components/schemas/Deleted"
+                required:
+                  - data
+                additionalProperties: false
+        "400":
+          $ref: "#/components/responses/Error400"
+        "401":
+          $ref: "#/components/responses/Error401"
+        "403":
+          $ref: "#/components/responses/Error403"
+        "404":
+          $ref: "#/components/responses/Error404"
+        "408":
+          $ref: "#/components/responses/Error408"
+        "409":
+          $ref: "#/components/responses/Error409"
+        "413":
+          $ref: "#/components/responses/Error413"
+        "422":
+          $ref: "#/components/responses/Error422"
+        "429":
+          $ref: "#/components/responses/Error429"
+        "500":
+          $ref: "#/components/responses/Error500"
+        "502":
+          $ref: "#/components/responses/Error502"
+        "503":
+          $ref: "#/components/responses/Error503"
+        "504":
+          $ref: "#/components/responses/Error504"
+  /api/workspaces/{workspaceId}/projects/{projectId}/tasks:
+    get:
+      operationId: get__api_workspaces_workspaceId_projects_projectId_tasks
+      summary: List scoped tasks with status/priority/assignee filters
+      description: "Minimum role: viewer. Verified Supabase identity required.
+        Tenant-scoped routes additionally check current active workspace
+        membership and nested scope server-side. No client role/user override."
+      tags:
+        - Tasks
+      x-minimum-role: viewer
+      security:
+        - BearerAuth: []
+        - SupabaseCookie: []
+      parameters:
+        - in: path
+          name: workspaceId
+          required: true
+          schema: *a1
+          description:
+            Server validates tenant/resource scope; UUID possession is not
+            authorization.
+        - in: path
+          name: projectId
+          required: true
+          schema: *a1
+          description:
+            Server validates tenant/resource scope; UUID possession is not
+            authorization.
+        - in: query
+          name: limit
+          required: false
+          schema:
+            default: 20
+            type: integer
+            minimum: 1
+            maximum: 50
+          description: Bounded filter; duplicate or unknown query parameters are rejected.
+        - in: query
+          name: cursor
+          required: false
+          schema:
+            type: string
+            format: uuid
+            pattern: ^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$
+          description:
+            Opaque continuation returned by pagination.nextCursor. UUID for
+            ordinary lists; base64url microsecond-time/UUID for comments/audits.
+        - in: query
+          name: status
+          required: false
+          schema:
+            type: string
+            enum:
+              - todo
+              - in_progress
+              - blocked
+              - done
+          description: Bounded filter; duplicate or unknown query parameters are rejected.
+        - in: query
+          name: priority
+          required: false
+          schema:
+            type: string
+            enum:
+              - low
+              - medium
+              - high
+              - urgent
+          description: Bounded filter; duplicate or unknown query parameters are rejected.
+        - in: query
+          name: assigneeId
+          required: false
+          schema:
+            anyOf:
+              - type: string
+                format: uuid
+                pattern: ^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$
+              - type: string
+                const: unassigned
+          description: Bounded filter; duplicate or unknown query parameters are rejected.
+      responses:
+        "200":
+          description: Successful response
+          headers:
+            X-Request-Id:
+              schema: *a1
+              description: Server-generated correlation ID.
+            Cache-Control:
+              schema:
+                type: string
+              description: private, no-store
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  data:
+                    type: array
+                    items:
+                      $ref: "#/components/schemas/Task"
+                    maxItems: 50
+                  pagination:
+                    type: object
+                    properties:
+                      limit:
+                        type: integer
+                        minimum: 1
+                        maximum: 50
+                      nextCursor:
+                        anyOf:
+                          - type: string
+                            maxLength: 160
+                          - *a2
+                    required:
+                      - limit
+                      - nextCursor
+                    additionalProperties: false
+                required:
+                  - data
+                  - pagination
+                additionalProperties: false
+        "400":
+          $ref: "#/components/responses/Error400"
+        "401":
+          $ref: "#/components/responses/Error401"
+        "403":
+          $ref: "#/components/responses/Error403"
+        "404":
+          $ref: "#/components/responses/Error404"
+        "408":
+          $ref: "#/components/responses/Error408"
+        "409":
+          $ref: "#/components/responses/Error409"
+        "413":
+          $ref: "#/components/responses/Error413"
+        "422":
+          $ref: "#/components/responses/Error422"
+        "429":
+          $ref: "#/components/responses/Error429"
+        "500":
+          $ref: "#/components/responses/Error500"
+        "502":
+          $ref: "#/components/responses/Error502"
+        "503":
+          $ref: "#/components/responses/Error503"
+        "504":
+          $ref: "#/components/responses/Error504"
+    post:
+      operationId: post__api_workspaces_workspaceId_projects_projectId_tasks
+      summary: Create task with validated workspace assignee
+      description: "Minimum role: member. Verified Supabase identity required.
+        Tenant-scoped routes additionally check current active workspace
+        membership and nested scope server-side. No client role/user override."
+      tags:
+        - Tasks
+      x-minimum-role: member
+      security:
+        - BearerAuth: []
+        - SupabaseCookie: []
+      parameters:
+        - in: path
+          name: workspaceId
+          required: true
+          schema: *a1
+          description:
+            Server validates tenant/resource scope; UUID possession is not
+            authorization.
+        - in: path
+          name: projectId
+          required: true
+          schema: *a1
+          description:
+            Server validates tenant/resource scope; UUID possession is not
+            authorization.
+        - in: header
+          name: Origin
+          required: false
+          schema:
+            type: string
+            format: uri
+          description: Required to satisfy same-origin CSRF checks for
+            cookie-authenticated writes, including search/Q&A POST. Bearer
+            clients do not use cookie CSRF.
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/TaskInput"
+      responses:
+        "201":
+          description: Successful response
+          headers:
+            X-Request-Id:
+              schema: *a1
+              description: Server-generated correlation ID.
+            Cache-Control:
+              schema:
+                type: string
+              description: private, no-store
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  data:
+                    $ref: "#/components/schemas/Task"
+                required:
+                  - data
+                additionalProperties: false
+        "400":
+          $ref: "#/components/responses/Error400"
+        "401":
+          $ref: "#/components/responses/Error401"
+        "403":
+          $ref: "#/components/responses/Error403"
+        "404":
+          $ref: "#/components/responses/Error404"
+        "408":
+          $ref: "#/components/responses/Error408"
+        "409":
+          $ref: "#/components/responses/Error409"
+        "413":
+          $ref: "#/components/responses/Error413"
+        "422":
+          $ref: "#/components/responses/Error422"
+        "429":
+          $ref: "#/components/responses/Error429"
+        "500":
+          $ref: "#/components/responses/Error500"
+        "502":
+          $ref: "#/components/responses/Error502"
+        "503":
+          $ref: "#/components/responses/Error503"
+        "504":
+          $ref: "#/components/responses/Error504"
+  /api/workspaces/{workspaceId}/projects/{projectId}/tasks/{taskId}:
+    get:
+      operationId: get__api_workspaces_workspaceId_projects_projectId_tasks_taskId_
+      summary: Read nested task
+      description: "Minimum role: viewer. Verified Supabase identity required.
+        Tenant-scoped routes additionally check current active workspace
+        membership and nested scope server-side. No client role/user override."
+      tags:
+        - Tasks
+      x-minimum-role: viewer
+      security:
+        - BearerAuth: []
+        - SupabaseCookie: []
+      parameters:
+        - in: path
+          name: workspaceId
+          required: true
+          schema: *a1
+          description:
+            Server validates tenant/resource scope; UUID possession is not
+            authorization.
+        - in: path
+          name: projectId
+          required: true
+          schema: *a1
+          description:
+            Server validates tenant/resource scope; UUID possession is not
+            authorization.
+        - in: path
+          name: taskId
+          required: true
+          schema: *a1
+          description:
+            Server validates tenant/resource scope; UUID possession is not
+            authorization.
+      responses:
+        "200":
+          description: Successful response
+          headers:
+            X-Request-Id:
+              schema: *a1
+              description: Server-generated correlation ID.
+            Cache-Control:
+              schema:
+                type: string
+              description: private, no-store
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  data:
+                    $ref: "#/components/schemas/Task"
+                required:
+                  - data
+                additionalProperties: false
+        "400":
+          $ref: "#/components/responses/Error400"
+        "401":
+          $ref: "#/components/responses/Error401"
+        "403":
+          $ref: "#/components/responses/Error403"
+        "404":
+          $ref: "#/components/responses/Error404"
+        "408":
+          $ref: "#/components/responses/Error408"
+        "409":
+          $ref: "#/components/responses/Error409"
+        "413":
+          $ref: "#/components/responses/Error413"
+        "422":
+          $ref: "#/components/responses/Error422"
+        "429":
+          $ref: "#/components/responses/Error429"
+        "500":
+          $ref: "#/components/responses/Error500"
+        "502":
+          $ref: "#/components/responses/Error502"
+        "503":
+          $ref: "#/components/responses/Error503"
+        "504":
+          $ref: "#/components/responses/Error504"
+    patch:
+      operationId: patch__api_workspaces_workspaceId_projects_projectId_tasks_taskId_
+      summary: Patch task; enforce prerequisite/completed-dependent rules
+      description: "Minimum role: member. Verified Supabase identity required.
+        Tenant-scoped routes additionally check current active workspace
+        membership and nested scope server-side. No client role/user override."
+      tags:
+        - Tasks
+      x-minimum-role: member
+      security:
+        - BearerAuth: []
+        - SupabaseCookie: []
+      parameters:
+        - in: path
+          name: workspaceId
+          required: true
+          schema: *a1
+          description:
+            Server validates tenant/resource scope; UUID possession is not
+            authorization.
+        - in: path
+          name: projectId
+          required: true
+          schema: *a1
+          description:
+            Server validates tenant/resource scope; UUID possession is not
+            authorization.
+        - in: path
+          name: taskId
+          required: true
+          schema: *a1
+          description:
+            Server validates tenant/resource scope; UUID possession is not
+            authorization.
+        - in: header
+          name: Origin
+          required: false
+          schema:
+            type: string
+            format: uri
+          description: Required to satisfy same-origin CSRF checks for
+            cookie-authenticated writes, including search/Q&A POST. Bearer
+            clients do not use cookie CSRF.
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/TaskPatch"
+      responses:
+        "200":
+          description: Successful response
+          headers:
+            X-Request-Id:
+              schema: *a1
+              description: Server-generated correlation ID.
+            Cache-Control:
+              schema:
+                type: string
+              description: private, no-store
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  data:
+                    $ref: "#/components/schemas/Task"
+                required:
+                  - data
+                additionalProperties: false
+        "400":
+          $ref: "#/components/responses/Error400"
+        "401":
+          $ref: "#/components/responses/Error401"
+        "403":
+          $ref: "#/components/responses/Error403"
+        "404":
+          $ref: "#/components/responses/Error404"
+        "408":
+          $ref: "#/components/responses/Error408"
+        "409":
+          $ref: "#/components/responses/Error409"
+        "413":
+          $ref: "#/components/responses/Error413"
+        "422":
+          $ref: "#/components/responses/Error422"
+        "429":
+          $ref: "#/components/responses/Error429"
+        "500":
+          $ref: "#/components/responses/Error500"
+        "502":
+          $ref: "#/components/responses/Error502"
+        "503":
+          $ref: "#/components/responses/Error503"
+        "504":
+          $ref: "#/components/responses/Error504"
+    delete:
+      operationId: delete__api_workspaces_workspaceId_projects_projectId_tasks_taskId_
+      summary: Delete task and scoped comments/dependency edges
+      description: "Minimum role: member. Verified Supabase identity required.
+        Tenant-scoped routes additionally check current active workspace
+        membership and nested scope server-side. No client role/user override."
+      tags:
+        - Tasks
+      x-minimum-role: member
+      security:
+        - BearerAuth: []
+        - SupabaseCookie: []
+      parameters:
+        - in: path
+          name: workspaceId
+          required: true
+          schema: *a1
+          description:
+            Server validates tenant/resource scope; UUID possession is not
+            authorization.
+        - in: path
+          name: projectId
+          required: true
+          schema: *a1
+          description:
+            Server validates tenant/resource scope; UUID possession is not
+            authorization.
+        - in: path
+          name: taskId
+          required: true
+          schema: *a1
+          description:
+            Server validates tenant/resource scope; UUID possession is not
+            authorization.
+        - in: header
+          name: Origin
+          required: false
+          schema:
+            type: string
+            format: uri
+          description: Required to satisfy same-origin CSRF checks for
+            cookie-authenticated writes, including search/Q&A POST. Bearer
+            clients do not use cookie CSRF.
+      responses:
+        "200":
+          description: Successful response
+          headers:
+            X-Request-Id:
+              schema: *a1
+              description: Server-generated correlation ID.
+            Cache-Control:
+              schema:
+                type: string
+              description: private, no-store
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  data:
+                    $ref: "#/components/schemas/Deleted"
+                required:
+                  - data
+                additionalProperties: false
+        "400":
+          $ref: "#/components/responses/Error400"
+        "401":
+          $ref: "#/components/responses/Error401"
+        "403":
+          $ref: "#/components/responses/Error403"
+        "404":
+          $ref: "#/components/responses/Error404"
+        "408":
+          $ref: "#/components/responses/Error408"
+        "409":
+          $ref: "#/components/responses/Error409"
+        "413":
+          $ref: "#/components/responses/Error413"
+        "422":
+          $ref: "#/components/responses/Error422"
+        "429":
+          $ref: "#/components/responses/Error429"
+        "500":
+          $ref: "#/components/responses/Error500"
+        "502":
+          $ref: "#/components/responses/Error502"
+        "503":
+          $ref: "#/components/responses/Error503"
+        "504":
+          $ref: "#/components/responses/Error504"
+  /api/workspaces/{workspaceId}/projects/{projectId}/tasks/{taskId}/comments:
+    get:
+      operationId: get__api_workspaces_workspaceId_projects_projectId_tasks_taskId_comments
+      summary: List chronological task comments
+      description: "Minimum role: viewer. Verified Supabase identity required.
+        Tenant-scoped routes additionally check current active workspace
+        membership and nested scope server-side. No client role/user override."
+      tags:
+        - Tasks
+      x-minimum-role: viewer
+      security:
+        - BearerAuth: []
+        - SupabaseCookie: []
+      parameters:
+        - in: path
+          name: workspaceId
+          required: true
+          schema: *a1
+          description:
+            Server validates tenant/resource scope; UUID possession is not
+            authorization.
+        - in: path
+          name: projectId
+          required: true
+          schema: *a1
+          description:
+            Server validates tenant/resource scope; UUID possession is not
+            authorization.
+        - in: path
+          name: taskId
+          required: true
+          schema: *a1
+          description:
+            Server validates tenant/resource scope; UUID possession is not
+            authorization.
+        - in: query
+          name: limit
+          required: false
+          schema:
+            default: 20
+            type: integer
+            minimum: 1
+            maximum: 50
+          description: Bounded filter; duplicate or unknown query parameters are rejected.
+        - in: query
+          name: cursor
+          required: false
+          schema:
+            type: string
+            minLength: 1
+            maxLength: 160
+            pattern: ^[A-Za-z0-9_-]+$
+          description:
+            Opaque continuation returned by pagination.nextCursor. UUID for
+            ordinary lists; base64url microsecond-time/UUID for comments/audits.
+      responses:
+        "200":
+          description: Successful response
+          headers:
+            X-Request-Id:
+              schema: *a1
+              description: Server-generated correlation ID.
+            Cache-Control:
+              schema:
+                type: string
+              description: private, no-store
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  data:
+                    type: array
+                    items:
+                      $ref: "#/components/schemas/Comment"
+                    maxItems: 50
+                  pagination:
+                    type: object
+                    properties:
+                      limit:
+                        type: integer
+                        minimum: 1
+                        maximum: 50
+                      nextCursor:
+                        anyOf:
+                          - type: string
+                            maxLength: 160
+                          - *a2
+                    required:
+                      - limit
+                      - nextCursor
+                    additionalProperties: false
+                required:
+                  - data
+                  - pagination
+                additionalProperties: false
+        "400":
+          $ref: "#/components/responses/Error400"
+        "401":
+          $ref: "#/components/responses/Error401"
+        "403":
+          $ref: "#/components/responses/Error403"
+        "404":
+          $ref: "#/components/responses/Error404"
+        "408":
+          $ref: "#/components/responses/Error408"
+        "409":
+          $ref: "#/components/responses/Error409"
+        "413":
+          $ref: "#/components/responses/Error413"
+        "422":
+          $ref: "#/components/responses/Error422"
+        "429":
+          $ref: "#/components/responses/Error429"
+        "500":
+          $ref: "#/components/responses/Error500"
+        "502":
+          $ref: "#/components/responses/Error502"
+        "503":
+          $ref: "#/components/responses/Error503"
+        "504":
+          $ref: "#/components/responses/Error504"
+    post:
+      operationId: post__api_workspaces_workspaceId_projects_projectId_tasks_taskId_comments
+      summary: Append task comment
+      description: "Minimum role: member. Verified Supabase identity required.
+        Tenant-scoped routes additionally check current active workspace
+        membership and nested scope server-side. No client role/user override."
+      tags:
+        - Tasks
+      x-minimum-role: member
+      security:
+        - BearerAuth: []
+        - SupabaseCookie: []
+      parameters:
+        - in: path
+          name: workspaceId
+          required: true
+          schema: *a1
+          description:
+            Server validates tenant/resource scope; UUID possession is not
+            authorization.
+        - in: path
+          name: projectId
+          required: true
+          schema: *a1
+          description:
+            Server validates tenant/resource scope; UUID possession is not
+            authorization.
+        - in: path
+          name: taskId
+          required: true
+          schema: *a1
+          description:
+            Server validates tenant/resource scope; UUID possession is not
+            authorization.
+        - in: header
+          name: Origin
+          required: false
+          schema:
+            type: string
+            format: uri
+          description: Required to satisfy same-origin CSRF checks for
+            cookie-authenticated writes, including search/Q&A POST. Bearer
+            clients do not use cookie CSRF.
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/CommentInput"
+      responses:
+        "201":
+          description: Successful response
+          headers:
+            X-Request-Id:
+              schema: *a1
+              description: Server-generated correlation ID.
+            Cache-Control:
+              schema:
+                type: string
+              description: private, no-store
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  data:
+                    $ref: "#/components/schemas/Comment"
+                required:
+                  - data
+                additionalProperties: false
+        "400":
+          $ref: "#/components/responses/Error400"
+        "401":
+          $ref: "#/components/responses/Error401"
+        "403":
+          $ref: "#/components/responses/Error403"
+        "404":
+          $ref: "#/components/responses/Error404"
+        "408":
+          $ref: "#/components/responses/Error408"
+        "409":
+          $ref: "#/components/responses/Error409"
+        "413":
+          $ref: "#/components/responses/Error413"
+        "422":
+          $ref: "#/components/responses/Error422"
+        "429":
+          $ref: "#/components/responses/Error429"
+        "500":
+          $ref: "#/components/responses/Error500"
+        "502":
+          $ref: "#/components/responses/Error502"
+        "503":
+          $ref: "#/components/responses/Error503"
+        "504":
+          $ref: "#/components/responses/Error504"
+  /api/workspaces/{workspaceId}/projects/{projectId}/dependencies:
+    get:
+      operationId: get__api_workspaces_workspaceId_projects_projectId_dependencies
+      summary: List directed prerequisite edges
+      description: "Minimum role: viewer. Verified Supabase identity required.
+        Tenant-scoped routes additionally check current active workspace
+        membership and nested scope server-side. No client role/user override."
+      tags:
+        - Projects
+      x-minimum-role: viewer
+      security:
+        - BearerAuth: []
+        - SupabaseCookie: []
+      parameters:
+        - in: path
+          name: workspaceId
+          required: true
+          schema: *a1
+          description:
+            Server validates tenant/resource scope; UUID possession is not
+            authorization.
+        - in: path
+          name: projectId
+          required: true
+          schema: *a1
+          description:
+            Server validates tenant/resource scope; UUID possession is not
+            authorization.
+        - in: query
+          name: limit
+          required: false
+          schema:
+            default: 20
+            type: integer
+            minimum: 1
+            maximum: 50
+          description: Bounded filter; duplicate or unknown query parameters are rejected.
+        - in: query
+          name: cursor
+          required: false
+          schema:
+            type: string
+            format: uuid
+            pattern: ^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$
+          description:
+            Opaque continuation returned by pagination.nextCursor. UUID for
+            ordinary lists; base64url microsecond-time/UUID for comments/audits.
+      responses:
+        "200":
+          description: Successful response
+          headers:
+            X-Request-Id:
+              schema: *a1
+              description: Server-generated correlation ID.
+            Cache-Control:
+              schema:
+                type: string
+              description: private, no-store
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  data:
+                    type: array
+                    items:
+                      $ref: "#/components/schemas/Dependency"
+                    maxItems: 50
+                  pagination:
+                    type: object
+                    properties:
+                      limit:
+                        type: integer
+                        minimum: 1
+                        maximum: 50
+                      nextCursor:
+                        anyOf:
+                          - type: string
+                            maxLength: 160
+                          - *a2
+                    required:
+                      - limit
+                      - nextCursor
+                    additionalProperties: false
+                required:
+                  - data
+                  - pagination
+                additionalProperties: false
+        "400":
+          $ref: "#/components/responses/Error400"
+        "401":
+          $ref: "#/components/responses/Error401"
+        "403":
+          $ref: "#/components/responses/Error403"
+        "404":
+          $ref: "#/components/responses/Error404"
+        "408":
+          $ref: "#/components/responses/Error408"
+        "409":
+          $ref: "#/components/responses/Error409"
+        "413":
+          $ref: "#/components/responses/Error413"
+        "422":
+          $ref: "#/components/responses/Error422"
+        "429":
+          $ref: "#/components/responses/Error429"
+        "500":
+          $ref: "#/components/responses/Error500"
+        "502":
+          $ref: "#/components/responses/Error502"
+        "503":
+          $ref: "#/components/responses/Error503"
+        "504":
+          $ref: "#/components/responses/Error504"
+    post:
+      operationId: post__api_workspaces_workspaceId_projects_projectId_dependencies
+      summary: Add same-project dependency, rejecting cycles
+      description: "Minimum role: member. Verified Supabase identity required.
+        Tenant-scoped routes additionally check current active workspace
+        membership and nested scope server-side. No client role/user override."
+      tags:
+        - Projects
+      x-minimum-role: member
+      security:
+        - BearerAuth: []
+        - SupabaseCookie: []
+      parameters:
+        - in: path
+          name: workspaceId
+          required: true
+          schema: *a1
+          description:
+            Server validates tenant/resource scope; UUID possession is not
+            authorization.
+        - in: path
+          name: projectId
+          required: true
+          schema: *a1
+          description:
+            Server validates tenant/resource scope; UUID possession is not
+            authorization.
+        - in: header
+          name: Origin
+          required: false
+          schema:
+            type: string
+            format: uri
+          description: Required to satisfy same-origin CSRF checks for
+            cookie-authenticated writes, including search/Q&A POST. Bearer
+            clients do not use cookie CSRF.
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/DependencyInput"
+      responses:
+        "201":
+          description: Successful response
+          headers:
+            X-Request-Id:
+              schema: *a1
+              description: Server-generated correlation ID.
+            Cache-Control:
+              schema:
+                type: string
+              description: private, no-store
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  data:
+                    $ref: "#/components/schemas/Dependency"
+                required:
+                  - data
+                additionalProperties: false
+        "400":
+          $ref: "#/components/responses/Error400"
+        "401":
+          $ref: "#/components/responses/Error401"
+        "403":
+          $ref: "#/components/responses/Error403"
+        "404":
+          $ref: "#/components/responses/Error404"
+        "408":
+          $ref: "#/components/responses/Error408"
+        "409":
+          $ref: "#/components/responses/Error409"
+        "413":
+          $ref: "#/components/responses/Error413"
+        "422":
+          $ref: "#/components/responses/Error422"
+        "429":
+          $ref: "#/components/responses/Error429"
+        "500":
+          $ref: "#/components/responses/Error500"
+        "502":
+          $ref: "#/components/responses/Error502"
+        "503":
+          $ref: "#/components/responses/Error503"
+        "504":
+          $ref: "#/components/responses/Error504"
+  /api/workspaces/{workspaceId}/projects/{projectId}/dependencies/{dependencyId}:
+    delete:
+      operationId: delete__api_workspaces_workspaceId_projects_projectId_dependencies_dependencyId_
+      summary: Remove scoped dependency edge
+      description: "Minimum role: member. Verified Supabase identity required.
+        Tenant-scoped routes additionally check current active workspace
+        membership and nested scope server-side. No client role/user override."
+      tags:
+        - Projects
+      x-minimum-role: member
+      security:
+        - BearerAuth: []
+        - SupabaseCookie: []
+      parameters:
+        - in: path
+          name: workspaceId
+          required: true
+          schema: *a1
+          description:
+            Server validates tenant/resource scope; UUID possession is not
+            authorization.
+        - in: path
+          name: projectId
+          required: true
+          schema: *a1
+          description:
+            Server validates tenant/resource scope; UUID possession is not
+            authorization.
+        - in: path
+          name: dependencyId
+          required: true
+          schema: *a1
+          description:
+            Server validates tenant/resource scope; UUID possession is not
+            authorization.
+        - in: header
+          name: Origin
+          required: false
+          schema:
+            type: string
+            format: uri
+          description: Required to satisfy same-origin CSRF checks for
+            cookie-authenticated writes, including search/Q&A POST. Bearer
+            clients do not use cookie CSRF.
+      responses:
+        "200":
+          description: Successful response
+          headers:
+            X-Request-Id:
+              schema: *a1
+              description: Server-generated correlation ID.
+            Cache-Control:
+              schema:
+                type: string
+              description: private, no-store
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  data:
+                    $ref: "#/components/schemas/Deleted"
+                required:
+                  - data
+                additionalProperties: false
+        "400":
+          $ref: "#/components/responses/Error400"
+        "401":
+          $ref: "#/components/responses/Error401"
+        "403":
+          $ref: "#/components/responses/Error403"
+        "404":
+          $ref: "#/components/responses/Error404"
+        "408":
+          $ref: "#/components/responses/Error408"
+        "409":
+          $ref: "#/components/responses/Error409"
+        "413":
+          $ref: "#/components/responses/Error413"
+        "422":
+          $ref: "#/components/responses/Error422"
+        "429":
+          $ref: "#/components/responses/Error429"
+        "500":
+          $ref: "#/components/responses/Error500"
+        "502":
+          $ref: "#/components/responses/Error502"
+        "503":
+          $ref: "#/components/responses/Error503"
+        "504":
+          $ref: "#/components/responses/Error504"
+  /api/workspaces/{workspaceId}/projects/{projectId}/risks:
+    get:
+      operationId: get__api_workspaces_workspaceId_projects_projectId_risks
+      summary: Deterministic overdue/blocker/downstream-path analysis
+      description: "Minimum role: viewer. Verified Supabase identity required.
+        Tenant-scoped routes additionally check current active workspace
+        membership and nested scope server-side. No client role/user override."
+      tags:
+        - Projects
+      x-minimum-role: viewer
+      security:
+        - BearerAuth: []
+        - SupabaseCookie: []
+      parameters:
+        - in: path
+          name: workspaceId
+          required: true
+          schema: *a1
+          description:
+            Server validates tenant/resource scope; UUID possession is not
+            authorization.
+        - in: path
+          name: projectId
+          required: true
+          schema: *a1
+          description:
+            Server validates tenant/resource scope; UUID possession is not
+            authorization.
+      responses:
+        "200":
+          description: Successful response
+          headers:
+            X-Request-Id:
+              schema: *a1
+              description: Server-generated correlation ID.
+            Cache-Control:
+              schema:
+                type: string
+              description: private, no-store
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  data:
+                    $ref: "#/components/schemas/Risks"
+                required:
+                  - data
+                additionalProperties: false
+        "400":
+          $ref: "#/components/responses/Error400"
+        "401":
+          $ref: "#/components/responses/Error401"
+        "403":
+          $ref: "#/components/responses/Error403"
+        "404":
+          $ref: "#/components/responses/Error404"
+        "408":
+          $ref: "#/components/responses/Error408"
+        "409":
+          $ref: "#/components/responses/Error409"
+        "413":
+          $ref: "#/components/responses/Error413"
+        "422":
+          $ref: "#/components/responses/Error422"
+        "429":
+          $ref: "#/components/responses/Error429"
+        "500":
+          $ref: "#/components/responses/Error500"
+        "502":
+          $ref: "#/components/responses/Error502"
+        "503":
+          $ref: "#/components/responses/Error503"
+        "504":
+          $ref: "#/components/responses/Error504"
+  /api/workspaces/{workspaceId}/audit-events:
+    get:
+      operationId: get__api_workspaces_workspaceId_audit_events
+      summary: List immutable safe workspace audit history
+      description: "Minimum role: admin. Verified Supabase identity required.
+        Tenant-scoped routes additionally check current active workspace
+        membership and nested scope server-side. No client role/user override."
+      tags:
+        - Workspace
+      x-minimum-role: admin
+      security:
+        - BearerAuth: []
+        - SupabaseCookie: []
+      parameters:
+        - in: path
+          name: workspaceId
+          required: true
+          schema: *a1
+          description:
+            Server validates tenant/resource scope; UUID possession is not
+            authorization.
+        - in: query
+          name: limit
+          required: false
+          schema:
+            default: 20
+            type: integer
+            minimum: 1
+            maximum: 50
+          description: Bounded filter; duplicate or unknown query parameters are rejected.
+        - in: query
+          name: cursor
+          required: false
+          schema:
+            type: string
+            minLength: 1
+            maxLength: 160
+            pattern: ^[A-Za-z0-9_-]+$
+          description:
+            Opaque continuation returned by pagination.nextCursor. UUID for
+            ordinary lists; base64url microsecond-time/UUID for comments/audits.
+      responses:
+        "200":
+          description: Successful response
+          headers:
+            X-Request-Id:
+              schema: *a1
+              description: Server-generated correlation ID.
+            Cache-Control:
+              schema:
+                type: string
+              description: private, no-store
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  data:
+                    type: array
+                    items:
+                      $ref: "#/components/schemas/AuditEvent"
+                    maxItems: 50
+                  pagination:
+                    type: object
+                    properties:
+                      limit:
+                        type: integer
+                        minimum: 1
+                        maximum: 50
+                      nextCursor:
+                        anyOf:
+                          - type: string
+                            maxLength: 160
+                          - *a2
+                    required:
+                      - limit
+                      - nextCursor
+                    additionalProperties: false
+                required:
+                  - data
+                  - pagination
+                additionalProperties: false
+        "400":
+          $ref: "#/components/responses/Error400"
+        "401":
+          $ref: "#/components/responses/Error401"
+        "403":
+          $ref: "#/components/responses/Error403"
+        "404":
+          $ref: "#/components/responses/Error404"
+        "408":
+          $ref: "#/components/responses/Error408"
+        "409":
+          $ref: "#/components/responses/Error409"
+        "413":
+          $ref: "#/components/responses/Error413"
+        "422":
+          $ref: "#/components/responses/Error422"
+        "429":
+          $ref: "#/components/responses/Error429"
+        "500":
+          $ref: "#/components/responses/Error500"
+        "502":
+          $ref: "#/components/responses/Error502"
+        "503":
+          $ref: "#/components/responses/Error503"
+        "504":
+          $ref: "#/components/responses/Error504"
+  /api/workspaces/{workspaceId}/ai/plan-proposals:
+    get:
+      operationId: get__api_workspaces_workspaceId_ai_plan_proposals
+      summary: List proposal metadata/status
+      description: "Minimum role: admin. Verified Supabase identity required.
+        Tenant-scoped routes additionally check current active workspace
+        membership and nested scope server-side. No client role/user override."
+      tags:
+        - AI
+      x-minimum-role: admin
+      security:
+        - BearerAuth: []
+        - SupabaseCookie: []
+      parameters:
+        - in: path
+          name: workspaceId
+          required: true
+          schema: *a1
+          description:
+            Server validates tenant/resource scope; UUID possession is not
+            authorization.
+        - in: query
+          name: limit
+          required: false
+          schema:
+            default: 20
+            type: integer
+            minimum: 1
+            maximum: 50
+          description: Bounded filter; duplicate or unknown query parameters are rejected.
+        - in: query
+          name: cursor
+          required: false
+          schema:
+            type: string
+            format: uuid
+            pattern: ^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$
+          description:
+            Opaque continuation returned by pagination.nextCursor. UUID for
+            ordinary lists; base64url microsecond-time/UUID for comments/audits.
+        - in: query
+          name: status
+          required: false
+          schema:
+            type: string
+            enum:
+              - pending
+              - approved
+              - rejected
+              - failed
+          description: Bounded filter; duplicate or unknown query parameters are rejected.
+      responses:
+        "200":
+          description: Successful response
+          headers:
+            X-Request-Id:
+              schema: *a1
+              description: Server-generated correlation ID.
+            Cache-Control:
+              schema:
+                type: string
+              description: private, no-store
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  data:
+                    type: array
+                    items:
+                      $ref: "#/components/schemas/ProposalMetadata"
+                    maxItems: 50
+                  pagination:
+                    type: object
+                    properties:
+                      limit:
+                        type: integer
+                        minimum: 1
+                        maximum: 50
+                      nextCursor:
+                        anyOf:
+                          - type: string
+                            maxLength: 160
+                          - *a2
+                    required:
+                      - limit
+                      - nextCursor
+                    additionalProperties: false
+                required:
+                  - data
+                  - pagination
+                additionalProperties: false
+        "400":
+          $ref: "#/components/responses/Error400"
+        "401":
+          $ref: "#/components/responses/Error401"
+        "403":
+          $ref: "#/components/responses/Error403"
+        "404":
+          $ref: "#/components/responses/Error404"
+        "408":
+          $ref: "#/components/responses/Error408"
+        "409":
+          $ref: "#/components/responses/Error409"
+        "413":
+          $ref: "#/components/responses/Error413"
+        "422":
+          $ref: "#/components/responses/Error422"
+        "429":
+          $ref: "#/components/responses/Error429"
+        "500":
+          $ref: "#/components/responses/Error500"
+        "502":
+          $ref: "#/components/responses/Error502"
+        "503":
+          $ref: "#/components/responses/Error503"
+        "504":
+          $ref: "#/components/responses/Error504"
+    post:
+      operationId: post__api_workspaces_workspaceId_ai_plan_proposals
+      summary: Generate pending plan; creates zero work items
+      description: "Minimum role: admin. Verified Supabase identity required.
+        Tenant-scoped routes additionally check current active workspace
+        membership and nested scope server-side. No client role/user override."
+      tags:
+        - AI
+      x-minimum-role: admin
+      security:
+        - BearerAuth: []
+        - SupabaseCookie: []
+      parameters:
+        - in: path
+          name: workspaceId
+          required: true
+          schema: *a1
+          description:
+            Server validates tenant/resource scope; UUID possession is not
+            authorization.
+        - in: header
+          name: Origin
+          required: false
+          schema:
+            type: string
+            format: uri
+          description: Required to satisfy same-origin CSRF checks for
+            cookie-authenticated writes, including search/Q&A POST. Bearer
+            clients do not use cookie CSRF.
+        - in: header
+          name: X-AI-Require-Mock
+          required: false
+          schema:
+            type: string
+            const: "true"
+          description: "Demo safety: refuse real configured providers before
+            quota/provider execution. Cannot enable or switch providers."
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/ProposalInput"
+      responses:
+        "201":
+          description: Successful response
+          headers:
+            X-Request-Id:
+              schema: *a1
+              description: Server-generated correlation ID.
+            Cache-Control:
+              schema:
+                type: string
+              description: private, no-store
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  data:
+                    $ref: "#/components/schemas/Proposal"
+                required:
+                  - data
+                additionalProperties: false
+        "400":
+          $ref: "#/components/responses/Error400"
+        "401":
+          $ref: "#/components/responses/Error401"
+        "403":
+          $ref: "#/components/responses/Error403"
+        "404":
+          $ref: "#/components/responses/Error404"
+        "408":
+          $ref: "#/components/responses/Error408"
+        "409":
+          $ref: "#/components/responses/Error409"
+        "413":
+          $ref: "#/components/responses/Error413"
+        "422":
+          $ref: "#/components/responses/Error422"
+        "429":
+          $ref: "#/components/responses/Error429"
+        "500":
+          $ref: "#/components/responses/Error500"
+        "502":
+          $ref: "#/components/responses/Error502"
+        "503":
+          $ref: "#/components/responses/Error503"
+        "504":
+          $ref: "#/components/responses/Error504"
+  /api/workspaces/{workspaceId}/ai/plan-proposals/{proposalId}:
+    get:
+      operationId: get__api_workspaces_workspaceId_ai_plan_proposals_proposalId_
+      summary: Review scoped proposal and validated plan
+      description: "Minimum role: admin. Verified Supabase identity required.
+        Tenant-scoped routes additionally check current active workspace
+        membership and nested scope server-side. No client role/user override."
+      tags:
+        - AI
+      x-minimum-role: admin
+      security:
+        - BearerAuth: []
+        - SupabaseCookie: []
+      parameters:
+        - in: path
+          name: workspaceId
+          required: true
+          schema: *a1
+          description:
+            Server validates tenant/resource scope; UUID possession is not
+            authorization.
+        - in: path
+          name: proposalId
+          required: true
+          schema: *a1
+          description:
+            Server validates tenant/resource scope; UUID possession is not
+            authorization.
+      responses:
+        "200":
+          description: Successful response
+          headers:
+            X-Request-Id:
+              schema: *a1
+              description: Server-generated correlation ID.
+            Cache-Control:
+              schema:
+                type: string
+              description: private, no-store
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  data:
+                    $ref: "#/components/schemas/Proposal"
+                required:
+                  - data
+                additionalProperties: false
+        "400":
+          $ref: "#/components/responses/Error400"
+        "401":
+          $ref: "#/components/responses/Error401"
+        "403":
+          $ref: "#/components/responses/Error403"
+        "404":
+          $ref: "#/components/responses/Error404"
+        "408":
+          $ref: "#/components/responses/Error408"
+        "409":
+          $ref: "#/components/responses/Error409"
+        "413":
+          $ref: "#/components/responses/Error413"
+        "422":
+          $ref: "#/components/responses/Error422"
+        "429":
+          $ref: "#/components/responses/Error429"
+        "500":
+          $ref: "#/components/responses/Error500"
+        "502":
+          $ref: "#/components/responses/Error502"
+        "503":
+          $ref: "#/components/responses/Error503"
+        "504":
+          $ref: "#/components/responses/Error504"
+  /api/workspaces/{workspaceId}/ai/plan-proposals/{proposalId}/approve:
+    post:
+      operationId: post__api_workspaces_workspaceId_ai_plan_proposals_proposalId_approve
+      summary: Explicit atomic/idempotent human approval
+      description: "Minimum role: admin. Verified Supabase identity required.
+        Tenant-scoped routes additionally check current active workspace
+        membership and nested scope server-side. No client role/user override."
+      tags:
+        - AI
+      x-minimum-role: admin
+      security:
+        - BearerAuth: []
+        - SupabaseCookie: []
+      parameters:
+        - in: path
+          name: workspaceId
+          required: true
+          schema: *a1
+          description:
+            Server validates tenant/resource scope; UUID possession is not
+            authorization.
+        - in: path
+          name: proposalId
+          required: true
+          schema: *a1
+          description:
+            Server validates tenant/resource scope; UUID possession is not
+            authorization.
+        - in: header
+          name: Origin
+          required: false
+          schema:
+            type: string
+            format: uri
+          description: Required to satisfy same-origin CSRF checks for
+            cookie-authenticated writes, including search/Q&A POST. Bearer
+            clients do not use cookie CSRF.
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/EmptyInput"
+      responses:
+        "200":
+          description: Successful response
+          headers:
+            X-Request-Id:
+              schema: *a1
+              description: Server-generated correlation ID.
+            Cache-Control:
+              schema:
+                type: string
+              description: private, no-store
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  data:
+                    $ref: "#/components/schemas/Approval"
+                required:
+                  - data
+                additionalProperties: false
+        "400":
+          $ref: "#/components/responses/Error400"
+        "401":
+          $ref: "#/components/responses/Error401"
+        "403":
+          $ref: "#/components/responses/Error403"
+        "404":
+          $ref: "#/components/responses/Error404"
+        "408":
+          $ref: "#/components/responses/Error408"
+        "409":
+          $ref: "#/components/responses/Error409"
+        "413":
+          $ref: "#/components/responses/Error413"
+        "422":
+          $ref: "#/components/responses/Error422"
+        "429":
+          $ref: "#/components/responses/Error429"
+        "500":
+          $ref: "#/components/responses/Error500"
+        "502":
+          $ref: "#/components/responses/Error502"
+        "503":
+          $ref: "#/components/responses/Error503"
+        "504":
+          $ref: "#/components/responses/Error504"
+  /api/workspaces/{workspaceId}/ai/plan-proposals/{proposalId}/reject:
+    post:
+      operationId: post__api_workspaces_workspaceId_ai_plan_proposals_proposalId_reject
+      summary: Reject pending plan idempotently
+      description: "Minimum role: admin. Verified Supabase identity required.
+        Tenant-scoped routes additionally check current active workspace
+        membership and nested scope server-side. No client role/user override."
+      tags:
+        - AI
+      x-minimum-role: admin
+      security:
+        - BearerAuth: []
+        - SupabaseCookie: []
+      parameters:
+        - in: path
+          name: workspaceId
+          required: true
+          schema: *a1
+          description:
+            Server validates tenant/resource scope; UUID possession is not
+            authorization.
+        - in: path
+          name: proposalId
+          required: true
+          schema: *a1
+          description:
+            Server validates tenant/resource scope; UUID possession is not
+            authorization.
+        - in: header
+          name: Origin
+          required: false
+          schema:
+            type: string
+            format: uri
+          description: Required to satisfy same-origin CSRF checks for
+            cookie-authenticated writes, including search/Q&A POST. Bearer
+            clients do not use cookie CSRF.
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/EmptyInput"
+      responses:
+        "200":
+          description: Successful response
+          headers:
+            X-Request-Id:
+              schema: *a1
+              description: Server-generated correlation ID.
+            Cache-Control:
+              schema:
+                type: string
+              description: private, no-store
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  data:
+                    $ref: "#/components/schemas/Rejection"
+                required:
+                  - data
+                additionalProperties: false
+        "400":
+          $ref: "#/components/responses/Error400"
+        "401":
+          $ref: "#/components/responses/Error401"
+        "403":
+          $ref: "#/components/responses/Error403"
+        "404":
+          $ref: "#/components/responses/Error404"
+        "408":
+          $ref: "#/components/responses/Error408"
+        "409":
+          $ref: "#/components/responses/Error409"
+        "413":
+          $ref: "#/components/responses/Error413"
+        "422":
+          $ref: "#/components/responses/Error422"
+        "429":
+          $ref: "#/components/responses/Error429"
+        "500":
+          $ref: "#/components/responses/Error500"
+        "502":
+          $ref: "#/components/responses/Error502"
+        "503":
+          $ref: "#/components/responses/Error503"
+        "504":
+          $ref: "#/components/responses/Error504"
+  /api/workspaces/{workspaceId}/documents:
+    get:
+      operationId: get__api_workspaces_workspaceId_documents
+      summary: List document metadata only
+      description: "Minimum role: viewer. Verified Supabase identity required.
+        Tenant-scoped routes additionally check current active workspace
+        membership and nested scope server-side. No client role/user override."
+      tags:
+        - Documents
+      x-minimum-role: viewer
+      security:
+        - BearerAuth: []
+        - SupabaseCookie: []
+      parameters:
+        - in: path
+          name: workspaceId
+          required: true
+          schema: *a1
+          description:
+            Server validates tenant/resource scope; UUID possession is not
+            authorization.
+        - in: query
+          name: limit
+          required: false
+          schema:
+            default: 20
+            type: integer
+            minimum: 1
+            maximum: 50
+          description: Bounded filter; duplicate or unknown query parameters are rejected.
+        - in: query
+          name: cursor
+          required: false
+          schema:
+            type: string
+            format: uuid
+            pattern: ^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$
+          description:
+            Opaque continuation returned by pagination.nextCursor. UUID for
+            ordinary lists; base64url microsecond-time/UUID for comments/audits.
+        - in: query
+          name: projectId
+          required: false
+          schema:
+            type: string
+            format: uuid
+            pattern: ^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$
+          description: Bounded filter; duplicate or unknown query parameters are rejected.
+      responses:
+        "200":
+          description: Successful response
+          headers:
+            X-Request-Id:
+              schema: *a1
+              description: Server-generated correlation ID.
+            Cache-Control:
+              schema:
+                type: string
+              description: private, no-store
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  data:
+                    type: array
+                    items:
+                      $ref: "#/components/schemas/DocumentMetadata"
+                    maxItems: 50
+                  pagination:
+                    type: object
+                    properties:
+                      limit:
+                        type: integer
+                        minimum: 1
+                        maximum: 50
+                      nextCursor:
+                        anyOf:
+                          - type: string
+                            maxLength: 160
+                          - *a2
+                    required:
+                      - limit
+                      - nextCursor
+                    additionalProperties: false
+                required:
+                  - data
+                  - pagination
+                additionalProperties: false
+        "400":
+          $ref: "#/components/responses/Error400"
+        "401":
+          $ref: "#/components/responses/Error401"
+        "403":
+          $ref: "#/components/responses/Error403"
+        "404":
+          $ref: "#/components/responses/Error404"
+        "408":
+          $ref: "#/components/responses/Error408"
+        "409":
+          $ref: "#/components/responses/Error409"
+        "413":
+          $ref: "#/components/responses/Error413"
+        "422":
+          $ref: "#/components/responses/Error422"
+        "429":
+          $ref: "#/components/responses/Error429"
+        "500":
+          $ref: "#/components/responses/Error500"
+        "502":
+          $ref: "#/components/responses/Error502"
+        "503":
+          $ref: "#/components/responses/Error503"
+        "504":
+          $ref: "#/components/responses/Error504"
+    post:
+      operationId: post__api_workspaces_workspaceId_documents
+      summary: Save bounded text independently of AI
+      description: "Minimum role: member. Verified Supabase identity required.
+        Tenant-scoped routes additionally check current active workspace
+        membership and nested scope server-side. No client role/user override."
+      tags:
+        - Documents
+      x-minimum-role: member
+      security:
+        - BearerAuth: []
+        - SupabaseCookie: []
+      parameters:
+        - in: path
+          name: workspaceId
+          required: true
+          schema: *a1
+          description:
+            Server validates tenant/resource scope; UUID possession is not
+            authorization.
+        - in: header
+          name: Origin
+          required: false
+          schema:
+            type: string
+            format: uri
+          description: Required to satisfy same-origin CSRF checks for
+            cookie-authenticated writes, including search/Q&A POST. Bearer
+            clients do not use cookie CSRF.
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/DocumentInput"
+      responses:
+        "201":
+          description: Successful response
+          headers:
+            X-Request-Id:
+              schema: *a1
+              description: Server-generated correlation ID.
+            Cache-Control:
+              schema:
+                type: string
+              description: private, no-store
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  data:
+                    $ref: "#/components/schemas/Document"
+                required:
+                  - data
+                additionalProperties: false
+        "400":
+          $ref: "#/components/responses/Error400"
+        "401":
+          $ref: "#/components/responses/Error401"
+        "403":
+          $ref: "#/components/responses/Error403"
+        "404":
+          $ref: "#/components/responses/Error404"
+        "408":
+          $ref: "#/components/responses/Error408"
+        "409":
+          $ref: "#/components/responses/Error409"
+        "413":
+          $ref: "#/components/responses/Error413"
+        "422":
+          $ref: "#/components/responses/Error422"
+        "429":
+          $ref: "#/components/responses/Error429"
+        "500":
+          $ref: "#/components/responses/Error500"
+        "502":
+          $ref: "#/components/responses/Error502"
+        "503":
+          $ref: "#/components/responses/Error503"
+        "504":
+          $ref: "#/components/responses/Error504"
+  /api/workspaces/{workspaceId}/documents/{documentId}:
+    get:
+      operationId: get__api_workspaces_workspaceId_documents_documentId_
+      summary: Read authorized document/current indexing state
+      description: "Minimum role: viewer. Verified Supabase identity required.
+        Tenant-scoped routes additionally check current active workspace
+        membership and nested scope server-side. No client role/user override."
+      tags:
+        - Documents
+      x-minimum-role: viewer
+      security:
+        - BearerAuth: []
+        - SupabaseCookie: []
+      parameters:
+        - in: path
+          name: workspaceId
+          required: true
+          schema: *a1
+          description:
+            Server validates tenant/resource scope; UUID possession is not
+            authorization.
+        - in: path
+          name: documentId
+          required: true
+          schema: *a1
+          description:
+            Server validates tenant/resource scope; UUID possession is not
+            authorization.
+      responses:
+        "200":
+          description: Successful response
+          headers:
+            X-Request-Id:
+              schema: *a1
+              description: Server-generated correlation ID.
+            Cache-Control:
+              schema:
+                type: string
+              description: private, no-store
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  data:
+                    $ref: "#/components/schemas/Document"
+                required:
+                  - data
+                additionalProperties: false
+        "400":
+          $ref: "#/components/responses/Error400"
+        "401":
+          $ref: "#/components/responses/Error401"
+        "403":
+          $ref: "#/components/responses/Error403"
+        "404":
+          $ref: "#/components/responses/Error404"
+        "408":
+          $ref: "#/components/responses/Error408"
+        "409":
+          $ref: "#/components/responses/Error409"
+        "413":
+          $ref: "#/components/responses/Error413"
+        "422":
+          $ref: "#/components/responses/Error422"
+        "429":
+          $ref: "#/components/responses/Error429"
+        "500":
+          $ref: "#/components/responses/Error500"
+        "502":
+          $ref: "#/components/responses/Error502"
+        "503":
+          $ref: "#/components/responses/Error503"
+        "504":
+          $ref: "#/components/responses/Error504"
+    patch:
+      operationId: patch__api_workspaces_workspaceId_documents_documentId_
+      summary: Patch body/metadata; invalidate semantic index on body edit
+      description: "Minimum role: member. Verified Supabase identity required.
+        Tenant-scoped routes additionally check current active workspace
+        membership and nested scope server-side. No client role/user override."
+      tags:
+        - Documents
+      x-minimum-role: member
+      security:
+        - BearerAuth: []
+        - SupabaseCookie: []
+      parameters:
+        - in: path
+          name: workspaceId
+          required: true
+          schema: *a1
+          description:
+            Server validates tenant/resource scope; UUID possession is not
+            authorization.
+        - in: path
+          name: documentId
+          required: true
+          schema: *a1
+          description:
+            Server validates tenant/resource scope; UUID possession is not
+            authorization.
+        - in: header
+          name: Origin
+          required: false
+          schema:
+            type: string
+            format: uri
+          description: Required to satisfy same-origin CSRF checks for
+            cookie-authenticated writes, including search/Q&A POST. Bearer
+            clients do not use cookie CSRF.
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/DocumentPatch"
+      responses:
+        "200":
+          description: Successful response
+          headers:
+            X-Request-Id:
+              schema: *a1
+              description: Server-generated correlation ID.
+            Cache-Control:
+              schema:
+                type: string
+              description: private, no-store
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  data:
+                    $ref: "#/components/schemas/Document"
+                required:
+                  - data
+                additionalProperties: false
+        "400":
+          $ref: "#/components/responses/Error400"
+        "401":
+          $ref: "#/components/responses/Error401"
+        "403":
+          $ref: "#/components/responses/Error403"
+        "404":
+          $ref: "#/components/responses/Error404"
+        "408":
+          $ref: "#/components/responses/Error408"
+        "409":
+          $ref: "#/components/responses/Error409"
+        "413":
+          $ref: "#/components/responses/Error413"
+        "422":
+          $ref: "#/components/responses/Error422"
+        "429":
+          $ref: "#/components/responses/Error429"
+        "500":
+          $ref: "#/components/responses/Error500"
+        "502":
+          $ref: "#/components/responses/Error502"
+        "503":
+          $ref: "#/components/responses/Error503"
+        "504":
+          $ref: "#/components/responses/Error504"
+    delete:
+      operationId: delete__api_workspaces_workspaceId_documents_documentId_
+      summary: Delete document/chunks and retain audit history
+      description: "Minimum role: member. Verified Supabase identity required.
+        Tenant-scoped routes additionally check current active workspace
+        membership and nested scope server-side. No client role/user override."
+      tags:
+        - Documents
+      x-minimum-role: member
+      security:
+        - BearerAuth: []
+        - SupabaseCookie: []
+      parameters:
+        - in: path
+          name: workspaceId
+          required: true
+          schema: *a1
+          description:
+            Server validates tenant/resource scope; UUID possession is not
+            authorization.
+        - in: path
+          name: documentId
+          required: true
+          schema: *a1
+          description:
+            Server validates tenant/resource scope; UUID possession is not
+            authorization.
+        - in: header
+          name: Origin
+          required: false
+          schema:
+            type: string
+            format: uri
+          description: Required to satisfy same-origin CSRF checks for
+            cookie-authenticated writes, including search/Q&A POST. Bearer
+            clients do not use cookie CSRF.
+      responses:
+        "200":
+          description: Successful response
+          headers:
+            X-Request-Id:
+              schema: *a1
+              description: Server-generated correlation ID.
+            Cache-Control:
+              schema:
+                type: string
+              description: private, no-store
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  data:
+                    $ref: "#/components/schemas/Deleted"
+                required:
+                  - data
+                additionalProperties: false
+        "400":
+          $ref: "#/components/responses/Error400"
+        "401":
+          $ref: "#/components/responses/Error401"
+        "403":
+          $ref: "#/components/responses/Error403"
+        "404":
+          $ref: "#/components/responses/Error404"
+        "408":
+          $ref: "#/components/responses/Error408"
+        "409":
+          $ref: "#/components/responses/Error409"
+        "413":
+          $ref: "#/components/responses/Error413"
+        "422":
+          $ref: "#/components/responses/Error422"
+        "429":
+          $ref: "#/components/responses/Error429"
+        "500":
+          $ref: "#/components/responses/Error500"
+        "502":
+          $ref: "#/components/responses/Error502"
+        "503":
+          $ref: "#/components/responses/Error503"
+        "504":
+          $ref: "#/components/responses/Error504"
+  /api/workspaces/{workspaceId}/documents/{documentId}/reindex:
+    post:
+      operationId: post__api_workspaces_workspaceId_documents_documentId_reindex
+      summary: Bounded manual current-version indexing/recovery
+      description: "Minimum role: member. Verified Supabase identity required.
+        Tenant-scoped routes additionally check current active workspace
+        membership and nested scope server-side. No client role/user override."
+      tags:
+        - Documents
+      x-minimum-role: member
+      security:
+        - BearerAuth: []
+        - SupabaseCookie: []
+      parameters:
+        - in: path
+          name: workspaceId
+          required: true
+          schema: *a1
+          description:
+            Server validates tenant/resource scope; UUID possession is not
+            authorization.
+        - in: path
+          name: documentId
+          required: true
+          schema: *a1
+          description:
+            Server validates tenant/resource scope; UUID possession is not
+            authorization.
+        - in: header
+          name: Origin
+          required: false
+          schema:
+            type: string
+            format: uri
+          description: Required to satisfy same-origin CSRF checks for
+            cookie-authenticated writes, including search/Q&A POST. Bearer
+            clients do not use cookie CSRF.
+        - in: header
+          name: X-AI-Require-Mock
+          required: false
+          schema:
+            type: string
+            const: "true"
+          description: "Demo safety: refuse real configured providers before
+            quota/provider execution. Cannot enable or switch providers."
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/EmptyInput"
+      responses:
+        "200":
+          description: Successful response
+          headers:
+            X-Request-Id:
+              schema: *a1
+              description: Server-generated correlation ID.
+            Cache-Control:
+              schema:
+                type: string
+              description: private, no-store
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  data:
+                    $ref: "#/components/schemas/IndexResult"
+                required:
+                  - data
+                additionalProperties: false
+        "400":
+          $ref: "#/components/responses/Error400"
+        "401":
+          $ref: "#/components/responses/Error401"
+        "403":
+          $ref: "#/components/responses/Error403"
+        "404":
+          $ref: "#/components/responses/Error404"
+        "408":
+          $ref: "#/components/responses/Error408"
+        "409":
+          $ref: "#/components/responses/Error409"
+        "413":
+          $ref: "#/components/responses/Error413"
+        "422":
+          $ref: "#/components/responses/Error422"
+        "429":
+          $ref: "#/components/responses/Error429"
+        "500":
+          $ref: "#/components/responses/Error500"
+        "502":
+          $ref: "#/components/responses/Error502"
+        "503":
+          $ref: "#/components/responses/Error503"
+        "504":
+          $ref: "#/components/responses/Error504"
+  /api/workspaces/{workspaceId}/search:
+    post:
+      operationId: post__api_workspaces_workspaceId_search
+      summary: Current compatible SQL tenant-scoped cosine retrieval
+      description: "Minimum role: viewer. Verified Supabase identity required.
+        Tenant-scoped routes additionally check current active workspace
+        membership and nested scope server-side. No client role/user override."
+      tags:
+        - Documents
+      x-minimum-role: viewer
+      security:
+        - BearerAuth: []
+        - SupabaseCookie: []
+      parameters:
+        - in: path
+          name: workspaceId
+          required: true
+          schema: *a1
+          description:
+            Server validates tenant/resource scope; UUID possession is not
+            authorization.
+        - in: header
+          name: Origin
+          required: false
+          schema:
+            type: string
+            format: uri
+          description: Required to satisfy same-origin CSRF checks for
+            cookie-authenticated writes, including search/Q&A POST. Bearer
+            clients do not use cookie CSRF.
+        - in: header
+          name: X-AI-Require-Mock
+          required: false
+          schema:
+            type: string
+            const: "true"
+          description: "Demo safety: refuse real configured providers before
+            quota/provider execution. Cannot enable or switch providers."
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/SearchInput"
+      responses:
+        "200":
+          description: Successful response
+          headers:
+            X-Request-Id:
+              schema: *a1
+              description: Server-generated correlation ID.
+            Cache-Control:
+              schema:
+                type: string
+              description: private, no-store
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  data:
+                    $ref: "#/components/schemas/Search"
+                required:
+                  - data
+                additionalProperties: false
+        "400":
+          $ref: "#/components/responses/Error400"
+        "401":
+          $ref: "#/components/responses/Error401"
+        "403":
+          $ref: "#/components/responses/Error403"
+        "404":
+          $ref: "#/components/responses/Error404"
+        "408":
+          $ref: "#/components/responses/Error408"
+        "409":
+          $ref: "#/components/responses/Error409"
+        "413":
+          $ref: "#/components/responses/Error413"
+        "422":
+          $ref: "#/components/responses/Error422"
+        "429":
+          $ref: "#/components/responses/Error429"
+        "500":
+          $ref: "#/components/responses/Error500"
+        "502":
+          $ref: "#/components/responses/Error502"
+        "503":
+          $ref: "#/components/responses/Error503"
+        "504":
+          $ref: "#/components/responses/Error504"
+  /api/workspaces/{workspaceId}/projects/{projectId}/ai-summary:
+    post:
+      operationId: post__api_workspaces_workspaceId_projects_projectId_ai_summary
+      summary: Grounded risk explanation; labeled deterministic fallback
+      description: "Minimum role: viewer. Verified Supabase identity required.
+        Tenant-scoped routes additionally check current active workspace
+        membership and nested scope server-side. No client role/user override."
+      tags:
+        - AI
+      x-minimum-role: viewer
+      security:
+        - BearerAuth: []
+        - SupabaseCookie: []
+      parameters:
+        - in: path
+          name: workspaceId
+          required: true
+          schema: *a1
+          description:
+            Server validates tenant/resource scope; UUID possession is not
+            authorization.
+        - in: path
+          name: projectId
+          required: true
+          schema: *a1
+          description:
+            Server validates tenant/resource scope; UUID possession is not
+            authorization.
+        - in: header
+          name: Origin
+          required: false
+          schema:
+            type: string
+            format: uri
+          description: Required to satisfy same-origin CSRF checks for
+            cookie-authenticated writes, including search/Q&A POST. Bearer
+            clients do not use cookie CSRF.
+        - in: header
+          name: X-AI-Require-Mock
+          required: false
+          schema:
+            type: string
+            const: "true"
+          description: "Demo safety: refuse real configured providers before
+            quota/provider execution. Cannot enable or switch providers."
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/EmptyInput"
+      responses:
+        "200":
+          description: Successful response
+          headers:
+            X-Request-Id:
+              schema: *a1
+              description: Server-generated correlation ID.
+            Cache-Control:
+              schema:
+                type: string
+              description: private, no-store
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  data:
+                    $ref: "#/components/schemas/HealthSummary"
+                required:
+                  - data
+                additionalProperties: false
+        "400":
+          $ref: "#/components/responses/Error400"
+        "401":
+          $ref: "#/components/responses/Error401"
+        "403":
+          $ref: "#/components/responses/Error403"
+        "404":
+          $ref: "#/components/responses/Error404"
+        "408":
+          $ref: "#/components/responses/Error408"
+        "409":
+          $ref: "#/components/responses/Error409"
+        "413":
+          $ref: "#/components/responses/Error413"
+        "422":
+          $ref: "#/components/responses/Error422"
+        "429":
+          $ref: "#/components/responses/Error429"
+        "500":
+          $ref: "#/components/responses/Error500"
+        "502":
+          $ref: "#/components/responses/Error502"
+        "503":
+          $ref: "#/components/responses/Error503"
+        "504":
+          $ref: "#/components/responses/Error504"
+  /api/workspaces/{workspaceId}/ai/ask:
+    post:
+      operationId: post__api_workspaces_workspaceId_ai_ask
+      summary: Source-grounded extractive answer with current citations
+      description: "Minimum role: viewer. Verified Supabase identity required.
+        Tenant-scoped routes additionally check current active workspace
+        membership and nested scope server-side. No client role/user override."
+      tags:
+        - AI
+      x-minimum-role: viewer
+      security:
+        - BearerAuth: []
+        - SupabaseCookie: []
+      parameters:
+        - in: path
+          name: workspaceId
+          required: true
+          schema: *a1
+          description:
+            Server validates tenant/resource scope; UUID possession is not
+            authorization.
+        - in: header
+          name: Origin
+          required: false
+          schema:
+            type: string
+            format: uri
+          description: Required to satisfy same-origin CSRF checks for
+            cookie-authenticated writes, including search/Q&A POST. Bearer
+            clients do not use cookie CSRF.
+        - in: header
+          name: X-AI-Require-Mock
+          required: false
+          schema:
+            type: string
+            const: "true"
+          description: "Demo safety: refuse real configured providers before
+            quota/provider execution. Cannot enable or switch providers."
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/AskInput"
+      responses:
+        "200":
+          description: Successful response
+          headers:
+            X-Request-Id:
+              schema: *a1
+              description: Server-generated correlation ID.
+            Cache-Control:
+              schema:
+                type: string
+              description: private, no-store
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  data:
+                    $ref: "#/components/schemas/Answer"
+                required:
+                  - data
+                additionalProperties: false
+        "400":
+          $ref: "#/components/responses/Error400"
+        "401":
+          $ref: "#/components/responses/Error401"
+        "403":
+          $ref: "#/components/responses/Error403"
+        "404":
+          $ref: "#/components/responses/Error404"
+        "408":
+          $ref: "#/components/responses/Error408"
+        "409":
+          $ref: "#/components/responses/Error409"
+        "413":
+          $ref: "#/components/responses/Error413"
+        "422":
+          $ref: "#/components/responses/Error422"
+        "429":
+          $ref: "#/components/responses/Error429"
+        "500":
+          $ref: "#/components/responses/Error500"
+        "502":
+          $ref: "#/components/responses/Error502"
+        "503":
+          $ref: "#/components/responses/Error503"
+        "504":
+          $ref: "#/components/responses/Error504"
+components:
+  securitySchemes:
+    BearerAuth:
+      type: http
+      scheme: bearer
+      bearerFormat: Supabase access JWT
+      description:
+        Use genuine Supabase Auth sign-in. Never paste an actual token into
+        a committed collection.
+    SupabaseCookie:
+      type: apiKey
+      in: cookie
+      name: sb-projectref-auth-token
+      description:
+        "Illustrative cookie name: Supabase SSR uses the configured project
+        reference and may chunk cookies. Use the supported SSR client; cookie
+        POST/PATCH/DELETE require same-origin Origin/Referer. New AI routes
+        additionally verify live session/expiry before and after generation."
+  schemas:
+    WorkspaceInput:
+      type: object
+      properties:
+        name:
+          type: string
+          minLength: 1
+          maxLength: 120
+      required:
+        - name
+      additionalProperties: false
+      examples:
+        - name: Synthetic onboarding team
+    MemberRoleInput:
+      type: object
+      properties:
+        role:
+          type: string
+          enum:
+            - admin
+            - member
+            - viewer
+      required:
+        - role
+      additionalProperties: false
+    InvitationInput:
+      type: object
+      properties:
+        role:
+          type: string
+          enum:
+            - admin
+            - member
+            - viewer
+        expiresInHours:
+          default: 48
+          type: integer
+          minimum: 1
+          maximum: 168
+        maxUses:
+          default: 1
+          type: integer
+          minimum: 1
+          maximum: 10
+      required:
+        - role
+      additionalProperties: false
+    AcceptInvitationInput:
+      type: object
+      properties:
+        token:
+          type: string
+          minLength: 43
+          maxLength: 43
+          pattern: ^[A-Za-z0-9_-]{43}$
+      required:
+        - token
+      additionalProperties: false
+    ProjectInput:
+      type: object
+      properties:
+        name:
+          type: string
+          minLength: 1
+          maxLength: 160
+        description:
+          default: null
+          anyOf:
+            - type: string
+              maxLength: 4000
+            - type: "null"
+        status:
+          default: planned
+          type: string
+          enum:
+            - planned
+            - active
+            - on_hold
+            - completed
+      required:
+        - name
+      additionalProperties: false
+      examples:
+        - name: Synthetic launch
+          status: planned
+    ProjectPatch:
+      type: object
+      properties:
+        name:
+          type: string
+          minLength: 1
+          maxLength: 160
+        description:
+          anyOf:
+            - type: string
+              maxLength: 4000
+            - type: "null"
+        status:
+          type: string
+          enum:
+            - planned
+            - active
+            - on_hold
+            - completed
+      additionalProperties: false
+      minProperties: 1
+    TaskInput:
+      type: object
+      properties:
+        title:
+          type: string
+          minLength: 1
+          maxLength: 200
+        description:
+          default: null
+          anyOf:
+            - type: string
+              maxLength: 4000
+            - type: "null"
+        status:
+          default: todo
+          type: string
+          enum:
+            - todo
+            - in_progress
+            - blocked
+            - done
+        priority:
+          default: medium
+          type: string
+          enum:
+            - low
+            - medium
+            - high
+            - urgent
+        dueAt:
+          anyOf:
+            - type: string
+              format: date-time
+              pattern: ^(?:(?:\d\d[2468][048]|\d\d[13579][26]|\d\d0[48]|[02468][048]00|[13579][26]00)-02-29|\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\d|30)|(?:02)-(?:0[1-9]|1\d|2[0-8])))T(?:(?:[01]\d|2[0-3]):[0-5]\d:[0-5]\d(?:\.\d+)?(?:Z|([+-](?:[01]\d|2[0-3]):[0-5]\d)))$
+            - type: "null"
+        assigneeId:
+          default: null
+          anyOf:
+            - type: string
+              format: uuid
+              pattern: ^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$
+            - type: "null"
+      required:
+        - title
+      additionalProperties: false
+      examples:
+        - title: Authentication API
+          status: todo
+          priority: high
+          dueAt: null
+          assigneeId: null
+    TaskPatch:
+      type: object
+      properties:
+        title:
+          type: string
+          minLength: 1
+          maxLength: 200
+        description:
+          anyOf:
+            - type: string
+              maxLength: 4000
+            - type: "null"
+        status:
+          type: string
+          enum:
+            - todo
+            - in_progress
+            - blocked
+            - done
+        priority:
+          type: string
+          enum:
+            - low
+            - medium
+            - high
+            - urgent
+        dueAt:
+          anyOf:
+            - type: string
+              format: date-time
+              pattern: ^(?:(?:\d\d[2468][048]|\d\d[13579][26]|\d\d0[48]|[02468][048]00|[13579][26]00)-02-29|\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\d|30)|(?:02)-(?:0[1-9]|1\d|2[0-8])))T(?:(?:[01]\d|2[0-3]):[0-5]\d:[0-5]\d(?:\.\d+)?(?:Z|([+-](?:[01]\d|2[0-3]):[0-5]\d)))$
+            - type: "null"
+        assigneeId:
+          anyOf:
+            - type: string
+              format: uuid
+              pattern: ^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$
+            - type: "null"
+      additionalProperties: false
+      minProperties: 1
+    CommentInput:
+      type: object
+      properties:
+        body:
+          type: string
+          minLength: 1
+          maxLength: 2000
+      required:
+        - body
+      additionalProperties: false
+    DependencyInput:
+      type: object
+      properties:
+        prerequisiteTaskId:
+          type: string
+          format: uuid
+          pattern: ^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$
+        dependentTaskId:
+          type: string
+          format: uuid
+          pattern: ^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$
+      required:
+        - prerequisiteTaskId
+        - dependentTaskId
+      additionalProperties: false
+    ProposalInput:
+      type: object
+      properties:
+        brief:
+          type: string
+          minLength: 1
+          maxLength: 5000
+        targetProjectId:
+          anyOf:
+            - type: string
+              format: uuid
+              pattern: ^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$
+            - type: "null"
+      required:
+        - brief
+      additionalProperties: false
+      examples:
+        - brief: "Synthetic launch: authentication, integration, QA, release review."
+          targetProjectId: null
+    Plan:
+      type: object
+      properties:
+        project:
+          type: object
+          properties:
+            name:
+              type: string
+              minLength: 1
+              maxLength: 160
+            description:
+              anyOf:
+                - type: string
+                  maxLength: 4000
+                - type: "null"
+          required:
+            - name
+            - description
+          additionalProperties: false
+        tasks:
+          minItems: 1
+          maxItems: 30
+          type: array
+          items:
+            type: object
+            properties:
+              tempId:
+                type: string
+                pattern: ^t[a-z0-9_-]{1,31}$
+              title:
+                type: string
+                minLength: 1
+                maxLength: 200
+              description:
+                anyOf:
+                  - type: string
+                    maxLength: 4000
+                  - type: "null"
+              priority:
+                type: string
+                enum:
+                  - low
+                  - medium
+                  - high
+                  - urgent
+              dueAt:
+                anyOf:
+                  - type: string
+                    maxLength: 40
+                    format: date-time
+                    pattern: ^(?:(?:\d\d[2468][048]|\d\d[13579][26]|\d\d0[48]|[02468][048]00|[13579][26]00)-02-29|\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\d|30)|(?:02)-(?:0[1-9]|1\d|2[0-8])))T(?:(?:[01]\d|2[0-3]):[0-5]\d:[0-5]\d(?:\.\d+)?(?:Z|([+-](?:[01]\d|2[0-3]):[0-5]\d)))$
+                  - type: "null"
+            required:
+              - tempId
+              - title
+              - description
+              - priority
+              - dueAt
+            additionalProperties: false
+        dependencies:
+          maxItems: 60
+          type: array
+          items:
+            type: object
+            properties:
+              prerequisiteTempId:
+                type: string
+                pattern: ^t[a-z0-9_-]{1,31}$
+              dependentTempId:
+                type: string
+                pattern: ^t[a-z0-9_-]{1,31}$
+            required:
+              - prerequisiteTempId
+              - dependentTempId
+            additionalProperties: false
+        milestones:
+          maxItems: 10
+          type: array
+          items:
+            type: string
+            minLength: 1
+            maxLength: 80
+      required:
+        - project
+        - tasks
+        - dependencies
+      additionalProperties: false
+    ResourceMap:
+      type: object
+      properties:
+        projectId:
+          type: string
+          format: uuid
+          pattern: ^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$
+        taskIds:
+          type: object
+          propertyNames:
+            type: string
+            pattern: ^t[a-z0-9_-]{1,31}$
+          additionalProperties:
+            type: string
+            format: uuid
+            pattern: ^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$
+        dependencyIds:
+          maxItems: 60
+          type: array
+          items:
+            type: string
+            format: uuid
+            pattern: ^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$
+      required:
+        - projectId
+        - taskIds
+        - dependencyIds
+      additionalProperties: false
+    DocumentInput:
+      type: object
+      properties:
+        title:
+          type: string
+          minLength: 1
+          maxLength: 180
+        body:
+          type: string
+          minLength: 1
+          maxLength: 20000
+        projectId:
+          anyOf:
+            - type: string
+              format: uuid
+              pattern: ^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$
+            - type: "null"
+      required:
+        - title
+        - body
+      additionalProperties: false
+      examples:
+        - title: Synthetic launch brief
+          body: Finish authentication integration before onboarding QA.
+          projectId: null
+    DocumentPatch:
+      type: object
+      properties:
+        title:
+          type: string
+          minLength: 1
+          maxLength: 180
+        body:
+          type: string
+          minLength: 1
+          maxLength: 20000
+        projectId:
+          anyOf:
+            - type: string
+              format: uuid
+              pattern: ^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$
+            - type: "null"
+      additionalProperties: false
+      minProperties: 1
+    SearchInput:
+      type: object
+      properties:
+        query:
+          type: string
+          minLength: 1
+          maxLength: 500
+        limit:
+          default: 5
+          type: integer
+          minimum: 1
+          maximum: 20
+      required:
+        - query
+      additionalProperties: false
+      examples:
+        - query: onboarding QA
+          limit: 5
+    SearchResult:
+      type: object
+      properties:
+        documentId:
+          type: string
+          format: uuid
+          pattern: ^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$
+        chunkId:
+          type: string
+          format: uuid
+          pattern: ^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$
+        title:
+          type: string
+          maxLength: 180
+        excerpt:
+          type: string
+          maxLength: 900
+        score:
+          type: number
+          minimum: -1
+          maximum: 1
+        chunkIndex:
+          type: integer
+          minimum: 0
+          maximum: 9007199254740991
+        contentVersion:
+          type: integer
+          exclusiveMinimum: 0
+          maximum: 9007199254740991
+        contentHash:
+          type: string
+          minLength: 64
+          maxLength: 64
+      required:
+        - documentId
+        - chunkId
+        - title
+        - excerpt
+        - score
+        - chunkIndex
+        - contentVersion
+        - contentHash
+      additionalProperties: false
+    AskInput:
+      type: object
+      properties:
+        query:
+          type: string
+          minLength: 1
+          maxLength: 500
+        limit:
+          default: 5
+          type: integer
+          minimum: 1
+          maximum: 5
+      required:
+        - query
+      additionalProperties: false
+      examples:
+        - query: What must be completed before onboarding QA?
+          limit: 3
+    EmptyInput:
+      type: object
+      properties: {}
+      additionalProperties: false
+    Workspace:
+      type: object
+      properties:
+        id: *a1
+        name:
+          type: string
+          maxLength: 120
+        role:
+          type: string
+          enum:
+            - owner
+            - admin
+            - member
+            - viewer
+        createdAt: *a3
+        updatedAt: *a3
+      required:
+        - id
+        - name
+        - role
+        - createdAt
+        - updatedAt
+      additionalProperties: false
+    Project:
+      type: object
+      properties:
+        id: *a1
+        workspaceId: *a1
+        name:
+          type: string
+          maxLength: 160
+        description:
+          anyOf:
+            - type: string
+            - *a2
+        status:
+          type: string
+          enum:
+            - planned
+            - active
+            - on_hold
+            - completed
+        createdBy: *a1
+        createdAt: *a3
+        updatedAt: *a3
+      required:
+        - id
+        - workspaceId
+        - name
+        - description
+        - status
+        - createdBy
+        - createdAt
+        - updatedAt
+      additionalProperties: false
+    Task:
+      type: object
+      properties:
+        id: *a1
+        workspaceId: *a1
+        projectId: *a1
+        title:
+          type: string
+          maxLength: 200
+        description:
+          anyOf:
+            - type: string
+            - *a2
+        status:
+          type: string
+          enum:
+            - todo
+            - in_progress
+            - blocked
+            - done
+        priority:
+          type: string
+          enum:
+            - low
+            - medium
+            - high
+            - urgent
+        dueAt:
+          anyOf:
+            - *a3
+            - *a2
+        assigneeId:
+          anyOf:
+            - *a1
+            - *a2
+        createdBy: *a1
+        createdAt: *a3
+        updatedAt: *a3
+        completedAt:
+          anyOf:
+            - *a3
+            - *a2
+      required:
+        - id
+        - workspaceId
+        - projectId
+        - title
+        - description
+        - status
+        - priority
+        - dueAt
+        - assigneeId
+        - createdBy
+        - createdAt
+        - updatedAt
+        - completedAt
+      additionalProperties: false
+    Comment:
+      type: object
+      properties:
+        id: *a1
+        workspaceId: *a1
+        projectId: *a1
+        taskId: *a1
+        authorId: *a1
+        body:
+          type: string
+        createdAt: *a3
+      required:
+        - id
+        - workspaceId
+        - projectId
+        - taskId
+        - authorId
+        - body
+        - createdAt
+      additionalProperties: false
+    Dependency:
+      type: object
+      properties:
+        id: *a1
+        workspaceId: *a1
+        projectId: *a1
+        prerequisiteTaskId: *a1
+        dependentTaskId: *a1
+        createdBy: *a1
+        createdAt: *a3
+      required:
+        - id
+        - workspaceId
+        - projectId
+        - prerequisiteTaskId
+        - dependentTaskId
+        - createdBy
+        - createdAt
+      additionalProperties: false
+    AuditEvent:
+      type: object
+      properties:
+        id: *a1
+        workspaceId: *a1
+        actorUserId:
+          anyOf:
+            - *a1
+            - *a2
+        actorType:
+          type: string
+          enum:
+            - user
+            - system
+            - ai_proposal
+        action:
+          type: string
+          maxLength: 100
+        entityType:
+          type: string
+          maxLength: 100
+        entityId: *a1
+        metadata: {}
+        createdAt: *a3
+      required:
+        - id
+        - workspaceId
+        - actorUserId
+        - actorType
+        - action
+        - entityType
+        - entityId
+        - metadata
+        - createdAt
+      additionalProperties: false
+    Member:
+      type: object
+      properties:
+        id: *a1
+        userId: *a1
+        displayName:
+          anyOf:
+            - type: string
+              maxLength: 120
+            - *a2
+        role:
+          type: string
+          enum:
+            - owner
+            - admin
+            - member
+            - viewer
+        createdAt: *a3
+      required:
+        - id
+        - userId
+        - displayName
+        - role
+        - createdAt
+      additionalProperties: false
+    Membership:
+      type: object
+      properties:
+        id: *a1
+        workspaceId: *a1
+        userId: *a1
+        role:
+          type: string
+          enum:
+            - owner
+            - admin
+            - member
+            - viewer
+        createdAt: *a3
+      required:
+        - id
+        - workspaceId
+        - userId
+        - role
+        - createdAt
+      additionalProperties: false
+    Invitation:
+      type: object
+      properties:
+        id: *a1
+        workspaceId: *a1
+        role: &a4
+          type: string
+          enum:
+            - admin
+            - member
+            - viewer
+        createdBy: *a1
+        expiresAt: *a3
+        maxUses: &a5
+          type: integer
+        usesCount: &a6
+          type: integer
+        revokedAt: &a7
+          anyOf:
+            - *a3
+            - *a2
+        createdAt: *a3
+      required:
+        - id
+        - workspaceId
+        - role
+        - createdBy
+        - expiresAt
+        - maxUses
+        - usesCount
+        - revokedAt
+        - createdAt
+      additionalProperties: false
+    IssuedInvitation:
+      type: object
+      properties:
+        id: *a1
+        workspaceId: *a1
+        role: *a4
+        createdBy: *a1
+        expiresAt: *a3
+        maxUses: *a5
+        usesCount: *a6
+        revokedAt: *a7
+        createdAt: *a3
+        token:
+          type: string
+          minLength: 43
+          maxLength: 43
+          description:
+            Shown exactly once; secret capability. Never log or commit an
+            actual token.
+      required:
+        - id
+        - workspaceId
+        - role
+        - createdBy
+        - expiresAt
+        - maxUses
+        - usesCount
+        - revokedAt
+        - createdAt
+        - token
+      additionalProperties: false
+    Proposal:
+      type: object
+      properties:
+        id: *a1
+        workspaceId: *a1
+        targetProjectId:
+          anyOf:
+            - *a1
+            - *a2
+        createdBy: *a1
+        brief:
+          type: string
+        proposedPlan:
+          anyOf:
+            - $ref: "#/components/schemas/Plan"
+            - *a2
+        status: &a8
+          type: string
+          enum:
+            - pending
+            - approved
+            - rejected
+            - failed
+        provider: &a9
+          type: string
+          enum:
+            - mock
+            - gemini
+        model: &a10
+          type: string
+          maxLength: 120
+        schemaVersion: &a11
+          type: string
+          maxLength: 40
+        promptVersion: &a12
+          type: string
+          maxLength: 40
+        errorCode: &a13
+          anyOf:
+            - type: string
+              maxLength: 64
+            - *a2
+        approvedBy:
+          anyOf:
+            - *a1
+            - *a2
+        approvedAt: &a14
+          anyOf:
+            - *a3
+            - *a2
+        rejectedBy:
+          anyOf:
+            - *a1
+            - *a2
+        rejectedAt: &a15
+          anyOf:
+            - *a3
+            - *a2
+        createdResourceMap:
+          anyOf:
+            - $ref: "#/components/schemas/ResourceMap"
+            - *a2
+        createdAt: *a3
+        updatedAt: *a3
+      required:
+        - id
+        - workspaceId
+        - targetProjectId
+        - createdBy
+        - brief
+        - proposedPlan
+        - status
+        - provider
+        - model
+        - schemaVersion
+        - promptVersion
+        - errorCode
+        - approvedBy
+        - approvedAt
+        - rejectedBy
+        - rejectedAt
+        - createdResourceMap
+        - createdAt
+        - updatedAt
+      additionalProperties: false
+    ProposalMetadata:
+      type: object
+      properties:
+        id: *a1
+        workspaceId: *a1
+        createdBy: *a1
+        status: *a8
+        provider: *a9
+        model: *a10
+        schemaVersion: *a11
+        promptVersion: *a12
+        errorCode: *a13
+        createdAt: *a3
+        updatedAt: *a3
+        approvedAt: *a14
+        rejectedAt: *a15
+        taskCount: &a16
+          type: integer
+          minimum: 0
+        dependencyCount: *a16
+      required:
+        - id
+        - workspaceId
+        - createdBy
+        - status
+        - provider
+        - model
+        - schemaVersion
+        - promptVersion
+        - errorCode
+        - createdAt
+        - updatedAt
+        - approvedAt
+        - rejectedAt
+        - taskCount
+        - dependencyCount
+      additionalProperties: false
+    Document:
+      type: object
+      properties:
+        id: *a1
+        workspaceId: *a1
+        projectId: &a17
+          anyOf:
+            - *a1
+            - *a2
+        title: &a18
+          type: string
+          maxLength: 180
+        body:
+          type: string
+        createdBy: *a1
+        updatedBy: *a1
+        contentHash: &a19
+          type: string
+          maxLength: 64
+        contentVersion: &a20
+          type: integer
+        indexStatus: &a21
+          type: string
+          enum:
+            - pending
+            - indexing
+            - indexed
+            - failed
+        indexErrorCode: &a22
+          anyOf:
+            - type: string
+              maxLength: 64
+            - *a2
+        indexToken:
+          anyOf:
+            - *a1
+            - *a2
+        indexLeaseExpiresAt:
+          anyOf:
+            - *a3
+            - *a2
+        indexedToken:
+          anyOf:
+            - *a1
+            - *a2
+        indexProvider: &a23
+          anyOf:
+            - type: string
+              enum:
+                - mock
+                - gemini
+            - *a2
+        indexModel: &a24
+          anyOf:
+            - type: string
+              maxLength: 120
+            - *a2
+        indexSpace:
+          anyOf:
+            - type: string
+              maxLength: 200
+            - *a2
+        chunkerVersion:
+          anyOf:
+            - type: string
+              maxLength: 40
+            - *a2
+        indexedChunkCount: &a26
+          type: integer
+        indexedAt: &a25
+          anyOf:
+            - *a3
+            - *a2
+        createdAt: *a3
+        updatedAt: *a3
+      required:
+        - id
+        - workspaceId
+        - projectId
+        - title
+        - body
+        - createdBy
+        - updatedBy
+        - contentHash
+        - contentVersion
+        - indexStatus
+        - indexErrorCode
+        - indexToken
+        - indexLeaseExpiresAt
+        - indexedToken
+        - indexProvider
+        - indexModel
+        - indexSpace
+        - chunkerVersion
+        - indexedChunkCount
+        - indexedAt
+        - createdAt
+        - updatedAt
+      additionalProperties: false
+    DocumentMetadata:
+      type: object
+      properties:
+        id: *a1
+        workspaceId: *a1
+        projectId: *a17
+        title: *a18
+        contentHash: *a19
+        contentVersion: *a20
+        indexStatus: *a21
+        indexErrorCode: *a22
+        indexProvider: *a23
+        indexModel: *a24
+        indexedAt: *a25
+        indexedChunkCount: *a26
+        createdAt: *a3
+        updatedAt: *a3
+      required:
+        - id
+        - workspaceId
+        - projectId
+        - title
+        - contentHash
+        - contentVersion
+        - indexStatus
+        - indexErrorCode
+        - indexProvider
+        - indexModel
+        - indexedAt
+        - indexedChunkCount
+        - createdAt
+        - updatedAt
+      additionalProperties: false
+    Deleted:
+      type: object
+      properties:
+        id: *a1
+        deleted:
+          const: true
+          type: boolean
+      required:
+        - id
+        - deleted
+      additionalProperties: false
+    Approval:
+      type: object
+      properties:
+        proposalId: *a1
+        status:
+          const: approved
+          type: string
+        alreadyApplied: &a27
+          type: boolean
+        resources:
+          $ref: "#/components/schemas/ResourceMap"
+      required:
+        - proposalId
+        - status
+        - alreadyApplied
+        - resources
+      additionalProperties: false
+    Rejection:
+      type: object
+      properties:
+        proposalId: *a1
+        status:
+          const: rejected
+          type: string
+        alreadyRejected: *a27
+      required:
+        - proposalId
+        - status
+        - alreadyRejected
+      additionalProperties: false
+    IndexResult:
+      type: object
+      properties:
+        documentId: *a1
+        indexStatus:
+          type: string
+          const: indexed
+        contentVersion:
+          type: integer
+          minimum: 1
+        chunkCount:
+          type: integer
+          minimum: 1
+          maximum: 32
+        provider:
+          type: string
+          enum:
+            - mock
+            - gemini
+        model:
+          type: string
+          maxLength: 120
+        alreadyIndexed: *a27
+      required:
+        - documentId
+        - indexStatus
+        - contentVersion
+        - chunkCount
+        - provider
+        - model
+        - alreadyIndexed
+      additionalProperties: false
+    Search:
+      type: object
+      properties:
+        provider:
+          type: string
+          enum:
+            - mock
+            - gemini
+        model:
+          type: string
+          maxLength: 120
+        dimensions:
+          type: integer
+          const: 768
+        hasEvidence: *a27
+        results:
+          type: array
+          items:
+            $ref: "#/components/schemas/SearchResult"
+          maxItems: 20
+      required:
+        - provider
+        - model
+        - dimensions
+        - hasEvidence
+        - results
+      additionalProperties: false
+    Risks:
+      type: object
+      properties:
+        projectId: *a1
+        computedAt: *a3
+        overdueTaskIds:
+          type: array
+          items: *a1
+          maxItems: 1000
+        blockedTasks:
+          type: array
+          items:
+            type: object
+            properties:
+              taskId: *a1
+              incompletePrerequisiteIds:
+                type: array
+                items: *a1
+                maxItems: 1000
+              reason:
+                type: string
+                const: prerequisite_incomplete
+            required:
+              - taskId
+              - incompletePrerequisiteIds
+              - reason
+            additionalProperties: false
+          maxItems: 1000
+        riskSources:
+          type: array
+          items:
+            type: object
+            properties:
+              taskId: *a1
+              reasons:
+                type: array
+                items:
+                  type: string
+                  enum:
+                    - overdue
+                    - manual_blocked
+                maxItems: 2
+            required:
+              - taskId
+              - reasons
+            additionalProperties: false
+          maxItems: 1000
+        downstreamImpact:
+          type: array
+          items:
+            type: object
+            properties:
+              sourceTaskId: *a1
+              affectedTaskId: *a1
+              pathTaskIds:
+                type: array
+                items: *a1
+                maxItems: 1000
+            required:
+              - sourceTaskId
+              - affectedTaskId
+              - pathTaskIds
+            additionalProperties: false
+          maxItems: 2000
+      required:
+        - projectId
+        - computedAt
+        - overdueTaskIds
+        - blockedTasks
+        - riskSources
+        - downstreamImpact
+      additionalProperties: false
+    HealthSummary:
+      type: object
+      properties:
+        projectId: *a1
+        computedAt: *a3
+        summary:
+          type: string
+          maxLength: 6000
+        provider:
+          type: string
+          enum:
+            - mock
+            - gemini
+            - deterministic
+        model:
+          anyOf:
+            - type: string
+              maxLength: 120
+            - *a2
+        mode:
+          type: string
+          enum:
+            - grounded
+            - no_risks
+            - fallback
+        fallbackCode:
+          anyOf:
+            - type: string
+              maxLength: 64
+            - *a2
+        grounding:
+          type: string
+          const: validated-extractive
+        fingerprint:
+          type: string
+          pattern: ^[0-9a-f]{64}$
+        riskReference:
+          type: string
+          maxLength: 250
+        facts:
+          type: array
+          items:
+            type: object
+            properties:
+              id:
+                type: string
+                maxLength: 80
+              text:
+                type: string
+                maxLength: 900
+              taskIds:
+                type: array
+                items: *a1
+                maxItems: 1000
+              pathTaskIds:
+                type: array
+                items: *a1
+                maxItems: 1000
+            required:
+              - id
+              - text
+              - taskIds
+              - pathTaskIds
+            additionalProperties: false
+          maxItems: 6
+        totalFacts:
+          type: integer
+          minimum: 1
+        contextTruncated: *a27
+      required:
+        - projectId
+        - computedAt
+        - summary
+        - provider
+        - model
+        - mode
+        - fallbackCode
+        - grounding
+        - fingerprint
+        - riskReference
+        - facts
+        - totalFacts
+        - contextTruncated
+      additionalProperties: false
+    Answer:
+      type: object
+      properties:
+        answer:
+          type: string
+          maxLength: 5000
+        hasEvidence: *a27
+        provider:
+          type: string
+          enum:
+            - mock
+            - gemini
+            - none
+        model:
+          anyOf:
+            - type: string
+              maxLength: 120
+            - *a2
+        mode:
+          type: string
+          enum:
+            - grounded
+            - insufficient_evidence
+        grounding:
+          type: string
+          const: validated-extractive
+        citations:
+          type: array
+          items:
+            type: object
+            properties:
+              documentId: *a1
+              chunkId: *a1
+              title:
+                type: string
+                maxLength: 180
+              excerpt:
+                type: string
+                minLength: 16
+                maxLength: 400
+              contentHash:
+                type: string
+                pattern: ^[0-9a-f]{64}$
+              contentVersion:
+                type: integer
+                minimum: 1
+            required:
+              - documentId
+              - chunkId
+              - title
+              - excerpt
+              - contentHash
+              - contentVersion
+            additionalProperties: false
+          maxItems: 5
+        retrieval:
+          type: object
+          properties:
+            provider:
+              type: string
+              enum:
+                - mock
+                - gemini
+            model:
+              type: string
+              maxLength: 120
+            dimensions:
+              type: integer
+              const: 768
+          required:
+            - provider
+            - model
+            - dimensions
+          additionalProperties: false
+      required:
+        - answer
+        - hasEvidence
+        - provider
+        - model
+        - mode
+        - grounding
+        - citations
+        - retrieval
+      additionalProperties: false
+    Me:
+      type: object
+      properties:
+        id: *a1
+        profile:
+          type: object
+          properties:
+            displayName:
+              anyOf:
+                - type: string
+                  maxLength: 120
+                - *a2
+          required:
+            - displayName
+          additionalProperties: false
+        workspaces:
+          type: array
+          items:
+            type: object
+            properties:
+              id: *a1
+              role:
+                type: string
+                enum:
+                  - owner
+                  - admin
+                  - member
+                  - viewer
+            required:
+              - id
+              - role
+            additionalProperties: false
+        pagination:
+          type: object
+          properties:
+            limit:
+              type: integer
+              minimum: 1
+              maximum: 50
+            nextCursor:
+              anyOf:
+                - *a1
+                - *a2
+          required:
+            - limit
+            - nextCursor
+          additionalProperties: false
+      required:
+        - id
+        - profile
+        - workspaces
+        - pagination
+      additionalProperties: false
+    Error:
+      type: object
+      properties:
+        error:
+          type: object
+          properties:
+            code:
+              type: string
+              enum:
+                - AI_CONTEXT_LIMIT_EXCEEDED
+                - AI_EVIDENCE_SUPERSEDED
+                - AI_GROUNDING_INVALID
+                - DOCUMENT_LIMIT_EXCEEDED
+                - INDEX_SUPERSEDED
+                - EMBEDDING_NOT_CONFIGURED
+                - EMBEDDING_REQUEST_REJECTED
+                - EMBEDDING_UNAVAILABLE
+                - EMBEDDING_QUOTA_EXCEEDED
+                - EMBEDDING_RATE_LIMITED
+                - EMBEDDING_BUSY
+                - EMBEDDING_TIMEOUT
+                - EMBEDDING_INVALID_RESPONSE
+                - INVALID_REQUEST
+                - REQUEST_TIMEOUT
+                - UNAUTHENTICATED
+                - FORBIDDEN
+                - NOT_FOUND
+                - CONFLICT
+                - DEPENDENCY_SELF
+                - DEPENDENCY_EXISTS
+                - DEPENDENCY_CYCLE
+                - PREREQUISITE_INCOMPLETE
+                - DEPENDENT_COMPLETED
+                - GRAPH_INVALID
+                - GRAPH_LIMIT_EXCEEDED
+                - AI_NOT_CONFIGURED
+                - AI_PROVIDER_REQUEST_REJECTED
+                - AI_UNAVAILABLE
+                - AI_MODEL_UNAVAILABLE
+                - AI_TIMEOUT
+                - AI_QUOTA_EXCEEDED
+                - AI_RATE_LIMITED
+                - AI_BUSY
+                - AI_INVALID_RESPONSE
+                - PROPOSAL_INVALID
+                - PROPOSAL_NOT_PENDING
+                - TARGET_PROJECT_UNSUPPORTED
+                - INVITATION_UNAVAILABLE
+                - INVALID_ASSIGNEE
+                - PAYLOAD_TOO_LARGE
+                - AUTH_UNAVAILABLE
+                - DATABASE_UNAVAILABLE
+                - INTERNAL_ERROR
+            message:
+              type: string
+            details: *a2
+          required:
+            - code
+            - message
+            - details
+          additionalProperties: false
+        requestId: *a1
+      required:
+        - error
+        - requestId
+      additionalProperties: false
+  responses:
+    Error400:
+      description: Strict input/cursor validation
+      headers:
+        X-Request-Id: *a28
+        Cache-Control:
+          schema:
+            type: string
+          description: "Authenticated: private, no-store; public liveness: no-store."
+      content:
+        application/json:
+          schema:
+            $ref: "#/components/schemas/Error"
+    Error401:
+      description: Missing, invalid, expired or (new AI endpoints) revoked session
+      headers:
+        X-Request-Id: *a28
+        Cache-Control:
+          schema:
+            type: string
+          description: "Authenticated: private, no-store; public liveness: no-store."
+      content:
+        application/json:
+          schema:
+            $ref: "#/components/schemas/Error"
+    Error403:
+      description: Current role/CSRF restriction
+      headers:
+        X-Request-Id: *a28
+        Cache-Control:
+          schema:
+            type: string
+          description: "Authenticated: private, no-store; public liveness: no-store."
+      content:
+        application/json:
+          schema:
+            $ref: "#/components/schemas/Error"
+    Error404:
+      description: Inaccessible, inactive or incorrectly nested resource
+      headers:
+        X-Request-Id: *a28
+        Cache-Control:
+          schema:
+            type: string
+          description: "Authenticated: private, no-store; public liveness: no-store."
+      content:
+        application/json:
+          schema:
+            $ref: "#/components/schemas/Error"
+    Error408:
+      description: Safe error
+      headers:
+        X-Request-Id: *a28
+        Cache-Control:
+          schema:
+            type: string
+          description: "Authenticated: private, no-store; public liveness: no-store."
+      content:
+        application/json:
+          schema:
+            $ref: "#/components/schemas/Error"
+    Error409:
+      description: State/graph/approval conflict or evidence superseded
+      headers:
+        X-Request-Id: *a28
+        Cache-Control:
+          schema:
+            type: string
+          description: "Authenticated: private, no-store; public liveness: no-store."
+      content:
+        application/json:
+          schema:
+            $ref: "#/components/schemas/Error"
+    Error413:
+      description: Safe error
+      headers:
+        X-Request-Id: *a28
+        Cache-Control:
+          schema:
+            type: string
+          description: "Authenticated: private, no-store; public liveness: no-store."
+      content:
+        application/json:
+          schema:
+            $ref: "#/components/schemas/Error"
+    Error422:
+      description: Safe error
+      headers:
+        X-Request-Id: *a28
+        Cache-Control:
+          schema:
+            type: string
+          description: "Authenticated: private, no-store; public liveness: no-store."
+      content:
+        application/json:
+          schema:
+            $ref: "#/components/schemas/Error"
+    Error429:
+      description: Durable actor/workspace budget, busy reservation or upstream quota
+      headers:
+        X-Request-Id: *a28
+        Cache-Control:
+          schema:
+            type: string
+          description: "Authenticated: private, no-store; public liveness: no-store."
+      content:
+        application/json:
+          schema:
+            $ref: "#/components/schemas/Error"
+    Error500:
+      description: Safe error
+      headers:
+        X-Request-Id: *a28
+        Cache-Control:
+          schema:
+            type: string
+          description: "Authenticated: private, no-store; public liveness: no-store."
+      content:
+        application/json:
+          schema:
+            $ref: "#/components/schemas/Error"
+    Error502:
+      description: Provider request/output rejected, including invalid grounding
+      headers:
+        X-Request-Id: *a28
+        Cache-Control:
+          schema:
+            type: string
+          description: "Authenticated: private, no-store; public liveness: no-store."
+      content:
+        application/json:
+          schema:
+            $ref: "#/components/schemas/Error"
+    Error503:
+      description: Service/provider configuration or availability
+      headers:
+        X-Request-Id: *a28
+        Cache-Control:
+          schema:
+            type: string
+          description: "Authenticated: private, no-store; public liveness: no-store."
+      content:
+        application/json:
+          schema:
+            $ref: "#/components/schemas/Error"
+    Error504:
+      description: Bounded provider deadline
+      headers:
+        X-Request-Id: *a28
+        Cache-Control:
+          schema:
+            type: string
+          description: "Authenticated: private, no-store; public liveness: no-store."
+      content:
+        application/json:
+          schema:
+            $ref: "#/components/schemas/Error"

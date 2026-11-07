@@ -55,26 +55,29 @@ export function healthFacts(
   projectId: string,
   snapshot: GraphSnapshot,
   now: Date,
+  titles: Readonly<Record<string, string>> = {},
 ) {
   const risks = computeRisks(projectId, snapshot, now);
+  const label = (id: string) =>
+    titles[id] ? `${JSON.stringify(titles[id])} (${id})` : id;
   const facts: (Evidence & { taskIds: string[]; pathTaskIds: string[] })[] = [];
   const add = (text: string, taskIds: string[], pathTaskIds: string[] = []) =>
     facts.push({ id: `fact-${facts.length}`, text, taskIds, pathTaskIds });
   if (!snapshot.tasks.length) add("This project has no tasks.", []);
   for (const source of risks.riskSources)
     add(
-      `Task ${source.taskId} is ${source.reasons.map((r) => (r === "overdue" ? "overdue" : "manually blocked")).join(" and ")}.`,
+      `Task ${label(source.taskId)} is ${source.reasons.map((r) => (r === "overdue" ? "overdue" : "manually blocked")).join(" and ")}.`,
       [source.taskId],
     );
   for (const impact of risks.downstreamImpact)
     add(
-      `Task ${impact.affectedTaskId} is downstream of risk source ${impact.sourceTaskId} through dependency path ${impact.pathTaskIds.join(" → ")}.`,
+      `Task ${label(impact.affectedTaskId)} is downstream of risk source ${label(impact.sourceTaskId)} through dependency path ${impact.pathTaskIds.join(" → ")}.`,
       impact.pathTaskIds,
       impact.pathTaskIds,
     );
   for (const blocked of risks.blockedTasks)
     add(
-      `Task ${blocked.taskId} has incomplete prerequisites: ${blocked.incompletePrerequisiteIds.join(", ")}.`,
+      `Task ${label(blocked.taskId)} has incomplete prerequisites: ${blocked.incompletePrerequisiteIds.join(", ")}.`,
       [blocked.taskId, ...blocked.incompletePrerequisiteIds],
     );
   if (!facts.length)
@@ -90,6 +93,9 @@ export function healthFacts(
   // a due date changes stableRisks, so it also supersedes a pending explanation.
   const fingerprint = contentHash(
     JSON.stringify({
+      titles: Object.fromEntries(
+        Object.entries(titles).sort(([a], [b]) => a.localeCompare(b)),
+      ),
       tasks: [...snapshot.tasks].sort((a, b) => a.id.localeCompare(b.id)),
       edges: [...snapshot.edges].sort((a, b) =>
         JSON.stringify(a).localeCompare(JSON.stringify(b)),

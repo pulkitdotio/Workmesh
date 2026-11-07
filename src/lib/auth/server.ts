@@ -39,6 +39,19 @@ const authFetch: typeof fetch = async (input, init) => {
   }
 };
 
+function rejectAuthError(
+  error: { name?: string; status?: number } | null | undefined,
+) {
+  if (!error) return;
+  if (
+    error.name === "AuthRetryableFetchError" ||
+    (error.status !== undefined &&
+      (error.status === 0 || error.status >= 500 || error.status === 429))
+  )
+    throw new ApiError("AUTH_UNAVAILABLE");
+  throw new ApiError("UNAUTHENTICATED");
+}
+
 export async function authenticate(
   request: Request,
   options: { liveSession?: boolean } = {},
@@ -69,15 +82,7 @@ export async function authenticate(
     } else client = await cookieClient();
     // getUser verifies with Supabase Auth; never trust getSession/user metadata.
     const { data, error } = await client.auth.getUser(token);
-    if (error) {
-      if (
-        error.name === "AuthRetryableFetchError" ||
-        (error.status !== undefined &&
-          (error.status === 0 || error.status >= 500 || error.status === 429))
-      )
-        throw new ApiError("AUTH_UNAVAILABLE");
-      throw new ApiError("UNAUTHENTICATED");
-    }
+    rejectAuthError(error);
     if (!data.user || !z.uuid().safeParse(data.user.id).success)
       throw new ApiError("UNAUTHENTICATED");
     if (options.liveSession) {
@@ -87,10 +92,12 @@ export async function authenticate(
       let checkedToken = token;
       if (!checkedToken) {
         const session = await client.auth.getSession();
+        rejectAuthError(session.error);
         checkedToken = session.data.session?.access_token;
         if (!checkedToken) throw new ApiError("UNAUTHENTICATED");
         const verified = await client.auth.getUser(checkedToken);
-        if (verified.error || verified.data.user?.id !== data.user.id)
+        rejectAuthError(verified.error);
+        if (verified.data.user?.id !== data.user.id)
           throw new ApiError("UNAUTHENTICATED");
       }
       let claims: unknown;

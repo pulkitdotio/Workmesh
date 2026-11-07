@@ -1,5 +1,6 @@
 import "server-only";
-import { sql } from "drizzle-orm";
+import { and, asc, eq, sql } from "drizzle-orm";
+import { tasks } from "@/lib/db/schema";
 import type { AuthenticatedActor } from "@/lib/auth/actor";
 import { ApiError } from "@/lib/api/errors";
 import { validateInput } from "@/lib/api/validation";
@@ -38,10 +39,22 @@ export class GroundedService {
     projectId: string,
   ) {
     await new ProjectRepository(db).get(scope, projectId);
+    const titles = await db
+      .select({ id: tasks.id, title: tasks.title })
+      .from(tasks)
+      .where(
+        and(
+          eq(tasks.workspaceId, scope.workspaceId),
+          eq(tasks.projectId, projectId),
+        ),
+      )
+      .orderBy(asc(tasks.id))
+      .limit(1001);
     return healthFacts(
       projectId,
       await new DependencyRepository(db).snapshot(scope, projectId),
       this.now(),
+      Object.fromEntries(titles.map((t) => [t.id, t.title])),
     );
   }
   async summary(

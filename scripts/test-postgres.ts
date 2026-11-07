@@ -101,12 +101,19 @@ async function main() {
     }
     const result = spawnSync(
       process.execPath,
-      [
-        "node_modules/vitest/vitest.mjs",
-        "run",
-        "--config",
-        "vitest.integration.config.ts",
-      ],
+      process.argv.includes("--benchmark")
+        ? [
+            "--conditions=react-server",
+            "--import",
+            "tsx",
+            "scripts/benchmark-backend.ts",
+          ]
+        : [
+            "node_modules/vitest/vitest.mjs",
+            "run",
+            "--config",
+            "vitest.integration.config.ts",
+          ],
       {
         windowsHide: true,
         stdio: "inherit",
