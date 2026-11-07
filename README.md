@@ -1,6 +1,6 @@
 # AI Work OS
 
-A backend-first, multi-tenant team workspace being built one phase at a time. **Phase 5 is complete; Phase 6 is in progress:** real Gemini generation creates a strictly validated pending proposal, and explicit human approval applies work atomically and idempotently. Live Gemini and mock/security workflows passed. See [PROGRESS.md](docs/PROGRESS.md). No designed frontend exists.
+A backend-first, multi-tenant team workspace being built one phase at a time. **Phase 6 is complete:** authorized document CRUD, versioned indexing, real/mock 768-dimensional embeddings and tenant-scoped pgvector search return current source evidence. Real Gemini generation still creates pending proposals for explicit human approval. See [PROGRESS.md](docs/PROGRESS.md) for separate live and mocked verification. No designed frontend exists.
 
 ## Stack and prerequisites
 
@@ -10,7 +10,7 @@ A backend-first, multi-tenant team workspace being built one phase at a time. **
 - Supabase Auth (`@supabase/ssr` and `@supabase/supabase-js`), PostgreSQL, Drizzle ORM/Kit, and `pg` with a one-connection pool.
 - Google Gen AI SDK 3.0.0, configurable Gemini free-tier access and an offline mock adapter.
 
-The lockfile pins the resolved dependency tree. No CSS framework, UI library, or AI SDK is installed.
+The lockfile pins the resolved dependency tree. No CSS framework, UI library, or Vercel AI SDK is installed; Gemini uses Google's official SDK.
 
 ## Local development
 
@@ -39,7 +39,9 @@ On Windows with PowerShell script restrictions, use `npm.cmd` in place of `npm`;
 
 Health, lint, unit tests, type checking and builds need **no service credentials**. Authenticated operations require the configured Supabase project and database. Keep `.env.local` private; never overwrite an existing environment file. See [database setup](docs/DATABASE.md) and [API usage/authentication](docs/API_USAGE.md). `.env.example` contains placeholders only.
 
-`src/lib/env.ts` is marked `server-only` and validates each service configuration only when its getter is called. Invalid configuration errors contain no values or raw Zod issues. Health never imports service configuration or constructs external clients. `AI_PROVIDER` defaults to the deterministic `mock` implementation and needs no Gemini key/model. Selecting `gemini` requires `GEMINI_API_KEY`, an explicit bare `GEMINI_MODEL` ID and `GEMINI_FREE_TIER_CONFIRMED=true` after checking current pricing and confirming the project's Free/no-billing status. There is no paid fallback. The selected configurable model is gemini-3.5-flash-lite: Free pricing/model metadata and one successful live generation were verified on 2026-11-06. Its lightweight output grammar is separate from unchanged strict Zod/DAG validation. The real call returned upstream 200/API 201, four tasks/three edges in one pending proposal, with zero work items. Provider/HTTP/reservation deadlines are 45/75/90 seconds. Upstream request/schema rejection is safely distinguished from credentials by AI_PROVIDER_REQUEST_REJECTED. See [provider setup and exact results](docs/API_USAGE.md#phase-5-ai-plan-proposals). Planned embeddings remain Phase 6 work: `gemini-embedding-001`, 768 dimensions, with no indexing implemented yet.
+`src/lib/env.ts` is marked `server-only` and validates each service configuration only when its getter is called. Invalid configuration errors contain no values or raw Zod issues. Health never imports service configuration or constructs external clients. `AI_PROVIDER` defaults to the deterministic `mock` implementation and needs no Gemini key/model. Selecting `gemini` requires `GEMINI_API_KEY`, an explicit bare `GEMINI_MODEL` ID and `GEMINI_FREE_TIER_CONFIRMED=true` after checking current pricing and confirming the project's Free/no-billing status. There is no paid fallback. The selected configurable model is gemini-3.5-flash-lite: Free pricing/model metadata and one successful live generation were verified on 2026-11-06. Its lightweight output grammar is separate from unchanged strict Zod/DAG validation. The real call returned upstream 200/API 201, four tasks/three edges in one pending proposal, with zero work items. Provider/HTTP/reservation deadlines are 45/75/90 seconds. Upstream request/schema rejection is safely distinguished from credentials by AI_PROVIDER_REQUEST_REJECTED. See [provider setup and exact results](docs/API_USAGE.md#phase-5-ai-plan-proposals).
+
+`EMBEDDING_PROVIDER=mock|gemini` is configured independently and defaults to mock. Real embeddings use only `gemini-embedding-001`, exactly 768 dimensions, RETRIEVAL_DOCUMENT/QUERY and manual L2 normalization. The same private key/Free acknowledgement is required; no generation call is needed for indexing/search. Two real embedding calls passed on 2026-11-07. Create/edit stores a document without AI; explicitly POST its `/reindex` endpoint, then POST workspace `/search` for current chunk evidence. Mock vectors are deterministic lexical fixtures; incompatible model/provider/chunker rows are excluded. See [limits, lifecycle, safe errors and the reproducible two-workspace demo](docs/API_USAGE.md#phase-6-documents-and-semantic-search) and [pgvector setup](docs/DATABASE.md#phase-6-pgvector-document-versions-and-scoped-retrieval).
 
 Never log configuration objects. `.env*` is ignored except `.env.example`; `.local/` and `.tmp/` are ignored too. Verify with `git check-ignore .env.local .env.test.local` before staging. Offline unit tests use synthetic configuration. Real integration and live smoke commands are separate and explicitly labeled. The privileged `SUPABASE_TEST_ADMIN_KEY` is optional, used only by the development provisioning script, and belongs in ignored `.env.test.local`.
 
@@ -69,6 +71,8 @@ Never log configuration objects. `.env*` is ignored except `.env.example`; `.loc
 | `npm run test:live:phase4`       | Real dependency DAG, completion rules, risks, isolation, audits and deletion       |
 | `npm run test:live:phase5`       | Real Auth/SQL/HTTP approval workflow with explicitly labeled mock planning         |
 | `npm run test:live:gemini`       | One bounded synthetic Gemini request; no automatic approval/retry                  |
+| `npm run test:live:phase6`       | Real two-user document/vector/isolation workflow with explicit mock embeddings     |
+| `npm run test:live:embeddings`   | Separately authorized real smoke: at most one document + one query embedding       |
 | `npm run benchmark:graph`        | Reproducible bounded pure-engine benchmark; no Auth/DB/HTTP latency claim          |
 | `npm run test:expiry -- --wait`  | Verify genuine issued-token rejection after natural expiry                         |
 | `npm run format`                 | Format owned code/docs, preserving owner specs and private env files               |
@@ -96,6 +100,8 @@ src/
     comments/, audit/        # chronological comments and admin audit history
     dependency-graph/        # cycle-safe mutations and pure deterministic risk engine
     ai/                      # strict providers, durable reservations, approved plan materialization
+    documents/               # scoped CRUD, deterministic chunks, versioned indexing and search
+    embeddings/              # separate mock/Gemini adapters and durable embedding budgets
                              # domain services/repositories go in modules/<domain>/
   tests/
     unit/                    # offline tests
@@ -110,10 +116,14 @@ docs/
   API_USAGE.md
 ```
 
-Routes verify identity, validate input and call domain services. Domain services enforce current membership permissions under the active workspace lock; repositories constrain every nested workspace/project/task ID. Mutations and audit records share a transaction. Composite foreign keys independently enforce tenant/resource and assignee-membership relationships. Member removal unassigns only that workspace's tasks and audits the changes. Projects/tasks hard-delete with child cascades and retained workspace audits; workspace soft deletion closes access while retaining domain history. Direct privileged SQL can bypass RLS, so service/repository isolation is independently tested. The Data API is default-deny for all eleven application tables. API failures contain safe codes/messages, `details: null`, and a request ID; private responses use `Cache-Control: private, no-store`.
+Routes verify identity, validate input and call domain services. Domain services enforce current membership permissions under the active workspace lock; repositories constrain every nested workspace/project/task ID. Mutations and audit records share a transaction. Composite foreign keys independently enforce tenant/resource and assignee-membership relationships. Member removal unassigns only that workspace's tasks and audits the changes. Projects/tasks hard-delete with child cascades and retained workspace audits; workspace soft deletion closes access while retaining domain history. Direct privileged SQL can bypass RLS, so service/repository isolation is independently tested. The Data API is default-deny for all fourteen application tables. API failures contain safe codes/messages, `details: null`, and a request ID; private responses use `Cache-Control: private, no-store`.
 
 Edges mean prerequisite → dependent. Completion requires all direct prerequisites done; reopen completed dependents before their prerequisites. Graph writes, task transitions and deletions share the existing workspace transaction lock. The risk endpoint reports incomplete prerequisites, strictly overdue incomplete tasks and shortest downstream evidence paths from overdue/manually blocked sources. It never changes stored status or calls an LLM. See [exact rules and limits](docs/API_USAGE.md#phase-4-dependencies-and-deterministic-risks).
 
 Plan generation stores only pending review data. Explicit Admin/Owner approval creates one project, todo tasks and validated edges atomically with audits and a stable resource mapping. Repeated/concurrent approval cannot apply twice. No transaction is held over provider HTTP; current authority is rechecked after generation. See [API usage](docs/API_USAGE.md#phase-5-ai-plan-proposals) for limits, lifecycle and an end-to-end demonstration.
 
-Read the root specifications and [progress evidence](docs/PROGRESS.md) for verification status. Phase 5 gates pass; stop here. Phase 6 document/vector persistence is implemented; indexing/search verification is in progress. Embeddings, deployment and designed UI remain unimplemented.
+Phase 6 search uses actual cosine distance after SQL workspace/current-version/profile filtering, with fresh authority after provider calls. Body edits atomically invalidate old chunks; late indexing cannot republish edited/deleted content or bypass changed membership. RLS/default-deny grants remain independent of privileged service isolation. Additive migration 0006 enables vector0.8.2 in extensions; seven migrations and fourteen protected tables verify without resetting data.
+
+Phase 6 verification passed **432 offline units**, **192 real isolated PostgreSQL/pgvector cases**, **62 live mock HTTP checks + 36 Data API denials**, the previous **90 HTTP + 24 denials** proposal regression, and separately **11 HTTP checks using exactly two real Gemini embeddings** (both upstream200, relevant score0.75697399634278). Lint, typecheck, production build, formatting, migration verification and zero-vulnerability npm audit passed. The isolated Windows vector runtime uses PG16.15, while live Supabase uses PG17.11; both use vector0.8.2. Manual indexing, bounded exact search and conservative free-tier caps are deliberate constraints.
+
+Read the root specifications and [progress evidence](docs/PROGRESS.md) for details. **Stop after Phase 6.** Optional `/ai/ask`, AI-health narratives, workers, designed UI and deployment are not implemented. Phase 7 requires an explicit request.

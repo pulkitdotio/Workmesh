@@ -1,6 +1,85 @@
-# API and Auth usage — Phases 1–5
+# API and Auth usage — Phases 1–6
 
-Public `GET /api/health` and authenticated identity/workspace APIs remain available. Phase 2 adds workspace/member/invitation workflows; Phase 3 adds projects, tasks, comments and admin audit retrieval; Phase 4 adds dependencies and deterministic risks; Phase 5 adds approval-gated AI plan proposals. Frontend work remains out of scope.
+Public `GET /api/health` and authenticated identity/workspace APIs remain available. Phase 2 adds workspace/member/invitation workflows; Phase 3 adds projects, tasks, comments and admin audit retrieval; Phase 4 adds dependencies and deterministic risks; Phase 5 adds approval-gated AI plan proposals; Phase 6 adds documents and source-based semantic retrieval. Frontend work remains out of scope.
+
+## Phase 6 documents and semantic search
+
+All paths below start with `/api/workspaces/:workspaceId`. They require a genuinely verified Supabase identity, current membership and an active workspace. Viewer can read/search; Member/Admin/Owner can mutate/index. Cross-workspace IDs and inactive workspaces return 404; viewer mutation returns 403; missing/invalid identity returns 401. Private responses use `Cache-Control: private, no-store`. Cookie-authenticated POST/PATCH/DELETE requests require the established same-origin CSRF check, including search POST. The client cannot set creator, workspace, provider, version or indexing fields.
+
+| Method/path                           | Input and result                                                                                                                                                                                                                   |
+| ------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `GET /documents`                      | `limit` 1–50 (default 20), optional UUID `cursor` and same-workspace `projectId`; ascending immutable UUID order, `data` array and `pagination: {limit,nextCursor}`. Metadata/status only; no bodies/vectors.                      |
+| `POST /documents`                     | Strict `{title, body, projectId?}`; 201 with saved document, `indexStatus: pending`, `contentVersion: 1`. No embedding call.                                                                                                       |
+| `GET /documents/:documentId`          | Current authorized body, metadata, hash/version and indexing state.                                                                                                                                                                |
+| `PATCH /documents/:documentId`        | Strict nonempty subset of `{title, body, projectId}`; omitted fields preserved, null unlinks project. Actual body change invalidates old chunks atomically and increments version; title/project alone preserve the index.         |
+| `DELETE /documents/:documentId`       | Hard-deletes this document and cascades its chunks; `{id, deleted: true}`. Audit history remains.                                                                                                                                  |
+| `POST /documents/:documentId/reindex` | Exact `{}`; bounded synchronous attempt, returning `{documentId,indexStatus,contentVersion,chunkCount,provider,model,alreadyIndexed}`. Same current profile/chunker returns `alreadyIndexed: true` without another embedding call. |
+| `POST /search`                        | Strict `{query,limit?}`; query 1–500 UTF-16 units and ≤1800 UTF-8 bytes, limit 1–20 (default 5). Returns current source evidence and actual cosine scores.                                                                         |
+
+Title is trimmed, nonempty and ≤180 UTF-16 units. Body retains its raw text and must be nonblank, well-formed Unicode, ≤20000 UTF-16 units and ≤40000 UTF-8 bytes. Binary control characters are rejected (tab/CR/LF allowed). No files, HTML rendering, parsing of executable instructions, uploads or PDFs. Each workspace holds at most 200 documents; reaching that cap returns 422 `DOCUMENT_LIMIT_EXCEEDED`. Optional projects must belong to the same workspace. A referenced project cannot be deleted until its documents are explicitly unlinked/deleted (409); this prevents silent document loss.
+
+For example, create a document with:
+
+```json
+{
+  "title": "Launch Brief",
+  "body": "# Launch Brief\nFinish authentication and frontend integration before onboarding QA.",
+  "projectId": null
+}
+```
+
+Then explicitly POST `{}` to its reindex path. Create/edit always works without Gemini configuration or availability. A body edit immediately removes the previous semantic index; reindex is required even when the old index succeeded. No worker or automatic retry is running. `pending → indexing → indexed|failed` is persisted. An interrupted process leaves a 90-second lease; the next authorized embedding operation recovers expired reservations before starting new work. Quota/busy rejection before reservation leaves the current pending/failed state unchanged. A configuration failure records a failed index while retaining the body. Retry the same authorized reindex endpoint after resolving the error; do not loop on quota errors.
+
+The `paragraph-v1` chunker walks Unicode code points in order, caps each chunk at 900 UTF-16 units/1800 UTF-8 bytes, prefers paragraph/heading boundaries in the last 15% of a candidate slice, trims chunk edges and overlaps up to 80 code points. At most 32 nonempty, zero-numbered chunks are permitted; unchunkable input fails before saving. SHA-256 hashes identify raw document bytes and each trimmed chunk. Identical body text gives identical boundaries/hashes. Only body is embedded, so metadata changes need no regeneration.
+
+Search returns:
+
+```text
+{data: {provider, model, dimensions: 768, hasEvidence, results: [
+  {documentId, chunkId, title, excerpt, score, chunkIndex, contentHash, contentVersion}
+]}}
+```
+
+Excerpts are actual bounded current chunks, and IDs/hashes/version identify their sources. `score = 1 - cosine_distance`, with a 0.15 minimum; order is distance, document UUID, chunk index, chunk UUID. Empty/irrelevant/incompatible data returns `hasEvidence: false, results: []`; this does not assert the workspace has no related fact. Query embedding failure returns an error, not fabricated results. Raw vectors are never returned. This endpoint retrieves evidence; it does not generate prose answers. Optional `/ai/ask` is deferred to Phase 7 and has no placeholder route.
+
+### Embedding configuration, compatibility and limits
+
+`EMBEDDING_PROVIDER=mock` is the independent default; it needs no key/network and works with `AI_PROVIDER=mock`. Its `mock-token-hash-v1` vectors are deterministic lexical fixtures, not production semantic quality. `EMBEDDING_PROVIDER=gemini` uses the existing private key, requires `GEMINI_FREE_TIER_CONFIRMED=true`, `GEMINI_EMBEDDING_MODEL=gemini-embedding-001` and `GEMINI_EMBEDDING_DIMENSIONS=768`. Configuration remains lazy; build and ordinary CRUD require no Gemini access. Generation provider/model and plan validation are unchanged.
+
+The official SDK sends `config: {taskType: 'RETRIEVAL_DOCUMENT'|'RETRIEVAL_QUERY', outputDimensionality: 768, abortSignal}`. Document indexing sends only that authorized body's chunks; search sends only the user's bounded query. All vectors must have exactly 768 finite, nonzero components and are manually L2-normalized. Google recommends 768 among the model's truncated dimensions; this matches the specified storage/query contract and reduces storage versus 3072. See [official embeddings guidance](https://ai.google.dev/gemini-api/docs/embeddings) and [current pricing](https://ai.google.dev/gemini-api/docs/pricing). On 2026-11-07, standard text embedding was free-tier eligible and the existing key could access version 001. The owner confirmed no billing account. No billing, paid fallback or async Batch job is enabled; the SDK's synchronous `batchEmbedContents` transport is a standard request, not the paid asynchronous Batch service.
+
+Compatibility includes provider, model, 768 dimensions, retrieval task convention, normalization version and chunker version. Search excludes incompatible rows **in SQL**. Switching to Gemini does not relabel or compare old mock vectors: POST reindex for each intended document under the new server config. It replaces that document's chunks atomically after success. Do not fabricate metadata or change dimension/model constants to reuse an old index; future contracts require reviewed code/schema changes. There is no global unscoped search or bulk rebuild job.
+
+| Safeguard                                            | Gemini | Mock  |
+| ---------------------------------------------------- | ------ | ----- |
+| Attempts per actor, rolling hour (across workspaces) | 10     | 100   |
+| Attempts per workspace, rolling 24 hours             | 30     | 500   |
+| Text inputs per actor/hour                           | 64     | 3200  |
+| Text inputs per workspace/24 hours                   | 256    | 16000 |
+
+Both success and failure consume reserved budgets; a document consumes one attempt and one text unit per chunk, a query one attempt/unit. Generation accounting is separate. One embedding operation can be in flight per workspace. Reservations and actor-wide advisory locks make these limits durable across processes. Provider deadline is 45 seconds, reservation lease 90 seconds, response cap 512 KiB, maximum one SDK HTTP attempt, and no automatic retry. These are conservative application caps, not a promise of Google's current quota.
+
+Safe errors include `EMBEDDING_NOT_CONFIGURED` (503), `EMBEDDING_REQUEST_REJECTED` (502), `EMBEDDING_UNAVAILABLE` (503), `EMBEDDING_QUOTA_EXCEEDED`/`EMBEDDING_RATE_LIMITED`/`EMBEDDING_BUSY` (429), `EMBEDDING_TIMEOUT` (504), `EMBEDDING_INVALID_RESPONSE` (502), and `INDEX_SUPERSEDED` (409) when content changes during indexing. No upstream bodies, keys or raw vectors are exposed. Missing authority remains its ordinary authorization error rather than a provider error.
+
+### Reproduce the two-workspace isolation demo
+
+Use the existing synthetic users (run `npm run auth:test-setup` only if local fixture configuration needs provisioning/refresh). In PowerShell, start the loopback app with mock embeddings:
+
+```powershell
+$env:AI_PROVIDER='mock'
+$env:EMBEDDING_PROVIDER='mock'
+npm.cmd run build
+npm.cmd run start -- --hostname 127.0.0.1
+# In a separate terminal:
+npm.cmd run test:live:phase6
+npm.cmd run test:live:phase5
+```
+
+The Phase 6 harness uses public-key sign-in for the existing two users, creates labeled workspace A/B fixtures, indexes **identical text/vectors** in both, then searches A. SQL filters to A before cosine/order/limit, so B cannot become a result even with equal similarity. It checks foreign detail/reindex/search denial, viewer read/search and mutation rejection, edits/deletes, failure/retry, a synthetic expired lease, member removal, workspace deactivation, CSRF, audits and 36 direct Data API denials. It uses no admin key for these requests and never prints fixture passwords/tokens. Only clearly labeled generated records are mutated; no unrelated cleanup. Earlier failed harness runs left additional labeled fixtures; only completed result records count as passing.
+
+For a separately authorized minimal real smoke, stop the mock server, set `EMBEDDING_PROVIDER=gemini` and the Free acknowledgement locally, keep `AI_PROVIDER=mock`, start the app, then run `npm.cmd run test:live:embeddings`. That command makes at most one short document embedding and one query embedding, stops on provider error, and records checkpoints in ignored `.local/phase6-gemini-embedding-result.json`. Do not blindly repeat it if a later assertion fails: inspect the checkpoint first. It does not use a generation model or approve any AI plan.
+
+Actual 2026-11-07 results: **62 mock-provider HTTP checks + 36 Data API denials**, **90 prior-proposal mock HTTP checks + 24 Data API denials**, and separately **11 HTTP checks with exactly two real Gemini embedding calls**. The real same-workspace source scored **0.75697399634278**; both upstream responses were 200. Actual SQL independently confirmed one current indexed chunk, 768 dimensions, norm 0.999999997082668 and two succeeded attempts. Mock injected quota failure and expired-lease fixtures do not claim observed Gemini outages. Normal unit/integration suites make zero Gemini calls. Safe live evidence stays ignored under `.local/`; no credentials or vectors are committed.
 
 ## Authenticate and provision synthetic users
 
