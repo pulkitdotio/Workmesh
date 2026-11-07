@@ -7,6 +7,52 @@ import { describeError } from "@/lib/api/errors";
 afterEach(() => vi.unstubAllGlobals());
 const vector = () => Array.from({ length: 768 }, (_, i) => i + 1);
 describe("real embedding SDK protocol over offline HTTP", () => {
+  it.each(["network", "abort", "bodyTimeout", "oversize"])(
+    "bounds and redacts %s transport failures",
+    async (mode) => {
+      const fetch = vi.fn();
+      if (mode === "network")
+        fetch.mockRejectedValue(
+          new TypeError("private endpoint", { cause: { code: "ENOTFOUND" } }),
+        );
+      else if (mode === "abort")
+        fetch.mockRejectedValue(
+          new DOMException("private details", "AbortError"),
+        );
+      else if (mode === "bodyTimeout")
+        fetch.mockResolvedValue(
+          new Response(
+            new ReadableStream({
+              start(controller) {
+                controller.error(
+                  new DOMException("private details", "TimeoutError"),
+                );
+              },
+            }),
+          ),
+        );
+      else fetch.mockResolvedValue(new Response("x".repeat(524289)));
+      vi.stubGlobal("fetch", fetch);
+      const report = vi.fn(),
+        provider = new GeminiEmbeddingProvider(
+          "synthetic-secret",
+          "gemini-embedding-001",
+          report,
+        );
+      await expect(
+        embedBounded(provider, ["query"], "RETRIEVAL_QUERY"),
+      ).rejects.toMatchObject({
+        code:
+          mode === "oversize"
+            ? "EMBEDDING_INVALID_RESPONSE"
+            : mode === "network"
+              ? "EMBEDDING_UNAVAILABLE"
+              : "EMBEDDING_TIMEOUT",
+      });
+      expect(fetch).toHaveBeenCalledTimes(1);
+      expect(JSON.stringify(report.mock.calls)).not.toContain("private");
+    },
+  );
   it("has lazy independent provider configuration with fixed model/dimensions", () => {
     expect(getEmbeddingConfig({ AI_PROVIDER: "gemini" })).toEqual({
       provider: "mock",
