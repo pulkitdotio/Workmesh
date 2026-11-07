@@ -1,4 +1,44 @@
 const errors = {
+  DOCUMENT_LIMIT_EXCEEDED: {
+    status: 422,
+    message: "The workspace document limit has been reached.",
+  },
+  INDEX_SUPERSEDED: {
+    status: 409,
+    message: "The document changed during indexing. Retry its current version.",
+  },
+  EMBEDDING_NOT_CONFIGURED: {
+    status: 503,
+    message: "Embeddings are not configured for verified free-tier use.",
+  },
+  EMBEDDING_REQUEST_REJECTED: {
+    status: 502,
+    message: "The embedding provider rejected the request.",
+  },
+  EMBEDDING_UNAVAILABLE: {
+    status: 503,
+    message: "The embedding provider is temporarily unavailable.",
+  },
+  EMBEDDING_QUOTA_EXCEEDED: {
+    status: 429,
+    message: "The embedding provider quota is exhausted. Try again later.",
+  },
+  EMBEDDING_RATE_LIMITED: {
+    status: 429,
+    message: "The embedding budget has been reached. Try again later.",
+  },
+  EMBEDDING_BUSY: {
+    status: 429,
+    message: "This workspace already has an embedding operation in progress.",
+  },
+  EMBEDDING_TIMEOUT: {
+    status: 504,
+    message: "The embedding operation timed out. Try again later.",
+  },
+  EMBEDDING_INVALID_RESPONSE: {
+    status: 502,
+    message: "The embedding provider returned invalid vectors.",
+  },
   INVALID_REQUEST: { status: 400, message: "The request is invalid." },
   REQUEST_TIMEOUT: { status: 408, message: "The request body timed out." },
   UNAUTHENTICATED: {

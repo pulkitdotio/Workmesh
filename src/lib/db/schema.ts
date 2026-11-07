@@ -1,6 +1,7 @@
 import { sql } from "drizzle-orm";
 import {
   check,
+  vector,
   foreignKey,
   index,
   integer,
@@ -13,6 +14,229 @@ import {
   varchar,
 } from "drizzle-orm/pg-core";
 import { authUsers } from "drizzle-orm/supabase";
+
+export const embeddingAttempts = pgTable(
+  "embedding_attempts",
+  {
+    id: uuid("id").defaultRandom().primaryKey(),
+    workspaceId: uuid("workspace_id")
+      .notNull()
+      .references(() => workspaces.id, { onDelete: "restrict" }),
+    actorUserId: uuid("actor_user_id")
+      .notNull()
+      .references(() => profiles.userId, { onDelete: "restrict" }),
+    kind: text("kind", { enum: ["index", "search"] }).notNull(),
+    documentId: uuid("document_id"),
+    contentVersion: integer("content_version"),
+    contentHash: varchar("content_hash", { length: 64 }),
+    provider: text("provider", { enum: ["mock", "gemini"] }).notNull(),
+    model: varchar("model", { length: 120 }).notNull(),
+    space: varchar("space", { length: 200 }).notNull(),
+    units: integer("units").notNull(),
+    status: text("status", {
+      enum: ["reserved", "succeeded", "failed"],
+    }).notNull(),
+    createdAt: timestamp("created_at", { withTimezone: true, mode: "date" })
+      .notNull()
+      .defaultNow(),
+    expiresAt: timestamp("expires_at", {
+      withTimezone: true,
+      mode: "date",
+    }).notNull(),
+    finishedAt: timestamp("finished_at", { withTimezone: true, mode: "date" }),
+    errorCode: varchar("error_code", { length: 64 }),
+  },
+  (t) => [
+    uniqueIndex("embedding_workspace_id_unique").on(t.workspaceId, t.id),
+    uniqueIndex("embedding_one_reserved_workspace_idx")
+      .on(t.workspaceId)
+      .where(sql`${t.status}='reserved'`),
+    index("embedding_workspace_created_idx").on(t.workspaceId, t.createdAt),
+    index("embedding_actor_created_idx").on(t.actorUserId, t.createdAt),
+    check(
+      "embedding_kind_valid",
+      sql`(${t.kind}='search' and ${t.documentId} is null and ${t.contentVersion} is null and ${t.contentHash} is null and ${t.units}=1) or (${t.kind}='index' and ${t.documentId} is not null and ${t.contentVersion} is not null and ${t.contentHash} is not null and ${t.contentVersion}>=1 and ${t.contentHash} ~ '^[0-9a-f]{64}$')`,
+    ),
+    check(
+      "embedding_provider_valid",
+      sql`((${t.provider}='mock' and ${t.model}='mock-token-hash-v1') or (${t.provider}='gemini' and ${t.model}='gemini-embedding-001')) and ${t.space}=${t.provider}||':'||${t.model}||':768:retrieval-v1:l2-v1'`,
+    ),
+    check("embedding_units_valid", sql`${t.units} between 1 and 32`),
+    check(
+      "embedding_lease_valid",
+      sql`${t.expiresAt}>${t.createdAt} and ${t.expiresAt}<=${t.createdAt}+interval '120 seconds'`,
+    ),
+    check(
+      "embedding_result_valid",
+      sql`(${t.status}='reserved' and ${t.finishedAt} is null and ${t.errorCode} is null) or (${t.status}='succeeded' and ${t.finishedAt} is not null and ${t.errorCode} is null) or (${t.status}='failed' and ${t.finishedAt} is not null and ${t.errorCode} is not null and ${t.errorCode} ~ '^[A-Z_]{1,64}$')`,
+    ),
+  ],
+).enableRLS();
+
+export const documents = pgTable(
+  "documents",
+  {
+    id: uuid("id").defaultRandom().primaryKey(),
+    workspaceId: uuid("workspace_id")
+      .notNull()
+      .references(() => workspaces.id, { onDelete: "restrict" }),
+    projectId: uuid("project_id"),
+    title: varchar("title", { length: 180 }).notNull(),
+    body: text("body").notNull(),
+    createdBy: uuid("created_by")
+      .notNull()
+      .references(() => profiles.userId, { onDelete: "restrict" }),
+    updatedBy: uuid("updated_by")
+      .notNull()
+      .references(() => profiles.userId, { onDelete: "restrict" }),
+    contentHash: varchar("content_hash", { length: 64 }).notNull(),
+    contentVersion: integer("content_version").notNull().default(1),
+    indexStatus: text("index_status", {
+      enum: ["pending", "indexing", "indexed", "failed"],
+    })
+      .notNull()
+      .default("pending"),
+    indexErrorCode: varchar("index_error_code", { length: 64 }),
+    indexToken: uuid("index_token"),
+    indexLeaseExpiresAt: timestamp("index_lease_expires_at", {
+      withTimezone: true,
+      mode: "date",
+    }),
+    indexedToken: uuid("indexed_token"),
+    indexProvider: text("index_provider", { enum: ["mock", "gemini"] }),
+    indexModel: varchar("index_model", { length: 120 }),
+    indexSpace: varchar("index_space", { length: 200 }),
+    chunkerVersion: varchar("chunker_version", { length: 40 }),
+    indexedChunkCount: integer("indexed_chunk_count").notNull().default(0),
+    indexedAt: timestamp("indexed_at", { withTimezone: true, mode: "date" }),
+    createdAt: timestamp("created_at", { withTimezone: true, mode: "date" })
+      .notNull()
+      .defaultNow(),
+    updatedAt: timestamp("updated_at", { withTimezone: true, mode: "date" })
+      .notNull()
+      .defaultNow(),
+  },
+  (t) => [
+    uniqueIndex("documents_workspace_id_unique").on(t.workspaceId, t.id),
+    uniqueIndex("documents_version_unique").on(
+      t.workspaceId,
+      t.id,
+      t.contentVersion,
+      t.contentHash,
+    ),
+    index("documents_workspace_id_idx").on(t.workspaceId, t.id),
+    index("documents_project_idx").on(t.workspaceId, t.projectId),
+    index("documents_creator_idx").on(t.createdBy),
+    index("documents_updater_idx").on(t.updatedBy),
+    index("documents_active_token_idx").on(t.workspaceId, t.indexToken),
+    index("documents_indexed_token_idx").on(t.workspaceId, t.indexedToken),
+    foreignKey({
+      name: "documents_project_scope_fk",
+      columns: [t.workspaceId, t.projectId],
+      foreignColumns: [projects.workspaceId, projects.id],
+    }).onDelete("restrict"),
+    foreignKey({
+      name: "documents_active_attempt_fk",
+      columns: [t.workspaceId, t.indexToken],
+      foreignColumns: [embeddingAttempts.workspaceId, embeddingAttempts.id],
+    }).onDelete("restrict"),
+    foreignKey({
+      name: "documents_indexed_attempt_fk",
+      columns: [t.workspaceId, t.indexedToken],
+      foreignColumns: [embeddingAttempts.workspaceId, embeddingAttempts.id],
+    }).onDelete("restrict"),
+    check(
+      "documents_title_valid",
+      sql`length(btrim(${t.title})) between 1 and 180`,
+    ),
+    check(
+      "documents_body_valid",
+      sql`length(btrim(${t.body})) between 1 and 20000 and octet_length(${t.body})<=40000`,
+    ),
+    check(
+      "documents_hash_valid",
+      sql`${t.contentHash}=encode(sha256(convert_to(${t.body},'UTF8')),'hex') and ${t.contentVersion}>=1`,
+    ),
+    check(
+      "documents_index_profile_valid",
+      sql`(${t.indexProvider} is null and ${t.indexModel} is null and ${t.indexSpace} is null and ${t.chunkerVersion} is null) or (${t.indexProvider} is not null and ${t.indexModel} is not null and ${t.indexSpace} is not null and ${t.chunkerVersion} is not null and ((${t.indexProvider}='mock' and ${t.indexModel}='mock-token-hash-v1') or (${t.indexProvider}='gemini' and ${t.indexModel}='gemini-embedding-001')) and ${t.indexSpace}=${t.indexProvider}||':'||${t.indexModel}||':768:retrieval-v1:l2-v1' and ${t.chunkerVersion}='paragraph-v1')`,
+    ),
+    check(
+      "documents_index_state_valid",
+      sql`
+    (${t.indexStatus}='pending' and ${t.indexErrorCode} is null and ${t.indexToken} is null and ${t.indexLeaseExpiresAt} is null and ${t.indexedToken} is null and ${t.indexedAt} is null and ${t.indexedChunkCount}=0 and ${t.indexProvider} is null) or
+    (${t.indexStatus}='indexing' and ${t.indexErrorCode} is null and ${t.indexToken} is not null and ${t.indexLeaseExpiresAt} is not null and ${t.indexedToken} is null and ${t.indexedAt} is null and ${t.indexedChunkCount}=0 and ${t.indexProvider} is not null) or
+    (${t.indexStatus}='indexed' and ${t.indexErrorCode} is null and ${t.indexToken} is null and ${t.indexLeaseExpiresAt} is null and ${t.indexedToken} is not null and ${t.indexedAt} is not null and ${t.indexedChunkCount} between 1 and 32 and ${t.indexProvider} is not null) or
+    (${t.indexStatus}='failed' and ${t.indexErrorCode} is not null and ${t.indexErrorCode} ~ '^[A-Z_]{1,64}$' and ${t.indexToken} is null and ${t.indexLeaseExpiresAt} is null and ${t.indexedToken} is null and ${t.indexedAt} is null and ${t.indexedChunkCount}=0)`,
+    ),
+  ],
+).enableRLS();
+
+export const documentChunks = pgTable(
+  "document_chunks",
+  {
+    id: uuid("id").defaultRandom().primaryKey(),
+    workspaceId: uuid("workspace_id").notNull(),
+    documentId: uuid("document_id").notNull(),
+    documentVersion: integer("document_version").notNull(),
+    documentHash: varchar("document_hash", { length: 64 }).notNull(),
+    indexId: uuid("index_id").notNull(),
+    chunkIndex: integer("chunk_index").notNull(),
+    chunkText: text("chunk_text").notNull(),
+    contentHash: varchar("content_hash", { length: 64 }).notNull(),
+    embedding: vector("embedding", { dimensions: 768 }).notNull(),
+    embeddingProvider: text("embedding_provider", {
+      enum: ["mock", "gemini"],
+    }).notNull(),
+    embeddingModel: varchar("embedding_model", { length: 120 }).notNull(),
+    embeddingSpace: varchar("embedding_space", { length: 200 }).notNull(),
+    dimensions: integer("dimensions").notNull().default(768),
+    chunkerVersion: varchar("chunker_version", { length: 40 }).notNull(),
+    createdAt: timestamp("created_at", { withTimezone: true, mode: "date" })
+      .notNull()
+      .defaultNow(),
+  },
+  (t) => [
+    foreignKey({
+      name: "chunks_document_version_fk",
+      columns: [t.workspaceId, t.documentId, t.documentVersion, t.documentHash],
+      foreignColumns: [
+        documents.workspaceId,
+        documents.id,
+        documents.contentVersion,
+        documents.contentHash,
+      ],
+    }).onDelete("cascade"),
+    foreignKey({
+      name: "chunks_attempt_scope_fk",
+      columns: [t.workspaceId, t.indexId],
+      foreignColumns: [embeddingAttempts.workspaceId, embeddingAttempts.id],
+    }).onDelete("restrict"),
+    uniqueIndex("chunks_version_index_unique").on(
+      t.documentId,
+      t.documentVersion,
+      t.chunkIndex,
+    ),
+    index("chunks_workspace_document_idx").on(t.workspaceId, t.documentId),
+    index("chunks_attempt_idx").on(t.workspaceId, t.indexId),
+    check(
+      "chunks_text_valid",
+      sql`length(btrim(${t.chunkText})) between 1 and 900 and octet_length(${t.chunkText})<=1800 and ${t.chunkIndex} between 0 and 31`,
+    ),
+    check(
+      "chunks_hash_valid",
+      sql`${t.contentHash}=encode(sha256(convert_to(${t.chunkText},'UTF8')),'hex')`,
+    ),
+    check(
+      "chunks_vector_valid",
+      sql`${t.dimensions}=768 and extensions.vector_dims(${t.embedding})=768 and extensions.vector_norm(${t.embedding}) between 0.999 and 1.001`,
+    ),
+    check(
+      "chunks_profile_valid",
+      sql`((${t.embeddingProvider}='mock' and ${t.embeddingModel}='mock-token-hash-v1') or (${t.embeddingProvider}='gemini' and ${t.embeddingModel}='gemini-embedding-001')) and ${t.embeddingSpace}=${t.embeddingProvider}||':'||${t.embeddingModel}||':768:retrieval-v1:l2-v1' and ${t.chunkerVersion}='paragraph-v1'`,
+    ),
+  ],
+).enableRLS();
 
 const timestamps = () => ({
   createdAt: timestamp("created_at", { withTimezone: true, mode: "date" })

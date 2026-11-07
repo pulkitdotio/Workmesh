@@ -1,6 +1,6 @@
 # AI Work OS
 
-A backend-first, multi-tenant team workspace being built one phase at a time. **Phase 5 is complete:** real Gemini generation creates a strictly validated pending proposal, and explicit human approval applies work atomically and idempotently. Live Gemini and mock/security workflows passed. See [PROGRESS.md](docs/PROGRESS.md). No designed frontend exists.
+A backend-first, multi-tenant team workspace being built one phase at a time. **Phase 5 is complete; Phase 6 is in progress:** real Gemini generation creates a strictly validated pending proposal, and explicit human approval applies work atomically and idempotently. Live Gemini and mock/security workflows passed. See [PROGRESS.md](docs/PROGRESS.md). No designed frontend exists.
 
 ## Stack and prerequisites
 
@@ -116,4 +116,4 @@ Edges mean prerequisite → dependent. Completion requires all direct prerequisi
 
 Plan generation stores only pending review data. Explicit Admin/Owner approval creates one project, todo tasks and validated edges atomically with audits and a stable resource mapping. Repeated/concurrent approval cannot apply twice. No transaction is held over provider HTTP; current authority is rechecked after generation. See [API usage](docs/API_USAGE.md#phase-5-ai-plan-proposals) for limits, lifecycle and an end-to-end demonstration.
 
-Read the root specifications and [progress evidence](docs/PROGRESS.md) for verification status. Phase 5 gates pass; stop here. Phase 6 (documents/pgvector/RAG) may be requested next and has not been started. Embeddings, deployment and designed UI remain unimplemented.
+Read the root specifications and [progress evidence](docs/PROGRESS.md) for verification status. Phase 5 gates pass; stop here. Phase 6 document/vector persistence is implemented; indexing/search verification is in progress. Embeddings, deployment and designed UI remain unimplemented.

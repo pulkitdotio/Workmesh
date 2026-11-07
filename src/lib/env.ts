@@ -72,3 +72,25 @@ export function getAiConfig(env: Environment = process.env) {
     },
   );
 }
+
+export function getEmbeddingConfig(env: Environment = process.env) {
+  const provider = parseConfig(
+    z.enum(["mock", "gemini"]),
+    env.EMBEDDING_PROVIDER ?? "mock",
+  );
+  if (provider === "mock") return { provider } as const;
+  return parseConfig(
+    z.object({
+      provider: z.literal("gemini"),
+      apiKey: z.string().trim().min(1),
+      model: z.literal("gemini-embedding-001"),
+      dimensions: z.literal(768),
+    }),
+    {
+      provider,
+      apiKey: env.GEMINI_API_KEY,
+      model: env.GEMINI_EMBEDDING_MODEL ?? "gemini-embedding-001",
+      dimensions: Number(env.GEMINI_EMBEDDING_DIMENSIONS ?? 768),
+    },
+  );
+}

@@ -4,6 +4,7 @@ import { existsSync, mkdirSync, writeFileSync } from "node:fs";
 import { resolve, join } from "node:path";
 import { pathToFileURL } from "node:url";
 import { Client } from "pg";
+import { installTestVector } from "./lib/pgvector-test-runtime";
 
 // Optional portable runner for this Windows workspace. No runtime dependency,
 // global installation, system service, Supabase URL, or existing DB is used.
@@ -12,7 +13,7 @@ async function main() {
     throw new Error(
       "Use TEST_DATABASE_URL and test:integration on this platform; portable runner supports Windows x64.",
     );
-  const cache = resolve(".tmp/pg-tools");
+  const cache = resolve(".tmp/pg-vector-tools");
   const entry = join(
     cache,
     "node_modules/@embedded-postgres/windows-x64/dist/index.js",
@@ -29,7 +30,7 @@ async function main() {
         cache,
         "--no-save",
         "--package-lock=false",
-        "@embedded-postgres/windows-x64@17.11.0-beta.19",
+        "@embedded-postgres/windows-x64@16.15.0-beta.19",
         "--no-fund",
       ],
       { windowsHide: true, stdio: "inherit", timeout: 120000 },
@@ -41,6 +42,9 @@ async function main() {
     initdb: string;
     pg_ctl: string;
   };
+  await installTestVector(
+    join(cache, "node_modules/@embedded-postgres/windows-x64/native"),
+  );
   const root = resolve(`.tmp/postgres-test-${randomUUID()}`);
   const data = join(root, "data");
   mkdirSync(root, { recursive: true });

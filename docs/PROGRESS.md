@@ -1,5 +1,17 @@
 # Progress
 
+## Phase 6: documents, embeddings and tenant-scoped semantic retrieval
+
+Status: **IN PROGRESS** (2026-11-07). Document persistence/vector foundation verified; indexing/search/live workflows remain in this run. Phase 7 is not started.
+
+- Same Git working tree as the owner's VS Code folder, C:/Main/Code/AI-Work-OS, main; no extra worktree or editor settings. Changes are initially uncommitted and become clean at verified milestone commits.
+- Added scoped document CRUD/list metadata, strict text validation, project scope checks, content version/hash and atomic chunk invalidation. Manual indexing is the next milestone; CRUD does not call AI. Project deletion is restricted while documents reference it; unlink or delete those documents explicitly. Titles/project metadata alone preserve the index.
+- Reviewed and applied additive 0006_phase6_documents_vector.sql via the existing matching-project guarded runner. Enabled vector 0.8.2 in extensions, added documents/document_chunks/separate embedding_attempts, vector(768), composite version/tenant FKs, immutable identity/attempt triggers, indexes and default-deny privileges/RLS. Auth relation identity/prior migrations preserved. Fourteen tables and ten restricted functions verified; no public search helper.
+- Isolated Windows tests use PostgreSQL 16.15 plus checksum-pinned conda-forge pgvector 0.8.2, distributed through a channel linked by upstream pgvector. The live project remains PostgreSQL 17.11 with vector 0.8.2. No service/Docker/WSL install or production test fixture. Actual extension load, vector insertion and cosine operator verified; this is not a vector imitation. Version difference is explicit.
+- Added pure paragraph-v1 chunking (body <=20000 UTF-16 units/40000 UTF-8 bytes; <=32 chunks, <=900 units/1800 bytes each; up to 80 Unicode code points overlap; nearby paragraph/heading breaks), SHA-256 body/chunk hashes and Unicode/binary validation. Embeddings are independently lazy-configured (default mock), fixed 768/model/task convention and normalized; deterministic mock is only a lexical test fixture.
+- First milestone checks: **407 offline units/21 files**, **165 real PostgreSQL/pgvector cases/six files**, zero-warning lint and typecheck passed. Prior Phase 1–5 cases retained. Real SDK protocol tests verify one bounded synchronous request, RETRIEVAL_DOCUMENT/QUERY, outputDimensionality 768 and normalization. No live Gemini embedding called yet. Current official docs/pricing confirm embedding-001 availability/free standard text embedding; no model switch or billing change.
+- Optional /ai/ask is deferred to Phase 7: this run prioritizes correct bounded retrieval, concurrency and isolation, and limits live AI verification to a tiny embedding workflow. No placeholder answer-generation endpoint is claimed.
+
 ## Phase 5: Gemini provider and human-approved planning
 
 Status: **PASS — Phase 5 complete** (2026-11-06). Real Gemini generation, strict validation, pending-only persistence and all existing approval/security gates are verified. Phase 6 is not started.

@@ -21,7 +21,8 @@ export type DiagnosticLabel =
   | "response_limit"
   | "response_json"
   | "response_format"
-  | "plan_schema";
+  | "plan_schema"
+  | "embedding_vector";
 const categories = [
   "INVALID_ARGUMENT",
   "FAILED_PRECONDITION",

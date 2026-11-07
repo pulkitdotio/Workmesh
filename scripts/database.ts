@@ -21,8 +21,35 @@ const tables = [
   "task_dependencies",
   "plan_proposals",
   "ai_generation_attempts",
+  "documents",
+  "document_chunks",
+  "embedding_attempts",
 ];
 const requiredConstraints = [
+  "documents_workspace_id_workspaces_id_fk",
+  "documents_created_by_profiles_user_id_fk",
+  "documents_updated_by_profiles_user_id_fk",
+  "documents_project_scope_fk",
+  "documents_active_attempt_fk",
+  "documents_indexed_attempt_fk",
+  "documents_title_valid",
+  "documents_body_valid",
+  "documents_hash_valid",
+  "documents_index_profile_valid",
+  "documents_index_state_valid",
+  "chunks_document_version_fk",
+  "chunks_attempt_scope_fk",
+  "chunks_text_valid",
+  "chunks_hash_valid",
+  "chunks_vector_valid",
+  "chunks_profile_valid",
+  "embedding_attempts_workspace_id_workspaces_id_fk",
+  "embedding_attempts_actor_user_id_profiles_user_id_fk",
+  "embedding_kind_valid",
+  "embedding_provider_valid",
+  "embedding_units_valid",
+  "embedding_lease_valid",
+  "embedding_result_valid",
   "profiles_user_id_users_id_fk",
   "memberships_role_valid",
   "workspaces_owner_required",
@@ -76,6 +103,21 @@ const requiredConstraints = [
   "generation_result_valid",
 ];
 const requiredIndexes = [
+  "embedding_workspace_id_unique",
+  "embedding_one_reserved_workspace_idx",
+  "embedding_workspace_created_idx",
+  "embedding_actor_created_idx",
+  "documents_workspace_id_unique",
+  "documents_version_unique",
+  "documents_workspace_id_idx",
+  "documents_project_idx",
+  "documents_creator_idx",
+  "documents_updater_idx",
+  "documents_active_token_idx",
+  "documents_indexed_token_idx",
+  "chunks_version_index_unique",
+  "chunks_workspace_document_idx",
+  "chunks_attempt_idx",
   "memberships_workspace_user_unique",
   "memberships_one_owner_unique",
   "memberships_user_workspace_idx",
@@ -226,10 +268,22 @@ async function main() {
             "ai_dependency_identity",
             "ai_proposal_identity",
             "ai_generation_identity",
+            "ai_document_identity",
+            "ai_embedding_identity",
           ],
         ],
       );
+      const vector = await client.query(
+        "select e.extversion,n.nspname from pg_extension e join pg_namespace n on n.oid=e.extnamespace where e.extname='vector'",
+      );
+      const vectorColumn = await client.query(
+        "select a.atttypmod,t.typname,n.nspname from pg_attribute a join pg_type t on t.oid=a.atttypid join pg_namespace n on n.oid=t.typnamespace where a.attrelid='public.document_chunks'::regclass and a.attname='embedding'",
+      );
       const safe =
+        vector.rows[0]?.nspname === "extensions" &&
+        vectorColumn.rows[0]?.atttypmod === 768 &&
+        vectorColumn.rows[0]?.typname === "vector" &&
+        vectorColumn.rows[0]?.nspname === "extensions" &&
         states.rowCount === tables.length &&
         states.rows.every(
           (r) =>
@@ -240,14 +294,14 @@ async function main() {
         ) &&
         constraints.rowCount === requiredConstraints.length &&
         indexes.rowCount === requiredIndexes.length &&
-        functions.rowCount === 8 &&
+        functions.rowCount === 10 &&
         functions.rows.every((r) => !r.anon_access && !r.authenticated_access);
       if (!safe)
         throw new ConnectionConfigError(
           "Database verification failed: expected constraints, indexes, RLS, or effective role privileges differ. No private values displayed.",
         );
       console.log(
-        "Verified eleven tables, required constraints/indexes, RLS default deny, and effective anon/authenticated table/function privileges.",
+        "Verified fourteen tables, vector(768) in extensions, required constraints/indexes, RLS default deny, and effective anon/authenticated table/function privileges.",
       );
     }
   } finally {
