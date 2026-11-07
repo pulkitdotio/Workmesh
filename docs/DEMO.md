@@ -1,4 +1,4 @@
-# Reproduce the Phase 7 backend demo
+# Reproduce the backend acceptance demo
 
 This is an API-level portfolio demonstration, with no designed UI, deployment, Redis or worker. It uses two existing synthetic Supabase Auth identities and two clearly labeled workspaces: Alpha is owned by User A, with User B as Viewer; Foreign (Workspace C) is owned by User B. Workspace membership does not permit using another workspace's resource IDs in its URLs.
 
@@ -54,7 +54,7 @@ Every costly demo request sends `X-AI-Require-Mock: true`. The server rejects re
 
 ## Results and reproduction costs
 
-The first full production-build demo passed **59 HTTP checks plus 12 direct Data API denials**, including actual previously issued expired-token provenance and a dedicated signed-out public-key session. The second seed reused its fixture IDs and application mapping. Separately, **21 live response bodies** passed OpenAPI validation. Later final-run evidence and exact counts are recorded in [PROGRESS.md](PROGRESS.md); safe local results are `.local/phase7-demo-result.json` and `.local/phase7-api-contract-result.json`.
+Historical Phase 7 demo passed59 HTTP/12 Data API checks. The **Phase 8 final production-build run passed64 actual HTTP checks (all64 OpenAPI-validated) plus 12 Data API denials**, including genuine expired-token provenance and signed-out rejection on all seven sensitive AI operations. Repeated seeds reused fixture IDs/application mapping (11 HTTP per reuse); a separate rerun of the Phase 5 live workflow freshly observed zero work before first approval. Separately21actual response bodies passed OpenAPI validation. Exact final evidence is in [PROGRESS.md](PROGRESS.md)/[ACCEPTANCE.md](ACCEPTANCE.md); existing safe filenames remain `.local/phase7-demo-result.json` and `.local/phase7-api-contract-result.json`.
 
 Normal unit, isolated SQL, seeding and mandatory live demo use zero Gemini calls. Real Supabase Auth/database network access is required for the live demo, so its duration includes network latency. Application budgets persist across scripts: mock generation is limited to 20 attempts per actor/hour and 50/workspace/day; repeated demos do not bypass those limits. The script retains synthetic history instead of cleaning usage rows to evade limits.
 
@@ -64,4 +64,4 @@ The Phase 7 run separately verified **exactly one real health generation and one
 
 For a newly authorized run, first reconfirm current official model pricing, existing-key model access and the owner's no-billing state. Stop the mock server, select the verified free model explicitly via `GEMINI_MODEL`, set `AI_PROVIDER=gemini`, keep `EMBEDDING_PROVIDER=mock`, acknowledge Free locally and start the server. In a matching local test terminal run `npm.cmd run test:live:grounded`. The script checks synthetic source content, makes at most one call per new generation endpoint, records checkpoints, never retries or switches models, and refuses an automatic repeat if `.local/phase7-gemini-result.json` already exists. Do not delete that checkpoint merely to rerun. No billing setup, paid fallback, external actions or plan approval occurs.
 
-Phase 8 handoff/deployment readiness and frontend integration remain separate requested work.
+Phase 8 handoff and backend acceptance are complete; see [BACKEND_HANDOFF.md](BACKEND_HANDOFF.md). Deployment is NOT DEPLOYED and requires separate authorization/configuration checks. Frontend design/references and Phase 9 implementation also require the owner's separate request.

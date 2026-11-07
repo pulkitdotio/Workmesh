@@ -1,4 +1,4 @@
-# Database setup and verification
+﻿# Database setup and verification
 
 Phases 1–8 use the existing Supabase project. No second hosted project or paid network add-on is needed. Never commit a connection URI, password, admin key or access token. Phase 8 adds no migration: all eight existing files remain unchanged. The final verifier inspects the complete non-extension public relation/routine inventory, effective table **and column** privileges, fixed function search paths, exactly two existing restricted owner-check definers/eight invokers, validated constraints and enabled triggers. Unexpected public views/RPCs, overloads, grants or helper security drift fail closed. Actual rolled-back local PostgreSQL mutations test these checks.
 
@@ -20,7 +20,7 @@ The live mock demo independently checked 12 anonymous/JWT Data API read/write de
 
 ## Phase 6 pgvector, document versions and scoped retrieval
 
-Reviewed additive migration `drizzle/0006_phase6_documents_vector.sql` enables vector **0.8.2** in `extensions` and creates `documents`, `document_chunks` and a separate `embedding_attempts` ledger. It was generated/reviewed offline, then applied through the existing matching-Auth-project/session-pooler/TLS-verified runner. Applied SHA-256: `c026de275a35b7aabb29f00e4fa53071250eddce73a9ccee3b02b872aaa3f020`. Previously applied files and Auth relation identity remain unchanged; no reset or data replacement. Final `db:verify` reports **seven applied, zero pending migrations, fourteen protected tables**, 49 required indexes and ten restricted invoker functions.
+Reviewed additive migration `drizzle/0006_phase6_documents_vector.sql` enables vector **0.8.2** in `extensions` and creates `documents`, `document_chunks` and a separate `embedding_attempts` ledger. It was generated/reviewed offline, then applied through the existing matching-Auth-project/session-pooler/TLS-verified runner. Applied SHA-256: `c026de275a35b7aabb29f00e4fa53071250eddce73a9ccee3b02b872aaa3f020`. Previously applied files and Auth relation identity remain unchanged; no reset or data replacement. Final `db:verify` reports **seven applied, zero pending migrations, fourteen protected tables**, 49 required indexes and ten restricted helpers (two existing owner definers/eight invokers).
 
 Drizzle uses its native 768-dimensional vector mapping; migration types/casts use `extensions.vector(768)` and distance uses `OPERATOR(extensions.<=>)`. The migration rejects an unexpectedly installed vector schema instead of silently relocating it or changing search_path. No public search RPC, ANN index or SECURITY DEFINER helper was introduced.
 

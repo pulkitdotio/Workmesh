@@ -1,4 +1,6 @@
-# API and Auth usage — Phases 1–7
+# API and Auth usage — Phases 1–8
+
+Current integration/sign-off: [BACKEND_HANDOFF.md](BACKEND_HANDOFF.md), [ACCEPTANCE.md](ACCEPTANCE.md). Phase8 adds no endpoint: all45 operations remain implemented. Seven sensitive operations now require live sessions (generation, approve, reject, reindex, search, summary, ask), and provider-backed calls reverify identity before publication/results. Ordinary CRUD retains trusted Supabase JWT-until-expiry semantics; current membership is always enforced. Production SSR writes set Secure. Historical phase verification snapshots below are retained; the handoff/progress record is authoritative for current status. Deployment: NOT DEPLOYED.
 
 ## Phase 7 grounded health and document answers
 
@@ -9,7 +11,7 @@ The importable [OpenAPI 3.1 specification](openapi.yaml) covers **all 28 impleme
 | `POST /api/workspaces/:workspaceId/projects/:projectId/ai-summary` | Viewer+    | Exact `{}`                                                                 | Bounded explanation of current deterministic task-risk facts.                                                  |
 | `POST /api/workspaces/:workspaceId/ai/ask`                         | Viewer+    | `{query,limit?}`; 1–500 UTF-16 units/1800 UTF-8 bytes, limit 1–5 default 5 | Reuses Phase 6 query embedding/scoped search and returns exact attributed source quotations/current citations. |
 
-Both routes use verified Supabase Auth, current active-workspace membership and nested scope. Cookie POSTs require the existing same-origin CSRF check. These potentially long-running AI reads additionally verify that the **verified** JWT's session_id still exists in `auth.sessions`, belongs to the verified user and has not expired, before and after generation. Cookie tokens are reverified after supported SSR session retrieval; unverified decoded claims never authorize a request. Missing/invalid/expired/signed-out identity returns 401, nonmember/inactive/nested mismatch 404. Ordinary earlier endpoints preserve their established Supabase Auth/JWT-expiry contract; no global session setting is changed.
+Both routes use verified Supabase Auth, current active-workspace membership and nested scope. Cookie POSTs require the existing same-origin CSRF check. These potentially long-running AI reads verify that the **verified** JWT's session_id still exists in `auth.sessions`, belongs to the verified user and has not expired, before and after generation. Cookie tokens are reverified after supported SSR session retrieval; unverified decoded claims never authorize a request. Missing/invalid/expired/signed-out identity returns401, nonmember/inactive/nested mismatch404. Phase8 extends strict live-session checks to planning/indexing/search and human decisions; ordinary CRUD preserves its established JWT-expiry contract. No global session setting changes.
 
 ### Health facts and deterministic fallback
 
