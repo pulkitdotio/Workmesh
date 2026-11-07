@@ -4,27 +4,15 @@ import { drizzle } from "drizzle-orm/node-postgres";
 import { migrate } from "drizzle-orm/node-postgres/migrator";
 import { readMigrationFiles } from "drizzle-orm/migrator";
 import {
+  applicationTables as tables,
+  inspectPublicSecurity,
+} from "./lib/database-security";
+import {
   connectionOptions,
   ConnectionConfigError,
   migrationTarget,
 } from "../src/lib/db/connection";
 
-const tables = [
-  "profiles",
-  "workspaces",
-  "workspace_memberships",
-  "audit_events",
-  "workspace_invitations",
-  "projects",
-  "tasks",
-  "task_comments",
-  "task_dependencies",
-  "plan_proposals",
-  "ai_generation_attempts",
-  "documents",
-  "document_chunks",
-  "embedding_attempts",
-];
 const requiredConstraints = [
   "documents_workspace_id_workspaces_id_fk",
   "documents_created_by_profiles_user_id_fk",
@@ -241,13 +229,8 @@ async function main() {
       );
     }
     if (command === "verify" || command === "migrate") {
-      const states = await client.query(
-        `select c.relname, c.relrowsecurity,
-        exists(select 1 from pg_policies p where p.schemaname='public' and p.tablename=c.relname) as has_policy,
-        has_table_privilege('anon', c.oid, 'SELECT,INSERT,UPDATE,DELETE,TRUNCATE,REFERENCES,TRIGGER') as anon_access,
-        has_table_privilege('authenticated', c.oid, 'SELECT,INSERT,UPDATE,DELETE,TRUNCATE,REFERENCES,TRIGGER') as authenticated_access
-        from pg_class c join pg_namespace n on n.oid=c.relnamespace where n.nspname='public' and c.relname=any($1::text[])`,
-        [tables],
+      const publicSecurity = await inspectPublicSecurity((query) =>
+        client.query(query),
       );
       const constraints = await client.query(
         "select conname from pg_constraint where connamespace='public'::regnamespace and conname=any($1::text[])",
@@ -256,23 +239,6 @@ async function main() {
       const indexes = await client.query(
         "select indexname from pg_indexes where schemaname='public' and indexname=any($1::text[])",
         [requiredIndexes],
-      );
-      const functions = await client.query(
-        "select p.proname, has_function_privilege('anon',p.oid,'EXECUTE') as anon_access, has_function_privilege('authenticated',p.oid,'EXECUTE') as authenticated_access from pg_proc p join pg_namespace n on n.oid=p.pronamespace where n.nspname='public' and p.proname=any($1::text[])",
-        [
-          [
-            "ai_work_assert_owner",
-            "ai_work_check_owner",
-            "ai_work_immutable_identity",
-            "ai_work_invitation_identity",
-            "ai_work_item_identity",
-            "ai_dependency_identity",
-            "ai_proposal_identity",
-            "ai_generation_identity",
-            "ai_document_identity",
-            "ai_embedding_identity",
-          ],
-        ],
       );
       const vector = await client.query(
         "select e.extversion,n.nspname from pg_extension e join pg_namespace n on n.oid=e.extnamespace where e.extname='vector'",
@@ -285,18 +251,9 @@ async function main() {
         vectorColumn.rows[0]?.atttypmod === 768 &&
         vectorColumn.rows[0]?.typname === "vector" &&
         vectorColumn.rows[0]?.nspname === "extensions" &&
-        states.rowCount === tables.length &&
-        states.rows.every(
-          (r) =>
-            r.relrowsecurity &&
-            !r.has_policy &&
-            !r.anon_access &&
-            !r.authenticated_access,
-        ) &&
+        publicSecurity.safe &&
         constraints.rowCount === requiredConstraints.length &&
-        indexes.rowCount === requiredIndexes.length &&
-        functions.rowCount === 10 &&
-        functions.rows.every((r) => !r.anon_access && !r.authenticated_access);
+        indexes.rowCount === requiredIndexes.length;
       if (!safe)
         throw new ConnectionConfigError(
           "Database verification failed: expected constraints, indexes, RLS, or effective role privileges differ. No private values displayed.",

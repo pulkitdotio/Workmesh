@@ -15,9 +15,14 @@ async function main() {
     throw new Error(
       "OpenAPI route/method coverage differs from implemented route handlers.",
     );
-  const source = await prettier.format(YAML.stringify(spec), {
-    parser: "yaml",
-  });
+  // Ordinary YAML clients enforce alias-expansion limits. Repeated in-memory
+  // schema objects must not turn a valid contract into an unimportable file.
+  const source = await prettier.format(
+    YAML.stringify(spec, { aliasDuplicateObjects: false }),
+    {
+      parser: "yaml",
+    },
+  );
   if (process.argv.includes("--write"))
     await writeFile("docs/openapi.yaml", source);
   else if ((await readFile("docs/openapi.yaml", "utf8")) !== source)

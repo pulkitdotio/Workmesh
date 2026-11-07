@@ -1,5 +1,16 @@
 # Progress
 
+## Phase 8: final backend acceptance and handoff
+
+Status: **IN PROGRESS** (2026-11-07). Final handoff, clean-checkout reproduction and complete acceptance record are being assembled; no backend-complete claim yet.
+
+- Security milestone: all provider-backed HTTP operations now require a live verified session before starting and after external calls; explicit approval/rejection also require live sessions. Post-provider failure cannot publish plans/chunks/results. Ordinary CRUD retains documented JWT semantics. Production SSR writes now set Secure. Workspace-first lock order, strict schemas, quotas and approval invariants are unchanged.
+- Complete non-extension public-catalog verification now detects unexpected views/routines, column grants, altered helper security/search paths, unvalidated constraints and disabled triggers. Exactly two existing restricted owner definers and eight invokers are expected. No migration/schema/privilege change.
+- OpenAPI remains 28 paths/45 operations; metadata explicitly marks seven live-session operations. Removed YAML alias expansion that exceeded ordinary parser defaults; the valid 3.1 document imports without relaxing parser safety.
+- Executed so far: 499 offline tests/28 files, 238 actual isolated PostgreSQL/pgvector tests/eight files, lint/typecheck/production build/format/API checks, live eight-migration/fourteen-table verification, zero-vulnerability npm audit. Gitleaks8.30.1 scanned 24 reachable commits/2.31MB with no leaks; an independent current-secret comparison found no private values in 392 historical blobs, 220 current files, 20 safe local outputs or 1028 actual audit rows. Values were never printed. Final scans will run before the release record.
+- Initial hardened production demo passed 64 HTTP/OpenAPI checks plus12 Data API denials and21 additional live response checks; seed repeated idempotently (11/11). Genuine signed-out JWT denied on all seven sensitive operations; genuine expired-token evidence passed. Final Secure-cookie build and historical live regressions are running. Gemini generation/embedding calls this phase: zero.
+- No public deployment, hosting-account link, secret upload, UI, worker, paid service, owner-spec/private-env change or Phase9 implementation.
+
 ## Phase 7: grounded explanations, source answers and backend demonstration
 
 Status: **PASS — Phase 7 complete** (2026-11-07). All mandatory integration, security, demo, documentation and verification gates passed. Phase 8 is not started.

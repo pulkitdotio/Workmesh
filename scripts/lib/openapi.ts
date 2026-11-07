@@ -478,7 +478,7 @@ export function buildOpenAPI() {
           (
             {
               400: "Strict input/cursor validation",
-              401: "Missing, invalid, expired or (new AI endpoints) revoked session",
+              401: "Missing, invalid, expired or (live-session AI operations) revoked session",
               403: "Current role/CSRF restriction",
               404: "Inaccessible, inactive or incorrectly nested resource",
               409: "State/graph/approval conflict or evidence superseded",
@@ -500,10 +500,19 @@ export function buildOpenAPI() {
       };
       responses[code] = { $ref: `#/components/responses/Error${code}` };
     }
+    const liveSession =
+      method === "post" &&
+      (path.endsWith("/ai-summary") ||
+        path.endsWith("/ai/ask") ||
+        path.endsWith("/ai/plan-proposals") ||
+        path.endsWith("/approve") ||
+        path.endsWith("/reject") ||
+        path.endsWith("/reindex") ||
+        path.endsWith("/search"));
     (paths[path] ??= {})[method] = {
       operationId: `${method}_${path.replace(/[^a-zA-Z0-9]+/g, "_")}`,
       summary: description,
-      description: `Minimum role: ${role}. ${role === "public" ? "Liveness only; no external service check." : "Verified Supabase identity required. Tenant-scoped routes additionally check current active workspace membership and nested scope server-side. No client role/user override."}`,
+      description: `Minimum role: ${role}. ${role === "public" ? "Liveness only; no external service check." : "Verified Supabase identity required. Tenant-scoped routes additionally check current active workspace membership and nested scope server-side. No client role/user override."}${liveSession ? " Requires a live session; external provider operations reverify identity before publishing/returning results." : ""}`,
       tags: [
         path.includes("documents") || path.endsWith("search")
           ? "Documents"
@@ -518,6 +527,7 @@ export function buildOpenAPI() {
                   : "Workspace",
       ],
       "x-minimum-role": role,
+      "x-live-session": liveSession,
       security:
         role === "public" ? [] : [{ BearerAuth: [] }, { SupabaseCookie: [] }],
       parameters,
@@ -920,9 +930,9 @@ export function buildOpenAPI() {
     openapi: "3.1.0",
     info: {
       title: "AI Work OS backend",
-      version: "0.7.0",
+      version: "0.8.0",
       description:
-        "Phases 0–7 implemented backend. No UI/deployment. Supabase bearer or SSR-cookie identity plus current workspace RBAC. Generation is bounded, metered and never mutates work; plan application requires explicit approval. Summary/answers are validated-extractive, not unrestricted prose. See API_USAGE.md and DEMO.md for lifecycle, errors, quotas and limitations.",
+        "Phases 0–8 backend. NOT DEPLOYED; no designed UI. Supabase bearer or SSR-cookie identity plus current workspace RBAC. Provider-backed operations and human plan decisions require live sessions. Generation is bounded, metered and never mutates work; plan application requires explicit approval. Summary/answers are validated-extractive. See BACKEND_HANDOFF.md for integration and acceptance evidence.",
     },
     servers: [
       {
@@ -946,7 +956,7 @@ export function buildOpenAPI() {
           in: "cookie",
           name: "sb-projectref-auth-token",
           description:
-            "Illustrative cookie name: Supabase SSR uses the configured project reference and may chunk cookies. Use the supported SSR client; cookie POST/PATCH/DELETE require same-origin Origin/Referer. New AI routes additionally verify live session/expiry before and after generation.",
+            "Illustrative cookie name: Supabase SSR uses the configured project reference and may chunk cookies. Use the supported SSR client; cookie POST/PATCH/DELETE require an exact same-origin Origin header (Referer is not a substitute). Provider-backed operations reverify live session/expiry after external calls. Human approval/rejection also require live sessions. Server cookie writes use Secure in production.",
         },
       },
       schemas,

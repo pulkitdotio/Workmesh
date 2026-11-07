@@ -1,4 +1,5 @@
 import { authenticatedRoute } from "@/lib/api/authenticated-route";
+import { authenticate } from "@/lib/auth/server";
 import { readJson } from "@/lib/api/body";
 import { searchService } from "@/modules/documents/runtime";
 import { assertMockOnly } from "@/lib/ai-mock-only";
@@ -12,6 +13,8 @@ export const POST = authenticatedRoute(
       actor,
       workspaceId,
       await readJson(request, 8192),
+      () => authenticate(request, { liveSession: true }),
     );
   },
+  { liveSession: true },
 );

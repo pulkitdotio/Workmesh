@@ -1,6 +1,7 @@
 import "server-only";
 import { and, eq, sql } from "drizzle-orm";
 import type { AuthenticatedActor } from "@/lib/auth/actor";
+import { reverifyActor, type ReverifyActor } from "@/lib/auth/reverify";
 import { ApiError } from "@/lib/api/errors";
 import { validateInput } from "@/lib/api/validation";
 import { databaseOperation } from "@/lib/db/errors";
@@ -35,6 +36,7 @@ export class IndexingService {
     actor: AuthenticatedActor,
     workspaceId: string,
     documentId: string,
+    verify?: ReverifyActor,
   ) {
     const id = validateInput(documentIdSchema, workspaceId),
       docId = validateInput(documentIdSchema, documentId);
@@ -102,9 +104,10 @@ export class IndexingService {
         chunks.map((chunk) => chunk.chunkText),
         "RETRIEVAL_DOCUMENT",
       );
+      const freshActor = await reverifyActor(actor, verify);
       return await databaseOperation(() =>
         this.workspace.withWorkspace(
-          actor,
+          freshActor,
           id,
           "write",
           async (repo, freshScope) => {

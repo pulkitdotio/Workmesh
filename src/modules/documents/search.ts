@@ -1,6 +1,7 @@
 import "server-only";
 import { sql } from "drizzle-orm";
 import type { AuthenticatedActor } from "@/lib/auth/actor";
+import { reverifyActor, type ReverifyActor } from "@/lib/auth/reverify";
 import { ApiError } from "@/lib/api/errors";
 import { validateInput } from "@/lib/api/validation";
 import { databaseOperation } from "@/lib/db/errors";
@@ -18,7 +19,12 @@ export class SearchService {
     private readonly workspace: WorkspaceRepository,
     private readonly providerFactory: () => EmbeddingProvider = createEmbeddingProvider,
   ) {}
-  async search(actor: AuthenticatedActor, workspaceId: string, input: unknown) {
+  async search(
+    actor: AuthenticatedActor,
+    workspaceId: string,
+    input: unknown,
+    verify?: ReverifyActor,
+  ) {
     const id = validateInput(documentIdSchema, workspaceId),
       values = validateInput(searchSchema, input);
     const prepared = await databaseOperation(() =>
@@ -40,9 +46,10 @@ export class SearchService {
         [values.query],
         "RETRIEVAL_QUERY",
       );
+      const freshActor = await reverifyActor(actor, verify);
       return await databaseOperation(() =>
         this.workspace.withWorkspace(
-          actor,
+          freshActor,
           id,
           "read",
           async (repo, freshScope) => {

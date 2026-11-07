@@ -1,6 +1,8 @@
 # Database setup and verification
 
-Phases 1–7 use the existing Supabase project. No second hosted project or paid network add-on is needed. Never commit a connection URI, password, admin key or access token.
+Phases 1–8 use the existing Supabase project. No second hosted project or paid network add-on is needed. Never commit a connection URI, password, admin key or access token. Phase 8 adds no migration: all eight existing files remain unchanged. The final verifier inspects the complete non-extension public relation/routine inventory, effective table **and column** privileges, fixed function search paths, exactly two existing restricted owner-check definers/eight invokers, validated constraints and enabled triggers. Unexpected public views/RPCs, overloads, grants or helper security drift fail closed. Actual rolled-back local PostgreSQL mutations test these checks.
+
+All five provider-backed HTTP operations now check a live Supabase session before starting and after each external call, before publication/results. Explicit plan approval/rejection also require a live session. Ordinary CRUD retains the documented getUser/JWT-until-expiry guarantee. No extra Auth privileges or global session settings are introduced. See [handoff](BACKEND_HANDOFF.md) for current guarantees and [hosting assessment](DEPLOYMENT_READINESS.md) for serverless configuration; local private connection values are preserved.
 
 ## Phase 7 shared generation operations and freshness
 
@@ -107,7 +109,7 @@ On Windows x64:
 npm run test:integration:local
 ```
 
-The optional runner downloads pinned portable PostgreSQL 17.11 binaries to ignored `.tmp/pg-tools` from `@embedded-postgres/windows-x64@17.11.0-beta.19`. It starts a new loopback-only cluster on port 55432 with a random password, creates `ai_work_os_test`, runs all real integration cases and stops the server in `finally`. It installs no system service and never uses `DATABASE_URL`. Generated cluster files/logs remain ignored under `.tmp`. Keep port 55432 free. No portable PostgreSQL dependency is added to application installation or production.
+The current runner downloads pinned portable PostgreSQL **16.15** binaries to ignored `.tmp/pg-vector-tools` from `@embedded-postgres/windows-x64@16.15.0-beta.19`, plus the checksum-verified pgvector 0.8.2 distribution described above. It starts a new loopback-only cluster on port 55432 with a random password, creates `ai_work_os_test`, runs all real integration cases and stops the server in `finally`. It installs no system service and never uses `DATABASE_URL`. Generated cluster files/logs remain ignored under `.tmp`. Keep port 55432 free. No portable PostgreSQL dependency is added to application installation or production. The historical pre-vector runner used PG17; the current local/live major-version difference is explicit.
 
 Alternatively, provision a dedicated local database yourself and put this placeholder-shaped setting in ignored `.env.test.local`:
 

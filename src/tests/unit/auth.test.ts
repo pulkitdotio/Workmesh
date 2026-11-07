@@ -37,6 +37,23 @@ beforeEach(() => {
 afterEach(() => vi.unstubAllEnvs());
 
 describe("verified identity boundary (SDK mocked; no claim of live Auth)", () => {
+  it.each([
+    ["production", true],
+    ["development", false],
+  ] as const)(
+    "sets Secure on SSR writes in %s",
+    async (environment, secure) => {
+      vi.stubEnv("NODE_ENV", environment);
+      await authenticate(
+        new Request("http://localhost/api/me", {
+          headers: { Cookie: "sb-example-auth-token=synthetic" },
+        }),
+      );
+      expect(
+        vi.mocked(createServerClient).mock.calls.at(-1)?.[2],
+      ).toMatchObject({ cookieOptions: { secure } });
+    },
+  );
   it("rejects missing credentials before configuring an external client", async () => {
     await expect(
       authenticate(new Request("http://localhost/api/me")),

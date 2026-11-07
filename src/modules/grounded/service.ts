@@ -2,6 +2,10 @@ import "server-only";
 import { and, asc, eq, sql } from "drizzle-orm";
 import { tasks } from "@/lib/db/schema";
 import type { AuthenticatedActor } from "@/lib/auth/actor";
+import {
+  reverifyActor as reverified,
+  type ReverifyActor as Reverify,
+} from "@/lib/auth/reverify";
 import { ApiError } from "@/lib/api/errors";
 import { validateInput } from "@/lib/api/validation";
 import { databaseOperation } from "@/lib/db/errors";
@@ -19,13 +23,7 @@ import { embeddingSpace } from "@/modules/embeddings/provider";
 import { createGroundedProvider } from "./provider";
 import { boundedContext, healthFacts, validateSelections } from "./grounding";
 import { askSchema, summarySchema, idsSchema } from "./schemas";
-type Reverify = () => Promise<AuthenticatedActor>;
 type Retrieval = Awaited<ReturnType<SearchService["search"]>>;
-async function reverified(actor: AuthenticatedActor, verify?: Reverify) {
-  const fresh = verify ? await verify() : actor;
-  if (fresh.userId !== actor.userId) throw new ApiError("UNAUTHENTICATED");
-  return fresh;
-}
 export class GroundedService {
   constructor(
     private readonly workspace: WorkspaceRepository,
@@ -215,7 +213,7 @@ export class GroundedService {
   ) {
     const id = validateInput(documentIdSchema, workspaceId),
       values = validateInput(askSchema, input);
-    const retrieval = await this.search.search(actor, id, values);
+    const retrieval = await this.search.search(actor, id, values, verify);
     const evidence = retrieval.results.map((r) => ({
       id: r.chunkId,
       text: r.excerpt,

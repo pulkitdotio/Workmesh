@@ -92,7 +92,15 @@ describe("proposal HTTP contracts (mocked service boundary)", () => {
     expect(await response.json()).toEqual({
       data: { id: ids.proposalId, status: "pending", provider: "mock" },
     });
-    expect(fn).toHaveBeenCalledWith(actor, ids.workspaceId, body);
+    expect(fn).toHaveBeenCalledWith(
+      actor,
+      ids.workspaceId,
+      body,
+      expect.any(Function),
+    );
+    expect(authenticate).toHaveBeenCalledWith(expect.any(Request), {
+      liveSession: true,
+    });
   });
   it("uses a flat metadata page envelope and forwards status filters", async () => {
     const page = { data: [], pagination: { limit: 20, nextCursor: null } },

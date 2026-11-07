@@ -1,5 +1,7 @@
 import { describe, expect, it } from "vitest";
 import SwaggerParser from "@apidevtools/swagger-parser";
+import YAML from "yaml";
+import { readFileSync } from "node:fs";
 import { responseContract } from "../../../scripts/lib/api-contract";
 import {
   buildOpenAPI,
@@ -7,6 +9,11 @@ import {
   documentedOperations,
 } from "../../../scripts/lib/openapi";
 describe("OpenAPI source/route contract, no external services", () => {
+  it("imports with ordinary bounded YAML defaults, without raising alias limits", () => {
+    const parsed = YAML.parse(readFileSync("docs/openapi.yaml", "utf8"));
+    expect(Object.keys(parsed.paths)).toHaveLength(28);
+    expect(parsed.info.version).toBe("0.8.0");
+  });
   it("validates the actual 3.1 document/local refs and rejects response-shape drift", async () => {
     await SwaggerParser.validate("docs/openapi.yaml", {
       resolve: { external: false },

@@ -58,9 +58,9 @@ describe("new AI route boundaries (services/Auth mocked)", () => {
   it.each([summary, ask])(
     "fails closed when live session is revoked",
     async (handler) => {
-      vi.mocked(authenticate)
-        .mockResolvedValueOnce(actor)
-        .mockRejectedValueOnce(new ApiError("UNAUTHENTICATED"));
+      vi.mocked(authenticate).mockRejectedValueOnce(
+        new ApiError("UNAUTHENTICATED"),
+      );
       vi.mocked(groundedService).mockResolvedValue(
         {} as Awaited<ReturnType<typeof groundedService>>,
       );

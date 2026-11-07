@@ -158,7 +158,12 @@ describe("document/index/search HTTP middleware (mocked services, no network)", 
       context,
     );
     expect(response.status).toBe(200);
-    expect(fn).toHaveBeenCalledWith(actor, ids.workspaceId, ids.documentId);
+    expect(fn).toHaveBeenCalledWith(
+      actor,
+      ids.workspaceId,
+      ids.documentId,
+      expect.any(Function),
+    );
   });
   it("redacts query embedding failures instead of returning fabricated results", async () => {
     const fn = vi

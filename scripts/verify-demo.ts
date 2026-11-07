@@ -337,6 +337,16 @@ async function main() {
     401,
     "UNAUTHENTICATED",
   );
+  // All provider-backed operations and explicit plan decisions now require a
+  // live session; a signed-out, otherwise unexpired JWT must not reserve work.
+  for (const [path, body] of [
+    [`${w}/ai/plan-proposals`, { brief: "Synthetic revoked request" }],
+    [`${w}/ai/plan-proposals/${f.proposalId}/approve`, {}],
+    [`${w}/ai/plan-proposals/${f.proposalId}/reject`, {}],
+    [`${w}/search`, { query: DEMO_QUERY }],
+    [`${docPath}/reindex`, {}],
+  ] as const)
+    await request(path, revokedToken, "POST", body, 401, "UNAUTHENTICATED");
   let expiredAuth = "NOT RUN: no matching expired provenance fixture";
   const expired = process.env.TEST_EXPIRED_ACCESS_TOKEN;
   if (expired) {

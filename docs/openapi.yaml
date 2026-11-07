@@ -1,12 +1,13 @@
 openapi: 3.1.0
 info:
   title: AI Work OS backend
-  version: 0.7.0
-  description: Phases 0–7 implemented backend. No UI/deployment. Supabase bearer
-    or SSR-cookie identity plus current workspace RBAC. Generation is bounded,
-    metered and never mutates work; plan application requires explicit approval.
-    Summary/answers are validated-extractive, not unrestricted prose. See
-    API_USAGE.md and DEMO.md for lifecycle, errors, quotas and limitations.
+  version: 0.8.0
+  description: Phases 0–8 backend. NOT DEPLOYED; no designed UI. Supabase bearer
+    or SSR-cookie identity plus current workspace RBAC. Provider-backed
+    operations and human plan decisions require live sessions. Generation is
+    bounded, metered and never mutates work; plan application requires explicit
+    approval. Summary/answers are validated-extractive. See BACKEND_HANDOFF.md
+    for integration and acceptance evidence.
 servers:
   - url: http://127.0.0.1:3000
     description: Local backend; existing Supabase project configured privately
@@ -19,14 +20,15 @@ paths:
       tags:
         - Workspace
       x-minimum-role: public
+      x-live-session: false
       security: []
       parameters: []
       responses:
         "200":
           description: Successful response
           headers:
-            X-Request-Id: &a28
-              schema: &a1
+            X-Request-Id:
+              schema:
                 type: string
                 format: uuid
               description: Server-generated correlation ID.
@@ -88,6 +90,7 @@ paths:
       tags:
         - Workspace
       x-minimum-role: authenticated
+      x-live-session: false
       security:
         - BearerAuth: []
         - SupabaseCookie: []
@@ -97,7 +100,9 @@ paths:
           description: Successful response
           headers:
             X-Request-Id:
-              schema: *a1
+              schema:
+                type: string
+                format: uuid
               description: Server-generated correlation ID.
             Cache-Control:
               schema:
@@ -150,6 +155,7 @@ paths:
       tags:
         - Workspace
       x-minimum-role: authenticated
+      x-live-session: false
       security:
         - BearerAuth: []
         - SupabaseCookie: []
@@ -178,7 +184,9 @@ paths:
           description: Successful response
           headers:
             X-Request-Id:
-              schema: *a1
+              schema:
+                type: string
+                format: uuid
               description: Server-generated correlation ID.
             Cache-Control:
               schema:
@@ -205,8 +213,7 @@ paths:
                         anyOf:
                           - type: string
                             maxLength: 160
-                          - &a2
-                            type: "null"
+                          - type: "null"
                     required:
                       - limit
                       - nextCursor
@@ -251,6 +258,7 @@ paths:
       tags:
         - Workspace
       x-minimum-role: authenticated
+      x-live-session: false
       security:
         - BearerAuth: []
         - SupabaseCookie: []
@@ -275,7 +283,9 @@ paths:
           description: Successful response
           headers:
             X-Request-Id:
-              schema: *a1
+              schema:
+                type: string
+                format: uuid
               description: Server-generated correlation ID.
             Cache-Control:
               schema:
@@ -327,6 +337,7 @@ paths:
       tags:
         - Workspace
       x-minimum-role: viewer
+      x-live-session: false
       security:
         - BearerAuth: []
         - SupabaseCookie: []
@@ -334,7 +345,9 @@ paths:
         - in: path
           name: workspaceId
           required: true
-          schema: *a1
+          schema:
+            type: string
+            format: uuid
           description:
             Server validates tenant/resource scope; UUID possession is not
             authorization.
@@ -343,7 +356,9 @@ paths:
           description: Successful response
           headers:
             X-Request-Id:
-              schema: *a1
+              schema:
+                type: string
+                format: uuid
               description: Server-generated correlation ID.
             Cache-Control:
               schema:
@@ -394,6 +409,7 @@ paths:
       tags:
         - Workspace
       x-minimum-role: admin
+      x-live-session: false
       security:
         - BearerAuth: []
         - SupabaseCookie: []
@@ -401,7 +417,9 @@ paths:
         - in: path
           name: workspaceId
           required: true
-          schema: *a1
+          schema:
+            type: string
+            format: uuid
           description:
             Server validates tenant/resource scope; UUID possession is not
             authorization.
@@ -425,7 +443,9 @@ paths:
           description: Successful response
           headers:
             X-Request-Id:
-              schema: *a1
+              schema:
+                type: string
+                format: uuid
               description: Server-generated correlation ID.
             Cache-Control:
               schema:
@@ -476,6 +496,7 @@ paths:
       tags:
         - Workspace
       x-minimum-role: owner
+      x-live-session: false
       security:
         - BearerAuth: []
         - SupabaseCookie: []
@@ -483,7 +504,9 @@ paths:
         - in: path
           name: workspaceId
           required: true
-          schema: *a1
+          schema:
+            type: string
+            format: uuid
           description:
             Server validates tenant/resource scope; UUID possession is not
             authorization.
@@ -501,7 +524,9 @@ paths:
           description: Successful response
           headers:
             X-Request-Id:
-              schema: *a1
+              schema:
+                type: string
+                format: uuid
               description: Server-generated correlation ID.
             Cache-Control:
               schema:
@@ -515,8 +540,10 @@ paths:
                   data:
                     type: object
                     properties:
-                      id: *a1
-                      deletedAt: &a3
+                      id:
+                        type: string
+                        format: uuid
+                      deletedAt:
                         type: string
                         format: date-time
                     required:
@@ -562,6 +589,7 @@ paths:
       tags:
         - Workspace
       x-minimum-role: viewer
+      x-live-session: false
       security:
         - BearerAuth: []
         - SupabaseCookie: []
@@ -569,7 +597,9 @@ paths:
         - in: path
           name: workspaceId
           required: true
-          schema: *a1
+          schema:
+            type: string
+            format: uuid
           description:
             Server validates tenant/resource scope; UUID possession is not
             authorization.
@@ -597,7 +627,9 @@ paths:
           description: Successful response
           headers:
             X-Request-Id:
-              schema: *a1
+              schema:
+                type: string
+                format: uuid
               description: Server-generated correlation ID.
             Cache-Control:
               schema:
@@ -624,7 +656,7 @@ paths:
                         anyOf:
                           - type: string
                             maxLength: 160
-                          - *a2
+                          - type: "null"
                     required:
                       - limit
                       - nextCursor
@@ -669,6 +701,7 @@ paths:
       tags:
         - Workspace
       x-minimum-role: admin
+      x-live-session: false
       security:
         - BearerAuth: []
         - SupabaseCookie: []
@@ -676,14 +709,18 @@ paths:
         - in: path
           name: workspaceId
           required: true
-          schema: *a1
+          schema:
+            type: string
+            format: uuid
           description:
             Server validates tenant/resource scope; UUID possession is not
             authorization.
         - in: path
           name: userId
           required: true
-          schema: *a1
+          schema:
+            type: string
+            format: uuid
           description:
             Server validates tenant/resource scope; UUID possession is not
             authorization.
@@ -707,7 +744,9 @@ paths:
           description: Successful response
           headers:
             X-Request-Id:
-              schema: *a1
+              schema:
+                type: string
+                format: uuid
               description: Server-generated correlation ID.
             Cache-Control:
               schema:
@@ -721,7 +760,9 @@ paths:
                   data:
                     type: object
                     properties:
-                      userId: *a1
+                      userId:
+                        type: string
+                        format: uuid
                       role:
                         type: string
                         enum:
@@ -770,6 +811,7 @@ paths:
       tags:
         - Workspace
       x-minimum-role: admin
+      x-live-session: false
       security:
         - BearerAuth: []
         - SupabaseCookie: []
@@ -777,14 +819,18 @@ paths:
         - in: path
           name: workspaceId
           required: true
-          schema: *a1
+          schema:
+            type: string
+            format: uuid
           description:
             Server validates tenant/resource scope; UUID possession is not
             authorization.
         - in: path
           name: userId
           required: true
-          schema: *a1
+          schema:
+            type: string
+            format: uuid
           description:
             Server validates tenant/resource scope; UUID possession is not
             authorization.
@@ -802,7 +848,9 @@ paths:
           description: Successful response
           headers:
             X-Request-Id:
-              schema: *a1
+              schema:
+                type: string
+                format: uuid
               description: Server-generated correlation ID.
             Cache-Control:
               schema:
@@ -816,7 +864,9 @@ paths:
                   data:
                     type: object
                     properties:
-                      userId: *a1
+                      userId:
+                        type: string
+                        format: uuid
                       removed:
                         type: boolean
                         const: true
@@ -863,6 +913,7 @@ paths:
       tags:
         - Invitations
       x-minimum-role: admin
+      x-live-session: false
       security:
         - BearerAuth: []
         - SupabaseCookie: []
@@ -870,7 +921,9 @@ paths:
         - in: path
           name: workspaceId
           required: true
-          schema: *a1
+          schema:
+            type: string
+            format: uuid
           description:
             Server validates tenant/resource scope; UUID possession is not
             authorization.
@@ -898,7 +951,9 @@ paths:
           description: Successful response
           headers:
             X-Request-Id:
-              schema: *a1
+              schema:
+                type: string
+                format: uuid
               description: Server-generated correlation ID.
             Cache-Control:
               schema:
@@ -925,7 +980,7 @@ paths:
                         anyOf:
                           - type: string
                             maxLength: 160
-                          - *a2
+                          - type: "null"
                     required:
                       - limit
                       - nextCursor
@@ -969,6 +1024,7 @@ paths:
       tags:
         - Invitations
       x-minimum-role: admin
+      x-live-session: false
       security:
         - BearerAuth: []
         - SupabaseCookie: []
@@ -976,7 +1032,9 @@ paths:
         - in: path
           name: workspaceId
           required: true
-          schema: *a1
+          schema:
+            type: string
+            format: uuid
           description:
             Server validates tenant/resource scope; UUID possession is not
             authorization.
@@ -1000,7 +1058,9 @@ paths:
           description: Successful response
           headers:
             X-Request-Id:
-              schema: *a1
+              schema:
+                type: string
+                format: uuid
               description: Server-generated correlation ID.
             Cache-Control:
               schema:
@@ -1052,6 +1112,7 @@ paths:
       tags:
         - Invitations
       x-minimum-role: admin
+      x-live-session: false
       security:
         - BearerAuth: []
         - SupabaseCookie: []
@@ -1059,14 +1120,18 @@ paths:
         - in: path
           name: workspaceId
           required: true
-          schema: *a1
+          schema:
+            type: string
+            format: uuid
           description:
             Server validates tenant/resource scope; UUID possession is not
             authorization.
         - in: path
           name: invitationId
           required: true
-          schema: *a1
+          schema:
+            type: string
+            format: uuid
           description:
             Server validates tenant/resource scope; UUID possession is not
             authorization.
@@ -1084,7 +1149,9 @@ paths:
           description: Successful response
           headers:
             X-Request-Id:
-              schema: *a1
+              schema:
+                type: string
+                format: uuid
               description: Server-generated correlation ID.
             Cache-Control:
               schema:
@@ -1137,6 +1204,7 @@ paths:
       tags:
         - Invitations
       x-minimum-role: authenticated
+      x-live-session: false
       security:
         - BearerAuth: []
         - SupabaseCookie: []
@@ -1161,7 +1229,9 @@ paths:
           description: Successful response
           headers:
             X-Request-Id:
-              schema: *a1
+              schema:
+                type: string
+                format: uuid
               description: Server-generated correlation ID.
             Cache-Control:
               schema:
@@ -1213,6 +1283,7 @@ paths:
       tags:
         - Projects
       x-minimum-role: viewer
+      x-live-session: false
       security:
         - BearerAuth: []
         - SupabaseCookie: []
@@ -1220,7 +1291,9 @@ paths:
         - in: path
           name: workspaceId
           required: true
-          schema: *a1
+          schema:
+            type: string
+            format: uuid
           description:
             Server validates tenant/resource scope; UUID possession is not
             authorization.
@@ -1259,7 +1332,9 @@ paths:
           description: Successful response
           headers:
             X-Request-Id:
-              schema: *a1
+              schema:
+                type: string
+                format: uuid
               description: Server-generated correlation ID.
             Cache-Control:
               schema:
@@ -1286,7 +1361,7 @@ paths:
                         anyOf:
                           - type: string
                             maxLength: 160
-                          - *a2
+                          - type: "null"
                     required:
                       - limit
                       - nextCursor
@@ -1330,6 +1405,7 @@ paths:
       tags:
         - Projects
       x-minimum-role: member
+      x-live-session: false
       security:
         - BearerAuth: []
         - SupabaseCookie: []
@@ -1337,7 +1413,9 @@ paths:
         - in: path
           name: workspaceId
           required: true
-          schema: *a1
+          schema:
+            type: string
+            format: uuid
           description:
             Server validates tenant/resource scope; UUID possession is not
             authorization.
@@ -1361,7 +1439,9 @@ paths:
           description: Successful response
           headers:
             X-Request-Id:
-              schema: *a1
+              schema:
+                type: string
+                format: uuid
               description: Server-generated correlation ID.
             Cache-Control:
               schema:
@@ -1413,6 +1493,7 @@ paths:
       tags:
         - Projects
       x-minimum-role: viewer
+      x-live-session: false
       security:
         - BearerAuth: []
         - SupabaseCookie: []
@@ -1420,14 +1501,18 @@ paths:
         - in: path
           name: workspaceId
           required: true
-          schema: *a1
+          schema:
+            type: string
+            format: uuid
           description:
             Server validates tenant/resource scope; UUID possession is not
             authorization.
         - in: path
           name: projectId
           required: true
-          schema: *a1
+          schema:
+            type: string
+            format: uuid
           description:
             Server validates tenant/resource scope; UUID possession is not
             authorization.
@@ -1436,7 +1521,9 @@ paths:
           description: Successful response
           headers:
             X-Request-Id:
-              schema: *a1
+              schema:
+                type: string
+                format: uuid
               description: Server-generated correlation ID.
             Cache-Control:
               schema:
@@ -1487,6 +1574,7 @@ paths:
       tags:
         - Projects
       x-minimum-role: member
+      x-live-session: false
       security:
         - BearerAuth: []
         - SupabaseCookie: []
@@ -1494,14 +1582,18 @@ paths:
         - in: path
           name: workspaceId
           required: true
-          schema: *a1
+          schema:
+            type: string
+            format: uuid
           description:
             Server validates tenant/resource scope; UUID possession is not
             authorization.
         - in: path
           name: projectId
           required: true
-          schema: *a1
+          schema:
+            type: string
+            format: uuid
           description:
             Server validates tenant/resource scope; UUID possession is not
             authorization.
@@ -1525,7 +1617,9 @@ paths:
           description: Successful response
           headers:
             X-Request-Id:
-              schema: *a1
+              schema:
+                type: string
+                format: uuid
               description: Server-generated correlation ID.
             Cache-Control:
               schema:
@@ -1576,6 +1670,7 @@ paths:
       tags:
         - Projects
       x-minimum-role: admin
+      x-live-session: false
       security:
         - BearerAuth: []
         - SupabaseCookie: []
@@ -1583,14 +1678,18 @@ paths:
         - in: path
           name: workspaceId
           required: true
-          schema: *a1
+          schema:
+            type: string
+            format: uuid
           description:
             Server validates tenant/resource scope; UUID possession is not
             authorization.
         - in: path
           name: projectId
           required: true
-          schema: *a1
+          schema:
+            type: string
+            format: uuid
           description:
             Server validates tenant/resource scope; UUID possession is not
             authorization.
@@ -1608,7 +1707,9 @@ paths:
           description: Successful response
           headers:
             X-Request-Id:
-              schema: *a1
+              schema:
+                type: string
+                format: uuid
               description: Server-generated correlation ID.
             Cache-Control:
               schema:
@@ -1660,6 +1761,7 @@ paths:
       tags:
         - Tasks
       x-minimum-role: viewer
+      x-live-session: false
       security:
         - BearerAuth: []
         - SupabaseCookie: []
@@ -1667,14 +1769,18 @@ paths:
         - in: path
           name: workspaceId
           required: true
-          schema: *a1
+          schema:
+            type: string
+            format: uuid
           description:
             Server validates tenant/resource scope; UUID possession is not
             authorization.
         - in: path
           name: projectId
           required: true
-          schema: *a1
+          schema:
+            type: string
+            format: uuid
           description:
             Server validates tenant/resource scope; UUID possession is not
             authorization.
@@ -1735,7 +1841,9 @@ paths:
           description: Successful response
           headers:
             X-Request-Id:
-              schema: *a1
+              schema:
+                type: string
+                format: uuid
               description: Server-generated correlation ID.
             Cache-Control:
               schema:
@@ -1762,7 +1870,7 @@ paths:
                         anyOf:
                           - type: string
                             maxLength: 160
-                          - *a2
+                          - type: "null"
                     required:
                       - limit
                       - nextCursor
@@ -1806,6 +1914,7 @@ paths:
       tags:
         - Tasks
       x-minimum-role: member
+      x-live-session: false
       security:
         - BearerAuth: []
         - SupabaseCookie: []
@@ -1813,14 +1922,18 @@ paths:
         - in: path
           name: workspaceId
           required: true
-          schema: *a1
+          schema:
+            type: string
+            format: uuid
           description:
             Server validates tenant/resource scope; UUID possession is not
             authorization.
         - in: path
           name: projectId
           required: true
-          schema: *a1
+          schema:
+            type: string
+            format: uuid
           description:
             Server validates tenant/resource scope; UUID possession is not
             authorization.
@@ -1844,7 +1957,9 @@ paths:
           description: Successful response
           headers:
             X-Request-Id:
-              schema: *a1
+              schema:
+                type: string
+                format: uuid
               description: Server-generated correlation ID.
             Cache-Control:
               schema:
@@ -1896,6 +2011,7 @@ paths:
       tags:
         - Tasks
       x-minimum-role: viewer
+      x-live-session: false
       security:
         - BearerAuth: []
         - SupabaseCookie: []
@@ -1903,21 +2019,27 @@ paths:
         - in: path
           name: workspaceId
           required: true
-          schema: *a1
+          schema:
+            type: string
+            format: uuid
           description:
             Server validates tenant/resource scope; UUID possession is not
             authorization.
         - in: path
           name: projectId
           required: true
-          schema: *a1
+          schema:
+            type: string
+            format: uuid
           description:
             Server validates tenant/resource scope; UUID possession is not
             authorization.
         - in: path
           name: taskId
           required: true
-          schema: *a1
+          schema:
+            type: string
+            format: uuid
           description:
             Server validates tenant/resource scope; UUID possession is not
             authorization.
@@ -1926,7 +2048,9 @@ paths:
           description: Successful response
           headers:
             X-Request-Id:
-              schema: *a1
+              schema:
+                type: string
+                format: uuid
               description: Server-generated correlation ID.
             Cache-Control:
               schema:
@@ -1977,6 +2101,7 @@ paths:
       tags:
         - Tasks
       x-minimum-role: member
+      x-live-session: false
       security:
         - BearerAuth: []
         - SupabaseCookie: []
@@ -1984,21 +2109,27 @@ paths:
         - in: path
           name: workspaceId
           required: true
-          schema: *a1
+          schema:
+            type: string
+            format: uuid
           description:
             Server validates tenant/resource scope; UUID possession is not
             authorization.
         - in: path
           name: projectId
           required: true
-          schema: *a1
+          schema:
+            type: string
+            format: uuid
           description:
             Server validates tenant/resource scope; UUID possession is not
             authorization.
         - in: path
           name: taskId
           required: true
-          schema: *a1
+          schema:
+            type: string
+            format: uuid
           description:
             Server validates tenant/resource scope; UUID possession is not
             authorization.
@@ -2022,7 +2153,9 @@ paths:
           description: Successful response
           headers:
             X-Request-Id:
-              schema: *a1
+              schema:
+                type: string
+                format: uuid
               description: Server-generated correlation ID.
             Cache-Control:
               schema:
@@ -2073,6 +2206,7 @@ paths:
       tags:
         - Tasks
       x-minimum-role: member
+      x-live-session: false
       security:
         - BearerAuth: []
         - SupabaseCookie: []
@@ -2080,21 +2214,27 @@ paths:
         - in: path
           name: workspaceId
           required: true
-          schema: *a1
+          schema:
+            type: string
+            format: uuid
           description:
             Server validates tenant/resource scope; UUID possession is not
             authorization.
         - in: path
           name: projectId
           required: true
-          schema: *a1
+          schema:
+            type: string
+            format: uuid
           description:
             Server validates tenant/resource scope; UUID possession is not
             authorization.
         - in: path
           name: taskId
           required: true
-          schema: *a1
+          schema:
+            type: string
+            format: uuid
           description:
             Server validates tenant/resource scope; UUID possession is not
             authorization.
@@ -2112,7 +2252,9 @@ paths:
           description: Successful response
           headers:
             X-Request-Id:
-              schema: *a1
+              schema:
+                type: string
+                format: uuid
               description: Server-generated correlation ID.
             Cache-Control:
               schema:
@@ -2164,6 +2306,7 @@ paths:
       tags:
         - Tasks
       x-minimum-role: viewer
+      x-live-session: false
       security:
         - BearerAuth: []
         - SupabaseCookie: []
@@ -2171,21 +2314,27 @@ paths:
         - in: path
           name: workspaceId
           required: true
-          schema: *a1
+          schema:
+            type: string
+            format: uuid
           description:
             Server validates tenant/resource scope; UUID possession is not
             authorization.
         - in: path
           name: projectId
           required: true
-          schema: *a1
+          schema:
+            type: string
+            format: uuid
           description:
             Server validates tenant/resource scope; UUID possession is not
             authorization.
         - in: path
           name: taskId
           required: true
-          schema: *a1
+          schema:
+            type: string
+            format: uuid
           description:
             Server validates tenant/resource scope; UUID possession is not
             authorization.
@@ -2214,7 +2363,9 @@ paths:
           description: Successful response
           headers:
             X-Request-Id:
-              schema: *a1
+              schema:
+                type: string
+                format: uuid
               description: Server-generated correlation ID.
             Cache-Control:
               schema:
@@ -2241,7 +2392,7 @@ paths:
                         anyOf:
                           - type: string
                             maxLength: 160
-                          - *a2
+                          - type: "null"
                     required:
                       - limit
                       - nextCursor
@@ -2285,6 +2436,7 @@ paths:
       tags:
         - Tasks
       x-minimum-role: member
+      x-live-session: false
       security:
         - BearerAuth: []
         - SupabaseCookie: []
@@ -2292,21 +2444,27 @@ paths:
         - in: path
           name: workspaceId
           required: true
-          schema: *a1
+          schema:
+            type: string
+            format: uuid
           description:
             Server validates tenant/resource scope; UUID possession is not
             authorization.
         - in: path
           name: projectId
           required: true
-          schema: *a1
+          schema:
+            type: string
+            format: uuid
           description:
             Server validates tenant/resource scope; UUID possession is not
             authorization.
         - in: path
           name: taskId
           required: true
-          schema: *a1
+          schema:
+            type: string
+            format: uuid
           description:
             Server validates tenant/resource scope; UUID possession is not
             authorization.
@@ -2330,7 +2488,9 @@ paths:
           description: Successful response
           headers:
             X-Request-Id:
-              schema: *a1
+              schema:
+                type: string
+                format: uuid
               description: Server-generated correlation ID.
             Cache-Control:
               schema:
@@ -2382,6 +2542,7 @@ paths:
       tags:
         - Projects
       x-minimum-role: viewer
+      x-live-session: false
       security:
         - BearerAuth: []
         - SupabaseCookie: []
@@ -2389,14 +2550,18 @@ paths:
         - in: path
           name: workspaceId
           required: true
-          schema: *a1
+          schema:
+            type: string
+            format: uuid
           description:
             Server validates tenant/resource scope; UUID possession is not
             authorization.
         - in: path
           name: projectId
           required: true
-          schema: *a1
+          schema:
+            type: string
+            format: uuid
           description:
             Server validates tenant/resource scope; UUID possession is not
             authorization.
@@ -2424,7 +2589,9 @@ paths:
           description: Successful response
           headers:
             X-Request-Id:
-              schema: *a1
+              schema:
+                type: string
+                format: uuid
               description: Server-generated correlation ID.
             Cache-Control:
               schema:
@@ -2451,7 +2618,7 @@ paths:
                         anyOf:
                           - type: string
                             maxLength: 160
-                          - *a2
+                          - type: "null"
                     required:
                       - limit
                       - nextCursor
@@ -2495,6 +2662,7 @@ paths:
       tags:
         - Projects
       x-minimum-role: member
+      x-live-session: false
       security:
         - BearerAuth: []
         - SupabaseCookie: []
@@ -2502,14 +2670,18 @@ paths:
         - in: path
           name: workspaceId
           required: true
-          schema: *a1
+          schema:
+            type: string
+            format: uuid
           description:
             Server validates tenant/resource scope; UUID possession is not
             authorization.
         - in: path
           name: projectId
           required: true
-          schema: *a1
+          schema:
+            type: string
+            format: uuid
           description:
             Server validates tenant/resource scope; UUID possession is not
             authorization.
@@ -2533,7 +2705,9 @@ paths:
           description: Successful response
           headers:
             X-Request-Id:
-              schema: *a1
+              schema:
+                type: string
+                format: uuid
               description: Server-generated correlation ID.
             Cache-Control:
               schema:
@@ -2585,6 +2759,7 @@ paths:
       tags:
         - Projects
       x-minimum-role: member
+      x-live-session: false
       security:
         - BearerAuth: []
         - SupabaseCookie: []
@@ -2592,21 +2767,27 @@ paths:
         - in: path
           name: workspaceId
           required: true
-          schema: *a1
+          schema:
+            type: string
+            format: uuid
           description:
             Server validates tenant/resource scope; UUID possession is not
             authorization.
         - in: path
           name: projectId
           required: true
-          schema: *a1
+          schema:
+            type: string
+            format: uuid
           description:
             Server validates tenant/resource scope; UUID possession is not
             authorization.
         - in: path
           name: dependencyId
           required: true
-          schema: *a1
+          schema:
+            type: string
+            format: uuid
           description:
             Server validates tenant/resource scope; UUID possession is not
             authorization.
@@ -2624,7 +2805,9 @@ paths:
           description: Successful response
           headers:
             X-Request-Id:
-              schema: *a1
+              schema:
+                type: string
+                format: uuid
               description: Server-generated correlation ID.
             Cache-Control:
               schema:
@@ -2676,6 +2859,7 @@ paths:
       tags:
         - Projects
       x-minimum-role: viewer
+      x-live-session: false
       security:
         - BearerAuth: []
         - SupabaseCookie: []
@@ -2683,14 +2867,18 @@ paths:
         - in: path
           name: workspaceId
           required: true
-          schema: *a1
+          schema:
+            type: string
+            format: uuid
           description:
             Server validates tenant/resource scope; UUID possession is not
             authorization.
         - in: path
           name: projectId
           required: true
-          schema: *a1
+          schema:
+            type: string
+            format: uuid
           description:
             Server validates tenant/resource scope; UUID possession is not
             authorization.
@@ -2699,7 +2887,9 @@ paths:
           description: Successful response
           headers:
             X-Request-Id:
-              schema: *a1
+              schema:
+                type: string
+                format: uuid
               description: Server-generated correlation ID.
             Cache-Control:
               schema:
@@ -2751,6 +2941,7 @@ paths:
       tags:
         - Workspace
       x-minimum-role: admin
+      x-live-session: false
       security:
         - BearerAuth: []
         - SupabaseCookie: []
@@ -2758,7 +2949,9 @@ paths:
         - in: path
           name: workspaceId
           required: true
-          schema: *a1
+          schema:
+            type: string
+            format: uuid
           description:
             Server validates tenant/resource scope; UUID possession is not
             authorization.
@@ -2787,7 +2980,9 @@ paths:
           description: Successful response
           headers:
             X-Request-Id:
-              schema: *a1
+              schema:
+                type: string
+                format: uuid
               description: Server-generated correlation ID.
             Cache-Control:
               schema:
@@ -2814,7 +3009,7 @@ paths:
                         anyOf:
                           - type: string
                             maxLength: 160
-                          - *a2
+                          - type: "null"
                     required:
                       - limit
                       - nextCursor
@@ -2859,6 +3054,7 @@ paths:
       tags:
         - AI
       x-minimum-role: admin
+      x-live-session: false
       security:
         - BearerAuth: []
         - SupabaseCookie: []
@@ -2866,7 +3062,9 @@ paths:
         - in: path
           name: workspaceId
           required: true
-          schema: *a1
+          schema:
+            type: string
+            format: uuid
           description:
             Server validates tenant/resource scope; UUID possession is not
             authorization.
@@ -2905,7 +3103,9 @@ paths:
           description: Successful response
           headers:
             X-Request-Id:
-              schema: *a1
+              schema:
+                type: string
+                format: uuid
               description: Server-generated correlation ID.
             Cache-Control:
               schema:
@@ -2932,7 +3132,7 @@ paths:
                         anyOf:
                           - type: string
                             maxLength: 160
-                          - *a2
+                          - type: "null"
                     required:
                       - limit
                       - nextCursor
@@ -2972,10 +3172,13 @@ paths:
       summary: Generate pending plan; creates zero work items
       description: "Minimum role: admin. Verified Supabase identity required.
         Tenant-scoped routes additionally check current active workspace
-        membership and nested scope server-side. No client role/user override."
+        membership and nested scope server-side. No client role/user override.
+        Requires a live session; external provider operations reverify identity
+        before publishing/returning results."
       tags:
         - AI
       x-minimum-role: admin
+      x-live-session: true
       security:
         - BearerAuth: []
         - SupabaseCookie: []
@@ -2983,7 +3186,9 @@ paths:
         - in: path
           name: workspaceId
           required: true
-          schema: *a1
+          schema:
+            type: string
+            format: uuid
           description:
             Server validates tenant/resource scope; UUID possession is not
             authorization.
@@ -3015,7 +3220,9 @@ paths:
           description: Successful response
           headers:
             X-Request-Id:
-              schema: *a1
+              schema:
+                type: string
+                format: uuid
               description: Server-generated correlation ID.
             Cache-Control:
               schema:
@@ -3067,6 +3274,7 @@ paths:
       tags:
         - AI
       x-minimum-role: admin
+      x-live-session: false
       security:
         - BearerAuth: []
         - SupabaseCookie: []
@@ -3074,14 +3282,18 @@ paths:
         - in: path
           name: workspaceId
           required: true
-          schema: *a1
+          schema:
+            type: string
+            format: uuid
           description:
             Server validates tenant/resource scope; UUID possession is not
             authorization.
         - in: path
           name: proposalId
           required: true
-          schema: *a1
+          schema:
+            type: string
+            format: uuid
           description:
             Server validates tenant/resource scope; UUID possession is not
             authorization.
@@ -3090,7 +3302,9 @@ paths:
           description: Successful response
           headers:
             X-Request-Id:
-              schema: *a1
+              schema:
+                type: string
+                format: uuid
               description: Server-generated correlation ID.
             Cache-Control:
               schema:
@@ -3138,10 +3352,13 @@ paths:
       summary: Explicit atomic/idempotent human approval
       description: "Minimum role: admin. Verified Supabase identity required.
         Tenant-scoped routes additionally check current active workspace
-        membership and nested scope server-side. No client role/user override."
+        membership and nested scope server-side. No client role/user override.
+        Requires a live session; external provider operations reverify identity
+        before publishing/returning results."
       tags:
         - AI
       x-minimum-role: admin
+      x-live-session: true
       security:
         - BearerAuth: []
         - SupabaseCookie: []
@@ -3149,14 +3366,18 @@ paths:
         - in: path
           name: workspaceId
           required: true
-          schema: *a1
+          schema:
+            type: string
+            format: uuid
           description:
             Server validates tenant/resource scope; UUID possession is not
             authorization.
         - in: path
           name: proposalId
           required: true
-          schema: *a1
+          schema:
+            type: string
+            format: uuid
           description:
             Server validates tenant/resource scope; UUID possession is not
             authorization.
@@ -3180,7 +3401,9 @@ paths:
           description: Successful response
           headers:
             X-Request-Id:
-              schema: *a1
+              schema:
+                type: string
+                format: uuid
               description: Server-generated correlation ID.
             Cache-Control:
               schema:
@@ -3228,10 +3451,13 @@ paths:
       summary: Reject pending plan idempotently
       description: "Minimum role: admin. Verified Supabase identity required.
         Tenant-scoped routes additionally check current active workspace
-        membership and nested scope server-side. No client role/user override."
+        membership and nested scope server-side. No client role/user override.
+        Requires a live session; external provider operations reverify identity
+        before publishing/returning results."
       tags:
         - AI
       x-minimum-role: admin
+      x-live-session: true
       security:
         - BearerAuth: []
         - SupabaseCookie: []
@@ -3239,14 +3465,18 @@ paths:
         - in: path
           name: workspaceId
           required: true
-          schema: *a1
+          schema:
+            type: string
+            format: uuid
           description:
             Server validates tenant/resource scope; UUID possession is not
             authorization.
         - in: path
           name: proposalId
           required: true
-          schema: *a1
+          schema:
+            type: string
+            format: uuid
           description:
             Server validates tenant/resource scope; UUID possession is not
             authorization.
@@ -3270,7 +3500,9 @@ paths:
           description: Successful response
           headers:
             X-Request-Id:
-              schema: *a1
+              schema:
+                type: string
+                format: uuid
               description: Server-generated correlation ID.
             Cache-Control:
               schema:
@@ -3322,6 +3554,7 @@ paths:
       tags:
         - Documents
       x-minimum-role: viewer
+      x-live-session: false
       security:
         - BearerAuth: []
         - SupabaseCookie: []
@@ -3329,7 +3562,9 @@ paths:
         - in: path
           name: workspaceId
           required: true
-          schema: *a1
+          schema:
+            type: string
+            format: uuid
           description:
             Server validates tenant/resource scope; UUID possession is not
             authorization.
@@ -3365,7 +3600,9 @@ paths:
           description: Successful response
           headers:
             X-Request-Id:
-              schema: *a1
+              schema:
+                type: string
+                format: uuid
               description: Server-generated correlation ID.
             Cache-Control:
               schema:
@@ -3392,7 +3629,7 @@ paths:
                         anyOf:
                           - type: string
                             maxLength: 160
-                          - *a2
+                          - type: "null"
                     required:
                       - limit
                       - nextCursor
@@ -3436,6 +3673,7 @@ paths:
       tags:
         - Documents
       x-minimum-role: member
+      x-live-session: false
       security:
         - BearerAuth: []
         - SupabaseCookie: []
@@ -3443,7 +3681,9 @@ paths:
         - in: path
           name: workspaceId
           required: true
-          schema: *a1
+          schema:
+            type: string
+            format: uuid
           description:
             Server validates tenant/resource scope; UUID possession is not
             authorization.
@@ -3467,7 +3707,9 @@ paths:
           description: Successful response
           headers:
             X-Request-Id:
-              schema: *a1
+              schema:
+                type: string
+                format: uuid
               description: Server-generated correlation ID.
             Cache-Control:
               schema:
@@ -3519,6 +3761,7 @@ paths:
       tags:
         - Documents
       x-minimum-role: viewer
+      x-live-session: false
       security:
         - BearerAuth: []
         - SupabaseCookie: []
@@ -3526,14 +3769,18 @@ paths:
         - in: path
           name: workspaceId
           required: true
-          schema: *a1
+          schema:
+            type: string
+            format: uuid
           description:
             Server validates tenant/resource scope; UUID possession is not
             authorization.
         - in: path
           name: documentId
           required: true
-          schema: *a1
+          schema:
+            type: string
+            format: uuid
           description:
             Server validates tenant/resource scope; UUID possession is not
             authorization.
@@ -3542,7 +3789,9 @@ paths:
           description: Successful response
           headers:
             X-Request-Id:
-              schema: *a1
+              schema:
+                type: string
+                format: uuid
               description: Server-generated correlation ID.
             Cache-Control:
               schema:
@@ -3593,6 +3842,7 @@ paths:
       tags:
         - Documents
       x-minimum-role: member
+      x-live-session: false
       security:
         - BearerAuth: []
         - SupabaseCookie: []
@@ -3600,14 +3850,18 @@ paths:
         - in: path
           name: workspaceId
           required: true
-          schema: *a1
+          schema:
+            type: string
+            format: uuid
           description:
             Server validates tenant/resource scope; UUID possession is not
             authorization.
         - in: path
           name: documentId
           required: true
-          schema: *a1
+          schema:
+            type: string
+            format: uuid
           description:
             Server validates tenant/resource scope; UUID possession is not
             authorization.
@@ -3631,7 +3885,9 @@ paths:
           description: Successful response
           headers:
             X-Request-Id:
-              schema: *a1
+              schema:
+                type: string
+                format: uuid
               description: Server-generated correlation ID.
             Cache-Control:
               schema:
@@ -3682,6 +3938,7 @@ paths:
       tags:
         - Documents
       x-minimum-role: member
+      x-live-session: false
       security:
         - BearerAuth: []
         - SupabaseCookie: []
@@ -3689,14 +3946,18 @@ paths:
         - in: path
           name: workspaceId
           required: true
-          schema: *a1
+          schema:
+            type: string
+            format: uuid
           description:
             Server validates tenant/resource scope; UUID possession is not
             authorization.
         - in: path
           name: documentId
           required: true
-          schema: *a1
+          schema:
+            type: string
+            format: uuid
           description:
             Server validates tenant/resource scope; UUID possession is not
             authorization.
@@ -3714,7 +3975,9 @@ paths:
           description: Successful response
           headers:
             X-Request-Id:
-              schema: *a1
+              schema:
+                type: string
+                format: uuid
               description: Server-generated correlation ID.
             Cache-Control:
               schema:
@@ -3762,10 +4025,13 @@ paths:
       summary: Bounded manual current-version indexing/recovery
       description: "Minimum role: member. Verified Supabase identity required.
         Tenant-scoped routes additionally check current active workspace
-        membership and nested scope server-side. No client role/user override."
+        membership and nested scope server-side. No client role/user override.
+        Requires a live session; external provider operations reverify identity
+        before publishing/returning results."
       tags:
         - Documents
       x-minimum-role: member
+      x-live-session: true
       security:
         - BearerAuth: []
         - SupabaseCookie: []
@@ -3773,14 +4039,18 @@ paths:
         - in: path
           name: workspaceId
           required: true
-          schema: *a1
+          schema:
+            type: string
+            format: uuid
           description:
             Server validates tenant/resource scope; UUID possession is not
             authorization.
         - in: path
           name: documentId
           required: true
-          schema: *a1
+          schema:
+            type: string
+            format: uuid
           description:
             Server validates tenant/resource scope; UUID possession is not
             authorization.
@@ -3812,7 +4082,9 @@ paths:
           description: Successful response
           headers:
             X-Request-Id:
-              schema: *a1
+              schema:
+                type: string
+                format: uuid
               description: Server-generated correlation ID.
             Cache-Control:
               schema:
@@ -3860,10 +4132,13 @@ paths:
       summary: Current compatible SQL tenant-scoped cosine retrieval
       description: "Minimum role: viewer. Verified Supabase identity required.
         Tenant-scoped routes additionally check current active workspace
-        membership and nested scope server-side. No client role/user override."
+        membership and nested scope server-side. No client role/user override.
+        Requires a live session; external provider operations reverify identity
+        before publishing/returning results."
       tags:
         - Documents
       x-minimum-role: viewer
+      x-live-session: true
       security:
         - BearerAuth: []
         - SupabaseCookie: []
@@ -3871,7 +4146,9 @@ paths:
         - in: path
           name: workspaceId
           required: true
-          schema: *a1
+          schema:
+            type: string
+            format: uuid
           description:
             Server validates tenant/resource scope; UUID possession is not
             authorization.
@@ -3903,7 +4180,9 @@ paths:
           description: Successful response
           headers:
             X-Request-Id:
-              schema: *a1
+              schema:
+                type: string
+                format: uuid
               description: Server-generated correlation ID.
             Cache-Control:
               schema:
@@ -3951,10 +4230,13 @@ paths:
       summary: Grounded risk explanation; labeled deterministic fallback
       description: "Minimum role: viewer. Verified Supabase identity required.
         Tenant-scoped routes additionally check current active workspace
-        membership and nested scope server-side. No client role/user override."
+        membership and nested scope server-side. No client role/user override.
+        Requires a live session; external provider operations reverify identity
+        before publishing/returning results."
       tags:
         - AI
       x-minimum-role: viewer
+      x-live-session: true
       security:
         - BearerAuth: []
         - SupabaseCookie: []
@@ -3962,14 +4244,18 @@ paths:
         - in: path
           name: workspaceId
           required: true
-          schema: *a1
+          schema:
+            type: string
+            format: uuid
           description:
             Server validates tenant/resource scope; UUID possession is not
             authorization.
         - in: path
           name: projectId
           required: true
-          schema: *a1
+          schema:
+            type: string
+            format: uuid
           description:
             Server validates tenant/resource scope; UUID possession is not
             authorization.
@@ -4001,7 +4287,9 @@ paths:
           description: Successful response
           headers:
             X-Request-Id:
-              schema: *a1
+              schema:
+                type: string
+                format: uuid
               description: Server-generated correlation ID.
             Cache-Control:
               schema:
@@ -4049,10 +4337,13 @@ paths:
       summary: Source-grounded extractive answer with current citations
       description: "Minimum role: viewer. Verified Supabase identity required.
         Tenant-scoped routes additionally check current active workspace
-        membership and nested scope server-side. No client role/user override."
+        membership and nested scope server-side. No client role/user override.
+        Requires a live session; external provider operations reverify identity
+        before publishing/returning results."
       tags:
         - AI
       x-minimum-role: viewer
+      x-live-session: true
       security:
         - BearerAuth: []
         - SupabaseCookie: []
@@ -4060,7 +4351,9 @@ paths:
         - in: path
           name: workspaceId
           required: true
-          schema: *a1
+          schema:
+            type: string
+            format: uuid
           description:
             Server validates tenant/resource scope; UUID possession is not
             authorization.
@@ -4092,7 +4385,9 @@ paths:
           description: Successful response
           headers:
             X-Request-Id:
-              schema: *a1
+              schema:
+                type: string
+                format: uuid
               description: Server-generated correlation ID.
             Cache-Control:
               schema:
@@ -4150,8 +4445,10 @@ components:
       description:
         "Illustrative cookie name: Supabase SSR uses the configured project
         reference and may chunk cookies. Use the supported SSR client; cookie
-        POST/PATCH/DELETE require same-origin Origin/Referer. New AI routes
-        additionally verify live session/expiry before and after generation."
+        POST/PATCH/DELETE require an exact same-origin Origin header (Referer is
+        not a substitute). Provider-backed operations reverify live
+        session/expiry after external calls. Human approval/rejection also
+        require live sessions. Server cookie writes use Secure in production."
   schemas:
     WorkspaceInput:
       type: object
@@ -4638,7 +4935,9 @@ components:
     Workspace:
       type: object
       properties:
-        id: *a1
+        id:
+          type: string
+          format: uuid
         name:
           type: string
           maxLength: 120
@@ -4649,8 +4948,12 @@ components:
             - admin
             - member
             - viewer
-        createdAt: *a3
-        updatedAt: *a3
+        createdAt:
+          type: string
+          format: date-time
+        updatedAt:
+          type: string
+          format: date-time
       required:
         - id
         - name
@@ -4661,15 +4964,19 @@ components:
     Project:
       type: object
       properties:
-        id: *a1
-        workspaceId: *a1
+        id:
+          type: string
+          format: uuid
+        workspaceId:
+          type: string
+          format: uuid
         name:
           type: string
           maxLength: 160
         description:
           anyOf:
             - type: string
-            - *a2
+            - type: "null"
         status:
           type: string
           enum:
@@ -4677,9 +4984,15 @@ components:
             - active
             - on_hold
             - completed
-        createdBy: *a1
-        createdAt: *a3
-        updatedAt: *a3
+        createdBy:
+          type: string
+          format: uuid
+        createdAt:
+          type: string
+          format: date-time
+        updatedAt:
+          type: string
+          format: date-time
       required:
         - id
         - workspaceId
@@ -4693,16 +5006,22 @@ components:
     Task:
       type: object
       properties:
-        id: *a1
-        workspaceId: *a1
-        projectId: *a1
+        id:
+          type: string
+          format: uuid
+        workspaceId:
+          type: string
+          format: uuid
+        projectId:
+          type: string
+          format: uuid
         title:
           type: string
           maxLength: 200
         description:
           anyOf:
             - type: string
-            - *a2
+            - type: "null"
         status:
           type: string
           enum:
@@ -4719,19 +5038,28 @@ components:
             - urgent
         dueAt:
           anyOf:
-            - *a3
-            - *a2
+            - type: string
+              format: date-time
+            - type: "null"
         assigneeId:
           anyOf:
-            - *a1
-            - *a2
-        createdBy: *a1
-        createdAt: *a3
-        updatedAt: *a3
+            - type: string
+              format: uuid
+            - type: "null"
+        createdBy:
+          type: string
+          format: uuid
+        createdAt:
+          type: string
+          format: date-time
+        updatedAt:
+          type: string
+          format: date-time
         completedAt:
           anyOf:
-            - *a3
-            - *a2
+            - type: string
+              format: date-time
+            - type: "null"
       required:
         - id
         - workspaceId
@@ -4750,14 +5078,26 @@ components:
     Comment:
       type: object
       properties:
-        id: *a1
-        workspaceId: *a1
-        projectId: *a1
-        taskId: *a1
-        authorId: *a1
+        id:
+          type: string
+          format: uuid
+        workspaceId:
+          type: string
+          format: uuid
+        projectId:
+          type: string
+          format: uuid
+        taskId:
+          type: string
+          format: uuid
+        authorId:
+          type: string
+          format: uuid
         body:
           type: string
-        createdAt: *a3
+        createdAt:
+          type: string
+          format: date-time
       required:
         - id
         - workspaceId
@@ -4770,13 +5110,27 @@ components:
     Dependency:
       type: object
       properties:
-        id: *a1
-        workspaceId: *a1
-        projectId: *a1
-        prerequisiteTaskId: *a1
-        dependentTaskId: *a1
-        createdBy: *a1
-        createdAt: *a3
+        id:
+          type: string
+          format: uuid
+        workspaceId:
+          type: string
+          format: uuid
+        projectId:
+          type: string
+          format: uuid
+        prerequisiteTaskId:
+          type: string
+          format: uuid
+        dependentTaskId:
+          type: string
+          format: uuid
+        createdBy:
+          type: string
+          format: uuid
+        createdAt:
+          type: string
+          format: date-time
       required:
         - id
         - workspaceId
@@ -4789,12 +5143,17 @@ components:
     AuditEvent:
       type: object
       properties:
-        id: *a1
-        workspaceId: *a1
+        id:
+          type: string
+          format: uuid
+        workspaceId:
+          type: string
+          format: uuid
         actorUserId:
           anyOf:
-            - *a1
-            - *a2
+            - type: string
+              format: uuid
+            - type: "null"
         actorType:
           type: string
           enum:
@@ -4807,9 +5166,13 @@ components:
         entityType:
           type: string
           maxLength: 100
-        entityId: *a1
+        entityId:
+          type: string
+          format: uuid
         metadata: {}
-        createdAt: *a3
+        createdAt:
+          type: string
+          format: date-time
       required:
         - id
         - workspaceId
@@ -4824,13 +5187,17 @@ components:
     Member:
       type: object
       properties:
-        id: *a1
-        userId: *a1
+        id:
+          type: string
+          format: uuid
+        userId:
+          type: string
+          format: uuid
         displayName:
           anyOf:
             - type: string
               maxLength: 120
-            - *a2
+            - type: "null"
         role:
           type: string
           enum:
@@ -4838,7 +5205,9 @@ components:
             - admin
             - member
             - viewer
-        createdAt: *a3
+        createdAt:
+          type: string
+          format: date-time
       required:
         - id
         - userId
@@ -4849,9 +5218,15 @@ components:
     Membership:
       type: object
       properties:
-        id: *a1
-        workspaceId: *a1
-        userId: *a1
+        id:
+          type: string
+          format: uuid
+        workspaceId:
+          type: string
+          format: uuid
+        userId:
+          type: string
+          format: uuid
         role:
           type: string
           enum:
@@ -4859,7 +5234,9 @@ components:
             - admin
             - member
             - viewer
-        createdAt: *a3
+        createdAt:
+          type: string
+          format: date-time
       required:
         - id
         - workspaceId
@@ -4870,25 +5247,36 @@ components:
     Invitation:
       type: object
       properties:
-        id: *a1
-        workspaceId: *a1
-        role: &a4
+        id:
+          type: string
+          format: uuid
+        workspaceId:
+          type: string
+          format: uuid
+        role:
           type: string
           enum:
             - admin
             - member
             - viewer
-        createdBy: *a1
-        expiresAt: *a3
-        maxUses: &a5
+        createdBy:
+          type: string
+          format: uuid
+        expiresAt:
+          type: string
+          format: date-time
+        maxUses:
           type: integer
-        usesCount: &a6
+        usesCount:
           type: integer
-        revokedAt: &a7
+        revokedAt:
           anyOf:
-            - *a3
-            - *a2
-        createdAt: *a3
+            - type: string
+              format: date-time
+            - type: "null"
+        createdAt:
+          type: string
+          format: date-time
       required:
         - id
         - workspaceId
@@ -4903,15 +5291,36 @@ components:
     IssuedInvitation:
       type: object
       properties:
-        id: *a1
-        workspaceId: *a1
-        role: *a4
-        createdBy: *a1
-        expiresAt: *a3
-        maxUses: *a5
-        usesCount: *a6
-        revokedAt: *a7
-        createdAt: *a3
+        id:
+          type: string
+          format: uuid
+        workspaceId:
+          type: string
+          format: uuid
+        role:
+          type: string
+          enum:
+            - admin
+            - member
+            - viewer
+        createdBy:
+          type: string
+          format: uuid
+        expiresAt:
+          type: string
+          format: date-time
+        maxUses:
+          type: integer
+        usesCount:
+          type: integer
+        revokedAt:
+          anyOf:
+            - type: string
+              format: date-time
+            - type: "null"
+        createdAt:
+          type: string
+          format: date-time
         token:
           type: string
           minLength: 43
@@ -4934,67 +5343,82 @@ components:
     Proposal:
       type: object
       properties:
-        id: *a1
-        workspaceId: *a1
+        id:
+          type: string
+          format: uuid
+        workspaceId:
+          type: string
+          format: uuid
         targetProjectId:
           anyOf:
-            - *a1
-            - *a2
-        createdBy: *a1
+            - type: string
+              format: uuid
+            - type: "null"
+        createdBy:
+          type: string
+          format: uuid
         brief:
           type: string
         proposedPlan:
           anyOf:
             - $ref: "#/components/schemas/Plan"
-            - *a2
-        status: &a8
+            - type: "null"
+        status:
           type: string
           enum:
             - pending
             - approved
             - rejected
             - failed
-        provider: &a9
+        provider:
           type: string
           enum:
             - mock
             - gemini
-        model: &a10
+        model:
           type: string
           maxLength: 120
-        schemaVersion: &a11
+        schemaVersion:
           type: string
           maxLength: 40
-        promptVersion: &a12
+        promptVersion:
           type: string
           maxLength: 40
-        errorCode: &a13
+        errorCode:
           anyOf:
             - type: string
               maxLength: 64
-            - *a2
+            - type: "null"
         approvedBy:
           anyOf:
-            - *a1
-            - *a2
-        approvedAt: &a14
+            - type: string
+              format: uuid
+            - type: "null"
+        approvedAt:
           anyOf:
-            - *a3
-            - *a2
+            - type: string
+              format: date-time
+            - type: "null"
         rejectedBy:
           anyOf:
-            - *a1
-            - *a2
-        rejectedAt: &a15
+            - type: string
+              format: uuid
+            - type: "null"
+        rejectedAt:
           anyOf:
-            - *a3
-            - *a2
+            - type: string
+              format: date-time
+            - type: "null"
         createdResourceMap:
           anyOf:
             - $ref: "#/components/schemas/ResourceMap"
-            - *a2
-        createdAt: *a3
-        updatedAt: *a3
+            - type: "null"
+        createdAt:
+          type: string
+          format: date-time
+        updatedAt:
+          type: string
+          format: date-time
       required:
         - id
         - workspaceId
@@ -5019,23 +5443,63 @@ components:
     ProposalMetadata:
       type: object
       properties:
-        id: *a1
-        workspaceId: *a1
-        createdBy: *a1
-        status: *a8
-        provider: *a9
-        model: *a10
-        schemaVersion: *a11
-        promptVersion: *a12
-        errorCode: *a13
-        createdAt: *a3
-        updatedAt: *a3
-        approvedAt: *a14
-        rejectedAt: *a15
-        taskCount: &a16
+        id:
+          type: string
+          format: uuid
+        workspaceId:
+          type: string
+          format: uuid
+        createdBy:
+          type: string
+          format: uuid
+        status:
+          type: string
+          enum:
+            - pending
+            - approved
+            - rejected
+            - failed
+        provider:
+          type: string
+          enum:
+            - mock
+            - gemini
+        model:
+          type: string
+          maxLength: 120
+        schemaVersion:
+          type: string
+          maxLength: 40
+        promptVersion:
+          type: string
+          maxLength: 40
+        errorCode:
+          anyOf:
+            - type: string
+              maxLength: 64
+            - type: "null"
+        createdAt:
+          type: string
+          format: date-time
+        updatedAt:
+          type: string
+          format: date-time
+        approvedAt:
+          anyOf:
+            - type: string
+              format: date-time
+            - type: "null"
+        rejectedAt:
+          anyOf:
+            - type: string
+              format: date-time
+            - type: "null"
+        taskCount:
           type: integer
           minimum: 0
-        dependencyCount: *a16
+        dependencyCount:
+          type: integer
+          minimum: 0
       required:
         - id
         - workspaceId
@@ -5056,78 +5520,95 @@ components:
     Document:
       type: object
       properties:
-        id: *a1
-        workspaceId: *a1
-        projectId: &a17
+        id:
+          type: string
+          format: uuid
+        workspaceId:
+          type: string
+          format: uuid
+        projectId:
           anyOf:
-            - *a1
-            - *a2
-        title: &a18
+            - type: string
+              format: uuid
+            - type: "null"
+        title:
           type: string
           maxLength: 180
         body:
           type: string
-        createdBy: *a1
-        updatedBy: *a1
-        contentHash: &a19
+        createdBy:
+          type: string
+          format: uuid
+        updatedBy:
+          type: string
+          format: uuid
+        contentHash:
           type: string
           maxLength: 64
-        contentVersion: &a20
+        contentVersion:
           type: integer
-        indexStatus: &a21
+        indexStatus:
           type: string
           enum:
             - pending
             - indexing
             - indexed
             - failed
-        indexErrorCode: &a22
+        indexErrorCode:
           anyOf:
             - type: string
               maxLength: 64
-            - *a2
+            - type: "null"
         indexToken:
           anyOf:
-            - *a1
-            - *a2
+            - type: string
+              format: uuid
+            - type: "null"
         indexLeaseExpiresAt:
           anyOf:
-            - *a3
-            - *a2
+            - type: string
+              format: date-time
+            - type: "null"
         indexedToken:
           anyOf:
-            - *a1
-            - *a2
-        indexProvider: &a23
+            - type: string
+              format: uuid
+            - type: "null"
+        indexProvider:
           anyOf:
             - type: string
               enum:
                 - mock
                 - gemini
-            - *a2
-        indexModel: &a24
+            - type: "null"
+        indexModel:
           anyOf:
             - type: string
               maxLength: 120
-            - *a2
+            - type: "null"
         indexSpace:
           anyOf:
             - type: string
               maxLength: 200
-            - *a2
+            - type: "null"
         chunkerVersion:
           anyOf:
             - type: string
               maxLength: 40
-            - *a2
-        indexedChunkCount: &a26
+            - type: "null"
+        indexedChunkCount:
           type: integer
-        indexedAt: &a25
+        indexedAt:
           anyOf:
-            - *a3
-            - *a2
-        createdAt: *a3
-        updatedAt: *a3
+            - type: string
+              format: date-time
+            - type: "null"
+        createdAt:
+          type: string
+          format: date-time
+        updatedAt:
+          type: string
+          format: date-time
       required:
         - id
         - workspaceId
@@ -5155,20 +5636,62 @@ components:
     DocumentMetadata:
       type: object
       properties:
-        id: *a1
-        workspaceId: *a1
-        projectId: *a17
-        title: *a18
-        contentHash: *a19
-        contentVersion: *a20
-        indexStatus: *a21
-        indexErrorCode: *a22
-        indexProvider: *a23
-        indexModel: *a24
-        indexedAt: *a25
-        indexedChunkCount: *a26
-        createdAt: *a3
-        updatedAt: *a3
+        id:
+          type: string
+          format: uuid
+        workspaceId:
+          type: string
+          format: uuid
+        projectId:
+          anyOf:
+            - type: string
+              format: uuid
+            - type: "null"
+        title:
+          type: string
+          maxLength: 180
+        contentHash:
+          type: string
+          maxLength: 64
+        contentVersion:
+          type: integer
+        indexStatus:
+          type: string
+          enum:
+            - pending
+            - indexing
+            - indexed
+            - failed
+        indexErrorCode:
+          anyOf:
+            - type: string
+              maxLength: 64
+            - type: "null"
+        indexProvider:
+          anyOf:
+            - type: string
+              enum:
+                - mock
+                - gemini
+            - type: "null"
+        indexModel:
+          anyOf:
+            - type: string
+              maxLength: 120
+            - type: "null"
+        indexedAt:
+          anyOf:
+            - type: string
+              format: date-time
+            - type: "null"
+        indexedChunkCount:
+          type: integer
+        createdAt:
+          type: string
+          format: date-time
+        updatedAt:
+          type: string
+          format: date-time
       required:
         - id
         - workspaceId
@@ -5188,7 +5711,9 @@ components:
     Deleted:
       type: object
       properties:
-        id: *a1
+        id:
+          type: string
+          format: uuid
         deleted:
           const: true
           type: boolean
@@ -5199,11 +5724,13 @@ components:
     Approval:
       type: object
       properties:
-        proposalId: *a1
+        proposalId:
+          type: string
+          format: uuid
         status:
           const: approved
           type: string
-        alreadyApplied: &a27
+        alreadyApplied:
           type: boolean
         resources:
           $ref: "#/components/schemas/ResourceMap"
@@ -5216,11 +5743,14 @@ components:
     Rejection:
       type: object
       properties:
-        proposalId: *a1
+        proposalId:
+          type: string
+          format: uuid
         status:
           const: rejected
           type: string
-        alreadyRejected: *a27
+        alreadyRejected:
+          type: boolean
       required:
         - proposalId
         - status
@@ -5229,7 +5759,9 @@ components:
     IndexResult:
       type: object
       properties:
-        documentId: *a1
+        documentId:
+          type: string
+          format: uuid
         indexStatus:
           type: string
           const: indexed
@@ -5248,7 +5780,8 @@ components:
         model:
           type: string
           maxLength: 120
-        alreadyIndexed: *a27
+        alreadyIndexed:
+          type: boolean
       required:
         - documentId
         - indexStatus
@@ -5272,7 +5805,8 @@ components:
         dimensions:
           type: integer
           const: 768
-        hasEvidence: *a27
+        hasEvidence:
+          type: boolean
         results:
           type: array
           items:
@@ -5288,21 +5822,31 @@ components:
     Risks:
       type: object
       properties:
-        projectId: *a1
-        computedAt: *a3
+        projectId:
+          type: string
+          format: uuid
+        computedAt:
+          type: string
+          format: date-time
         overdueTaskIds:
           type: array
-          items: *a1
+          items:
+            type: string
+            format: uuid
           maxItems: 1000
         blockedTasks:
           type: array
           items:
             type: object
             properties:
-              taskId: *a1
+              taskId:
+                type: string
+                format: uuid
               incompletePrerequisiteIds:
                 type: array
-                items: *a1
+                items:
+                  type: string
+                  format: uuid
                 maxItems: 1000
               reason:
                 type: string
@@ -5318,7 +5862,9 @@ components:
           items:
             type: object
             properties:
-              taskId: *a1
+              taskId:
+                type: string
+                format: uuid
               reasons:
                 type: array
                 items:
@@ -5337,11 +5883,17 @@ components:
           items:
             type: object
             properties:
-              sourceTaskId: *a1
-              affectedTaskId: *a1
+              sourceTaskId:
+                type: string
+                format: uuid
+              affectedTaskId:
+                type: string
+                format: uuid
               pathTaskIds:
                 type: array
-                items: *a1
+                items:
+                  type: string
+                  format: uuid
                 maxItems: 1000
             required:
               - sourceTaskId
@@ -5360,8 +5912,12 @@ components:
     HealthSummary:
       type: object
       properties:
-        projectId: *a1
-        computedAt: *a3
+        projectId:
+          type: string
+          format: uuid
+        computedAt:
+          type: string
+          format: date-time
         summary:
           type: string
           maxLength: 6000
@@ -5375,7 +5931,7 @@ components:
           anyOf:
             - type: string
               maxLength: 120
-            - *a2
+            - type: "null"
         mode:
           type: string
           enum:
@@ -5386,7 +5942,7 @@ components:
           anyOf:
             - type: string
               maxLength: 64
-            - *a2
+            - type: "null"
         grounding:
           type: string
           const: validated-extractive
@@ -5409,11 +5965,15 @@ components:
                 maxLength: 900
               taskIds:
                 type: array
-                items: *a1
+                items:
+                  type: string
+                  format: uuid
                 maxItems: 1000
               pathTaskIds:
                 type: array
-                items: *a1
+                items:
+                  type: string
+                  format: uuid
                 maxItems: 1000
             required:
               - id
@@ -5425,7 +5985,8 @@ components:
         totalFacts:
           type: integer
           minimum: 1
-        contextTruncated: *a27
+        contextTruncated:
+          type: boolean
       required:
         - projectId
         - computedAt
@@ -5447,7 +6008,8 @@ components:
         answer:
           type: string
           maxLength: 5000
-        hasEvidence: *a27
+        hasEvidence:
+          type: boolean
         provider:
           type: string
           enum:
@@ -5458,7 +6020,7 @@ components:
           anyOf:
             - type: string
               maxLength: 120
-            - *a2
+            - type: "null"
         mode:
           type: string
           enum:
@@ -5472,8 +6034,12 @@ components:
           items:
             type: object
             properties:
-              documentId: *a1
-              chunkId: *a1
+              documentId:
+                type: string
+                format: uuid
+              chunkId:
+                type: string
+                format: uuid
               title:
                 type: string
                 maxLength: 180
@@ -5528,7 +6094,9 @@ components:
     Me:
       type: object
       properties:
-        id: *a1
+        id:
+          type: string
+          format: uuid
         profile:
           type: object
           properties:
@@ -5536,7 +6104,7 @@ components:
               anyOf:
                 - type: string
                   maxLength: 120
-                - *a2
+                - type: "null"
           required:
             - displayName
           additionalProperties: false
@@ -5545,7 +6113,9 @@ components:
           items:
             type: object
             properties:
-              id: *a1
+              id:
+                type: string
+                format: uuid
               role:
                 type: string
                 enum:
@@ -5566,8 +6136,9 @@ components:
               maximum: 50
             nextCursor:
               anyOf:
-                - *a1
-                - *a2
+                - type: string
+                  format: uuid
+                - type: "null"
           required:
             - limit
             - nextCursor
@@ -5633,13 +6204,16 @@ components:
                 - INTERNAL_ERROR
             message:
               type: string
-            details: *a2
+            details:
+              type: "null"
           required:
             - code
             - message
             - details
           additionalProperties: false
-        requestId: *a1
+        requestId:
+          type: string
+          format: uuid
       required:
         - error
         - requestId
@@ -5648,7 +6222,11 @@ components:
     Error400:
       description: Strict input/cursor validation
       headers:
-        X-Request-Id: *a28
+        X-Request-Id:
+          schema:
+            type: string
+            format: uuid
+          description: Server-generated correlation ID.
         Cache-Control:
           schema:
             type: string
@@ -5658,9 +6236,13 @@ components:
           schema:
             $ref: "#/components/schemas/Error"
     Error401:
-      description: Missing, invalid, expired or (new AI endpoints) revoked session
+      description: Missing, invalid, expired or (live-session AI operations) revoked session
       headers:
-        X-Request-Id: *a28
+        X-Request-Id:
+          schema:
+            type: string
+            format: uuid
+          description: Server-generated correlation ID.
         Cache-Control:
           schema:
             type: string
@@ -5672,7 +6254,11 @@ components:
     Error403:
       description: Current role/CSRF restriction
       headers:
-        X-Request-Id: *a28
+        X-Request-Id:
+          schema:
+            type: string
+            format: uuid
+          description: Server-generated correlation ID.
         Cache-Control:
           schema:
             type: string
@@ -5684,7 +6270,11 @@ components:
     Error404:
       description: Inaccessible, inactive or incorrectly nested resource
       headers:
-        X-Request-Id: *a28
+        X-Request-Id:
+          schema:
+            type: string
+            format: uuid
+          description: Server-generated correlation ID.
         Cache-Control:
           schema:
             type: string
@@ -5696,7 +6286,11 @@ components:
     Error408:
       description: Safe error
       headers:
-        X-Request-Id: *a28
+        X-Request-Id:
+          schema:
+            type: string
+            format: uuid
+          description: Server-generated correlation ID.
         Cache-Control:
           schema:
             type: string
@@ -5708,7 +6302,11 @@ components:
     Error409:
       description: State/graph/approval conflict or evidence superseded
       headers:
-        X-Request-Id: *a28
+        X-Request-Id:
+          schema:
+            type: string
+            format: uuid
+          description: Server-generated correlation ID.
         Cache-Control:
           schema:
             type: string
@@ -5720,7 +6318,11 @@ components:
     Error413:
       description: Safe error
       headers:
-        X-Request-Id: *a28
+        X-Request-Id:
+          schema:
+            type: string
+            format: uuid
+          description: Server-generated correlation ID.
         Cache-Control:
           schema:
             type: string
@@ -5732,7 +6334,11 @@ components:
     Error422:
       description: Safe error
       headers:
-        X-Request-Id: *a28
+        X-Request-Id:
+          schema:
+            type: string
+            format: uuid
+          description: Server-generated correlation ID.
         Cache-Control:
           schema:
             type: string
@@ -5744,7 +6350,11 @@ components:
     Error429:
       description: Durable actor/workspace budget, busy reservation or upstream quota
       headers:
-        X-Request-Id: *a28
+        X-Request-Id:
+          schema:
+            type: string
+            format: uuid
+          description: Server-generated correlation ID.
         Cache-Control:
           schema:
             type: string
@@ -5756,7 +6366,11 @@ components:
     Error500:
       description: Safe error
       headers:
-        X-Request-Id: *a28
+        X-Request-Id:
+          schema:
+            type: string
+            format: uuid
+          description: Server-generated correlation ID.
         Cache-Control:
           schema:
             type: string
@@ -5768,7 +6382,11 @@ components:
     Error502:
       description: Provider request/output rejected, including invalid grounding
       headers:
-        X-Request-Id: *a28
+        X-Request-Id:
+          schema:
+            type: string
+            format: uuid
+          description: Server-generated correlation ID.
         Cache-Control:
           schema:
             type: string
@@ -5780,7 +6398,11 @@ components:
     Error503:
       description: Service/provider configuration or availability
       headers:
-        X-Request-Id: *a28
+        X-Request-Id:
+          schema:
+            type: string
+            format: uuid
+          description: Server-generated correlation ID.
         Cache-Control:
           schema:
             type: string
@@ -5792,7 +6414,11 @@ components:
     Error504:
       description: Bounded provider deadline
       headers:
-        X-Request-Id: *a28
+        X-Request-Id:
+          schema:
+            type: string
+            format: uuid
+          description: Server-generated correlation ID.
         Cache-Control:
           schema:
             type: string

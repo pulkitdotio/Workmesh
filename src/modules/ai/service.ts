@@ -1,6 +1,7 @@
 import "server-only";
 import { z } from "zod";
 import type { AuthenticatedActor } from "@/lib/auth/actor";
+import { reverifyActor, type ReverifyActor } from "@/lib/auth/reverify";
 import { ApiError } from "@/lib/api/errors";
 import { validateInput } from "@/lib/api/validation";
 import { databaseOperation } from "@/lib/db/errors";
@@ -35,6 +36,7 @@ export class ProposalService {
     actor: AuthenticatedActor,
     workspaceId: string,
     input: unknown,
+    verify?: ReverifyActor,
   ) {
     const id = validateInput(idSchema, workspaceId),
       values = validateInput(proposalInputSchema, input);
@@ -67,9 +69,10 @@ export class ProposalService {
       const plan = parsePlanResponse(
         await generateBounded(provider, values.brief),
       );
+      const freshActor = await reverifyActor(actor, verify);
       return await databaseOperation(() =>
         this.workspace.withWorkspace(
-          actor,
+          freshActor,
           id,
           "approve_ai",
           async (repository, scope) => {

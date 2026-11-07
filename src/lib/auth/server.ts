@@ -12,6 +12,7 @@ async function cookieClient(): Promise<SupabaseClient> {
   const store = await cookies();
   return createServerClient(config.url, config.publishableKey, {
     global: { fetch: authFetch },
+    cookieOptions: { secure: process.env.NODE_ENV === "production" },
     cookies: {
       getAll: () => store.getAll(),
       setAll: (values) => {

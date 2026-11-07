@@ -11,4 +11,5 @@ export const POST = authenticatedRoute(
     validateInput(z.strictObject({}), await readJson(request));
     return (await proposalService()).reject(actor, workspaceId, proposalId);
   },
+  { liveSession: true },
 );

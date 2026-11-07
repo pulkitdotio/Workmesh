@@ -1,4 +1,5 @@
 import { authenticatedRoute } from "@/lib/api/authenticated-route";
+import { authenticate } from "@/lib/auth/server";
 import { readJson } from "@/lib/api/body";
 import { queryInput } from "@/lib/api/cursor";
 import { paginatedResponse } from "@/lib/api/responses";
@@ -19,7 +20,8 @@ export const POST = authenticatedRoute(
       actor,
       workspaceId,
       await readJson(request, 32768),
+      () => authenticate(request, { liveSession: true }),
     );
   },
-  { status: 201 },
+  { status: 201, liveSession: true },
 );
