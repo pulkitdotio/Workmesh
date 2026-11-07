@@ -685,6 +685,9 @@ export const aiGenerationAttempts = pgTable(
       .references(() => profiles.userId, { onDelete: "restrict" }),
     provider: text("provider", { enum: ["mock", "gemini"] }).notNull(),
     model: varchar("model", { length: 120 }).notNull(),
+    operation: text("operation", { enum: ["plan", "health", "ask"] })
+      .notNull()
+      .default("plan"),
     status: text("status", {
       enum: ["reserved", "succeeded", "failed"],
     }).notNull(),
@@ -702,6 +705,10 @@ export const aiGenerationAttempts = pgTable(
     check(
       "generation_status_valid",
       sql`${t.status} in ('reserved','succeeded','failed')`,
+    ),
+    check(
+      "generation_operation_valid",
+      sql`${t.operation} in ('plan','health','ask')`,
     ),
     check(
       "generation_provider_valid",

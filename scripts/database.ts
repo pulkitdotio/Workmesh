@@ -98,6 +98,7 @@ const requiredConstraints = [
   "ai_generation_attempts_workspace_id_workspaces_id_fk",
   "ai_generation_attempts_actor_user_id_profiles_user_id_fk",
   "generation_status_valid",
+  "generation_operation_valid",
   "generation_provider_valid",
   "generation_lease_valid",
   "generation_result_valid",

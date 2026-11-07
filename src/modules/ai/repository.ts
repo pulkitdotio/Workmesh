@@ -23,6 +23,7 @@ export class ProposalRepository {
   async reserve(
     scope: WorkspaceScope,
     provider: Pick<AIProvider, "name" | "model">,
+    operation: "plan" | "health" | "ask" = "plan",
   ) {
     // Workspace first, then one actor advisory lock: serialize the per-user budget
     // across different workspaces/instances without holding either lock over HTTP.
@@ -85,6 +86,7 @@ export class ProposalRepository {
         actorUserId: scope.actorId,
         provider: provider.name,
         model: provider.model,
+        operation,
         status: "reserved",
         createdAt: sql`clock_timestamp()`,
         expiresAt: sql`clock_timestamp() + ${GENERATION_LIMITS.leaseSeconds}::double precision * interval '1 second'`,

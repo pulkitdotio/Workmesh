@@ -1,5 +1,15 @@
 # Progress
 
+## Phase 7: grounded explanations, source answers and backend demonstration
+
+Status: **IN PROGRESS** (2026-11-07). Core endpoints and offline/isolated tests pass; live demo, OpenAPI, benchmarks and final acceptance remain. Phase 8 is not started.
+
+- Added Viewer-readable project ai-summary and workspace ai/ask. The model selects exact server-produced risk statements or contiguous quotations from authorized retrieved chunks. Strict selection/ID validation and server-owned formatting prevent invented task paths/citations or predictive claims from entering responses. This deliberately extractive contract does not claim general semantic entailment for arbitrary model prose.
+- Reuse the existing generation ledger/actor advisory lock/budgets for plan, health and ask, with additive immutable operation metadata (old rows default plan). No separate bypass budget. Health availability failures can return a labeled deterministic fallback; invalid grounding fails closed. No retrieved evidence skips answer generation. Embedding and generation quotas remain separate.
+- Recheck active membership and complete relevant risk/chunk fingerprints after provider HTTP outside all transactions. New AI HTTP paths also verify live auth.sessions/token expiry before and after generation; ordinary earlier endpoints retain their existing Auth contract. A caller-only mock requirement header rejects real-provider demo requests without enabling or switching providers.
+- Checks so far: **485 offline tests / 26 files**, **222 real isolated PostgreSQL/pgvector tests / seven files**, lint and typecheck passed. Real independent connections mutate/revoke/reindex during pending operations. Simulated expiry callbacks and mocked SDK transport are explicitly not live Auth/Gemini evidence. No Phase 7 Gemini generation has been invoked yet.
+- Same main working tree as VS Code; changes are currently uncommitted. Root owner specifications/private env files are unchanged. Meaningful verified commits follow; do not treat this intermediate record as Phase 7 PASS.
+
 ## Phase 6: documents, embeddings and tenant-scoped semantic retrieval
 
 Status: **PASS — Phase 6 complete** (2026-11-07). All mandatory integrity, security and live verification gates passed. Phase 7 is not started.

@@ -41,6 +41,7 @@ const authFetch: typeof fetch = async (input, init) => {
 
 export async function authenticate(
   request: Request,
+  options: { liveSession?: boolean } = {},
 ): Promise<AuthenticatedActor> {
   const authorization = request.headers.get("authorization");
   const method = authorization !== null ? "bearer" : "cookie";
@@ -79,6 +80,47 @@ export async function authenticate(
     }
     if (!data.user || !z.uuid().safeParse(data.user.id).success)
       throw new ApiError("UNAUTHENTICATED");
+    if (options.liveSession) {
+      // Sensitive, potentially long-running AI reads additionally check logout.
+      // Claims are inspected ONLY after trusted Auth verification; decoding alone
+      // is never authentication. Cookie refresh may change the stored token.
+      let checkedToken = token;
+      if (!checkedToken) {
+        const session = await client.auth.getSession();
+        checkedToken = session.data.session?.access_token;
+        if (!checkedToken) throw new ApiError("UNAUTHENTICATED");
+        const verified = await client.auth.getUser(checkedToken);
+        if (verified.error || verified.data.user?.id !== data.user.id)
+          throw new ApiError("UNAUTHENTICATED");
+      }
+      let claims: unknown;
+      try {
+        claims = JSON.parse(
+          Buffer.from(checkedToken.split(".")[1]!, "base64url").toString(
+            "utf8",
+          ),
+        );
+      } catch {
+        throw new ApiError("UNAUTHENTICATED");
+      }
+      const parsed = z
+        .object({
+          sub: z.uuid(),
+          session_id: z.uuid(),
+          exp: z.number().int().positive(),
+        })
+        .safeParse(claims);
+      if (!parsed.success || parsed.data.sub !== data.user.id)
+        throw new ApiError("UNAUTHENTICATED");
+      const [{ getDatabase }, { sql }] = await Promise.all([
+        import("@/lib/db/client"),
+        import("drizzle-orm"),
+      ]);
+      const result = await getDatabase().execute(
+        sql`select exists(select 1 from auth.sessions where id=${parsed.data.session_id}::uuid and user_id=${data.user.id}::uuid and (not_after is null or not_after>clock_timestamp()) and to_timestamp(${parsed.data.exp})>clock_timestamp()) as alive`,
+      );
+      if (result.rows[0]?.alive !== true) throw new ApiError("UNAUTHENTICATED");
+    }
     return Object.freeze({
       userId: data.user.id,
       method,

@@ -1,4 +1,17 @@
 const errors = {
+  AI_CONTEXT_LIMIT_EXCEEDED: {
+    status: 422,
+    message: "The evidence exceeds the supported generation context limits.",
+  },
+  AI_EVIDENCE_SUPERSEDED: {
+    status: 409,
+    message:
+      "The evidence changed during generation. Retry with current sources.",
+  },
+  AI_GROUNDING_INVALID: {
+    status: 502,
+    message: "The AI provider did not return valid source-grounded selections.",
+  },
   DOCUMENT_LIMIT_EXCEEDED: {
     status: 422,
     message: "The workspace document limit has been reached.",
