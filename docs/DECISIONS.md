@@ -1,5 +1,14 @@
 # Engineering decisions
 
+## 2026-11-09 — Phase 9A-R redesign and strict hero freeze
+
+- The owner's current request supersedes the old lower-page appearance only. Preserve the root `design.md` exactly and commit it as supplied; third-party reference images and machine-local skill hooks remain ignored. Read all owner screenshots vertically and inspect current live Polar/Linear/EasyUI separately; supplied dark screenshots retain priority over a changed live default.
+- Scope Instrument Sans, dark tokens, layout and interaction rules under `.landing-dark`. Retire obsolete lower CSS without changing any of the 81 shared/frozen rules. Keep Hero/Header/shared brand, root layout, Inter and mountains byte-identical. Compare production idle and settled-hover RGBA pixels at five sizes; source-digest guards protect future edits.
+- Demonstrate real product truth with distinct compositions, not a recolored card template: dark task workspace, pending proposal/review boundary, directed dependency path and question/answer/source document. All examples are synthetic and static. Real citation and repository actions work; no fake approval or application routes.
+- Installed Impeccable 4.8.1 runs context, critique storage, surface brief and actual source/rendered detectors; its playbooks drive typography/layout/distillation/polish/audit. Owner-approved read-only independent reviewers critique; main context alone edits. No unrestricted auto-apply or paid image service. Owner-pinned direction does not need a new seed/comp tournament. Preserve the root brief; record derived tokens in `docs/DESIGN.md` and a sidecar, using the document playbook in the main context because agents are read-only.
+- Finish review required an earlier 900px planning/knowledge stack and explicit overdue wording in collapsed previews. Apply these as one material fix batch, retaining all product content. The original open-menu baseline caught a CTA transition; compare the complete header/disclosure region independently, keep the original image and protect CTA idle/settled hover separately. Never refresh approved goldens to conceal a failure.
+- No backend, migrations, provider, Auth, Supabase or production-hosting change. Additional browser QA is local, free and deterministic. The 200% check uses equivalent CSS viewport/DPR reflow, not native browser zoom controls; document the distinction. Do not expand testing into unrelated live service operations.
+
 ## 2026-11-08 — Phase 9A public frontend boundary
 
 - The owner's Phase 9A brief authorizes the public landing page after backend acceptance. Preserve backend contracts, services, migrations, private configuration and owner specifications. Use a prerendered `/` with labeled synthetic examples; no AI/DB requests, application routes or implied sign-in. In-page exploration and the private repository link are the working conversion actions.

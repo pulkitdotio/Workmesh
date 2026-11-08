@@ -1,17 +1,8 @@
-// Fixed synthetic marketing examples. No live workspace data or API requests.
+// Fixed synthetic marketing examples, never live workspace data.
 export const previewTasks = [
   {
     id: "ONB-01",
-    title: "Map the onboarding journey",
-    status: "Done",
-    priority: "Medium",
-    assignee: "AL",
-    date: "Nov 12",
-    kind: "done",
-  },
-  {
-    id: "ONB-02",
-    title: "Build the authentication API",
+    title: "Backend API",
     status: "In progress",
     priority: "High",
     assignee: "RK",
@@ -19,8 +10,8 @@ export const previewTasks = [
     kind: "progress",
   },
   {
-    id: "ONB-03",
-    title: "Connect the frontend",
+    id: "ONB-02",
+    title: "Frontend Integration",
     status: "To do",
     priority: "High",
     assignee: "JM",
@@ -28,8 +19,8 @@ export const previewTasks = [
     kind: "todo",
   },
   {
-    id: "ONB-04",
-    title: "Test the complete journey",
+    id: "ONB-03",
+    title: "QA",
     status: "To do",
     priority: "Medium",
     assignee: "AL",
@@ -37,13 +28,40 @@ export const previewTasks = [
     kind: "todo",
   },
   {
-    id: "ONB-05",
-    title: "Launch onboarding",
+    id: "ONB-04",
+    title: "Launch",
     status: "To do",
-    priority: "High",
+    priority: "Medium",
     assignee: "RK",
     date: "Nov 20",
     kind: "todo",
+  },
+] as const;
+
+export const dependencyPath = [
+  {
+    title: "Backend API",
+    state: "Overdue",
+    detail: "Due Nov 14",
+    source: true,
+  },
+  {
+    title: "Frontend Integration",
+    state: "Waiting on API",
+    detail: "Direct dependency",
+    source: false,
+  },
+  {
+    title: "QA",
+    state: "Downstream impact",
+    detail: "Through frontend integration",
+    source: false,
+  },
+  {
+    title: "Launch",
+    state: "Downstream impact",
+    detail: "Through QA",
+    source: false,
   },
 ] as const;
 

@@ -1,0 +1,240 @@
+{
+  "schemaVersion": 2,
+  "generatedAt": "2026-11-08T18:41:21.1730216Z",
+  "title": "AI Work OS â€” post-hero system (tokens: docs/DESIGN.md)",
+  "extensions": {
+    "colorMeta": {
+      "ground": {
+        "role": "neutral",
+        "displayName": "Near-black ground",
+        "tonalRamp": [
+          "#090a0c",
+          "#15171b",
+          "#30333a",
+          "#535966",
+          "#7d8593",
+          "#aeb6c3",
+          "#d0d4dc",
+          "#f5f5f3"
+        ]
+      },
+      "surface": {
+        "role": "neutral",
+        "displayName": "Graphite surface",
+        "tonalRamp": [
+          "#090a0c",
+          "#15171b",
+          "#30333a",
+          "#535966",
+          "#7d8593",
+          "#aeb6c3",
+          "#d0d4dc",
+          "#f5f5f3"
+        ]
+      },
+      "raised": {
+        "role": "neutral",
+        "displayName": "Raised graphite",
+        "tonalRamp": [
+          "#090a0c",
+          "#15171b",
+          "#30333a",
+          "#535966",
+          "#7d8593",
+          "#aeb6c3",
+          "#d0d4dc",
+          "#f5f5f3"
+        ]
+      },
+      "ink": {
+        "role": "primary",
+        "displayName": "Near-white ink",
+        "tonalRamp": [
+          "#090a0c",
+          "#15171b",
+          "#30333a",
+          "#535966",
+          "#7d8593",
+          "#aeb6c3",
+          "#d0d4dc",
+          "#f5f5f3"
+        ]
+      },
+      "silver": {
+        "role": "neutral",
+        "displayName": "Supporting silver",
+        "tonalRamp": [
+          "#090a0c",
+          "#15171b",
+          "#30333a",
+          "#535966",
+          "#7d8593",
+          "#aeb6c3",
+          "#d0d4dc",
+          "#f5f5f3"
+        ]
+      },
+      "muted": {
+        "role": "neutral",
+        "displayName": "Metadata gray",
+        "tonalRamp": [
+          "#090a0c",
+          "#15171b",
+          "#30333a",
+          "#535966",
+          "#7d8593",
+          "#aeb6c3",
+          "#d0d4dc",
+          "#f5f5f3"
+        ]
+      },
+      "separator": {
+        "role": "neutral",
+        "displayName": "Graphite separator",
+        "tonalRamp": [
+          "#090a0c",
+          "#15171b",
+          "#30333a",
+          "#535966",
+          "#7d8593",
+          "#aeb6c3",
+          "#d0d4dc",
+          "#f5f5f3"
+        ]
+      },
+      "overdue": {
+        "role": "secondary",
+        "displayName": "Illustrative overdue amber",
+        "tonalRamp": [
+          "#211c17",
+          "#403325",
+          "#685037",
+          "#8e6f4d",
+          "#b49269",
+          "#d1b08a",
+          "#e5ceb0",
+          "#f7efdf"
+        ]
+      }
+    },
+    "typographyMeta": {
+      "display": {
+        "displayName": "Product reveal",
+        "purpose": "Main post-hero introduction, never the frozen hero."
+      },
+      "headline": {
+        "displayName": "Section statement",
+        "purpose": "Distinct product stories; responsive optical overrides are documented in docs/DESIGN.md."
+      },
+      "body": {
+        "displayName": "Editorial prose",
+        "purpose": "18px desktop / 16px phone."
+      },
+      "label": {
+        "displayName": "Readable product UI",
+        "purpose": "14px tasks, metadata, statuses and citations."
+      }
+    },
+    "shadows": [],
+    "motion": [
+      {
+        "name": "link-feedback",
+        "value": "150ms ease",
+        "purpose": "Citation color and underline feedback; disabled by reduced motion."
+      },
+      {
+        "name": "source-target",
+        "value": "180ms ease",
+        "purpose": "Source background response to the real citation anchor."
+      }
+    ],
+    "breakpoints": [
+      {
+        "name": "collapse-selected-context",
+        "value": "1180px"
+      },
+      {
+        "name": "stack-editorial-stories",
+        "value": "900px"
+      },
+      {
+        "name": "phone-product-rows",
+        "value": "700px"
+      },
+      {
+        "name": "narrow-phone",
+        "value": "370px"
+      }
+    ]
+  },
+  "components": [
+    {
+      "name": "Repository action",
+      "kind": "button",
+      "refersTo": "repository-action",
+      "description": "Working GitHub link, with 50px minimum height.",
+      "html": "\u003ca class=\"ds-repository\" href=\"https://github.com/pulkitdotio/AI-Work-OS\"\u003eExplore on GitHub\u003c/a\u003e",
+      "css": ".ds-repository{display:inline-flex;align-items:center;min-height:50px;padding:12px 20px;border-radius:8px;background:#e8eaee;color:#121417;font:600 14px/1.6 \u0027Instrument Sans\u0027,Arial,sans-serif;text-decoration:none;transition:background 160ms ease}.ds-repository:hover{background:#fff}.ds-repository:active{background:#c8cdd6}.ds-repository:focus-visible{outline:2px solid #e1e5ee;outline-offset:5px}@media(prefers-reduced-motion:reduce){.ds-repository{transition:none}}"
+    },
+    {
+      "name": "Source citation",
+      "kind": "custom",
+      "description": "Readable source navigation; the shipped page focuses its source target.",
+      "html": "\u003ca class=\"ds-citation\" href=\"#ds-source\"\u003eLaunch brief Â· Release criteria\u003c/a\u003e\u003cp id=\"ds-source\" class=\"ds-source-target\" tabindex=\"-1\"\u003eSource passage\u003c/p\u003e",
+      "css": ".ds-citation{display:inline-flex;align-items:center;min-height:44px;padding:8px 0;color:#c7cedb;font:400 14px/1.6 \u0027Instrument Sans\u0027,Arial,sans-serif;text-decoration:underline;text-decoration-color:#4a5363;text-underline-offset:5px;transition:color 150ms ease,text-decoration-color 150ms ease}.ds-citation:hover{color:#fff;text-decoration-color:#e5e9f2}.ds-citation:focus-visible,.ds-source-target:focus-visible{outline:2px solid #e1e5ee;outline-offset:5px}.ds-source-target{color:#cdd3dd;background:#171a20;padding:24px;font:400 16px/1.65 \u0027Instrument Sans\u0027,Arial,sans-serif}.ds-source-target:target{background:#202630}@media(prefers-reduced-motion:reduce){.ds-citation{transition:none}}"
+    },
+    {
+      "name": "Approval boundary",
+      "kind": "custom",
+      "description": "Static pending-review state, without an operational approval control.",
+      "html": "\u003cdiv class=\"ds-approval\"\u003e\u003csvg width=\"20\" height=\"20\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" aria-hidden=\"true\"\u003e\u003crect x=\"5\" y=\"10\" width=\"14\" height=\"11\" rx=\"2\"/\u003e\u003cpath d=\"M8 10V6a4 4 0 0 1 8 0v4\"/\u003e\u003c/svg\u003e\u003cp\u003eNo tasks created until an owner or admin approves.\u003c/p\u003e\u003c/div\u003e",
+      "css": ".ds-approval{display:flex;align-items:center;gap:13px;padding:21px 26px;background:#1d2026;color:#e5e8ef;border-top:1px solid #34373e;border-radius:0 0 13px 13px;font:400 14px/1.55 \u0027Instrument Sans\u0027,Arial,sans-serif}.ds-approval p{margin:0}.ds-approval svg{flex-shrink:0}"
+    },
+    {
+      "name": "Source document",
+      "kind": "card",
+      "refersTo": "workspace",
+      "description": "Graphite retrieved passage with an exact quotation highlight.",
+      "html": "\u003carticle class=\"ds-document\"\u003e\u003ch4\u003eLaunch brief\u003c/h4\u003e\u003cp class=\"ds-location\"\u003eOnboarding launch / Release criteria\u003c/p\u003e\u003cp\u003eOnboarding is ready to launch once the \u003cmark\u003eauthentication API, frontend integration, and end-to-end QA are complete.\u003c/mark\u003e\u003c/p\u003e\u003c/article\u003e",
+      "css": ".ds-document{padding:24px 30px;background:#171a20;color:#cdd3dd;border-top:1px solid #333943;font:400 16px/1.65 \u0027Instrument Sans\u0027,Arial,sans-serif}.ds-document h4{margin:0;color:#f5f5f3;font-size:16px;font-weight:500}.ds-document .ds-location{color:#aeb6c3;font-size:14px;margin:11px 0 18px}.ds-document mark{background:#303949;color:#f1f4f9;box-decoration-break:clone;padding:2px 0}"
+    },
+    {
+      "name": "Overdue dependency source",
+      "kind": "custom",
+      "description": "Distinct source state inside the directed dependency story.",
+      "html": "\u003cdiv class=\"ds-dependency\"\u003e\u003cspan class=\"ds-point\"\u003e\u003csvg width=\"22\" height=\"22\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" aria-hidden=\"true\"\u003e\u003ccircle cx=\"12\" cy=\"12\" r=\"10\"/\u003e\u003cpath d=\"M12 6v7m0 3v1\"/\u003e\u003c/svg\u003e\u003c/span\u003e\u003cdiv\u003e\u003ch3\u003eBackend API\u003c/h3\u003e\u003cp\u003eOverdue\u003c/p\u003e\u003csmall\u003eDue Nov 14\u003c/small\u003e\u003c/div\u003e\u003c/div\u003e",
+      "css": ".ds-dependency{display:flex;gap:24px;align-items:flex-start;background:#090a0c;color:#f5f5f3;font:400 14px/1.6 \u0027Instrument Sans\u0027,Arial,sans-serif}.ds-point{display:grid;place-items:center;width:64px;height:64px;border:1px solid #a58965;border-radius:50%;background:#25211d;color:#dfbd91;flex-shrink:0}.ds-dependency h3{font-size:18px;font-weight:500;letter-spacing:-.01em;margin:0}.ds-dependency p{color:#dfbd91;margin:8px 0 7px}.ds-dependency small{font-size:14px;color:#9399a4}"
+    }
+  ],
+  "narrative": {
+    "northStar": "Inspectable work",
+    "overview": "The product is explained through readable task records, an explicit approval boundary, a causal dependency path and a verifiable source quotation. Each story has its own composition within one restrained dark world.",
+    "keyCharacteristics": [
+      "Continuous black ground and quiet graphite working surfaces.",
+      "Clear white headings and readable silver interface text.",
+      "Distinct layouts serving actual product evidence."
+    ],
+    "rules": [
+      {
+        "name": "The Scope Rule",
+        "body": "New colors and typography belong inside .landing-dark; never change root tokens to restyle this surface.",
+        "section": "colors"
+      },
+      {
+        "name": "The Reading Rule",
+        "body": "Demonstrations must remain inspectable at their displayed size. Do not shrink screenshots or labels to fit a denser scene.",
+        "section": "typography"
+      }
+    ],
+    "dos": [
+      "Do show product evidence at readable size.",
+      "Do keep human approval and source provenance explicit.",
+      "Do preserve directed relationships on phones."
+    ],
+    "donts": [
+      "Don\u0027t change the approved hero through shared styles.",
+      "Don\u0027t add repeated eyebrows, faded headline halves or feature-card filler.",
+      "Don\u0027t invent customer proof, pricing, risk probabilities or operational demo controls."
+    ]
+  }
+}

@@ -27,6 +27,13 @@ Thumbs.db
 .vscode/
 # Owner-provided visual input; never ship reference-company artwork.
 hero-section-reference.*
+# Owner-provided third-party visual references, kept locally.
+polar.sh_.png
+linear.app_.png
+easyui.site_.png
+anatomy_image.jpeg
+# Installed developer hook contains a machine-specific skill path.
+.codex/hooks.json
 *.pem
 *.key
 *.dump

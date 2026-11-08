@@ -1,195 +1,174 @@
 import {
-  SquaresFourIcon,
-  FolderSimpleIcon,
-  FileTextIcon,
-  GitBranchIcon,
   CaretRightIcon,
-  CheckCircleIcon,
   CircleHalfIcon,
   CircleIcon,
-  FlagIcon,
+  FolderSimpleIcon,
+  FileTextIcon,
+  ArrowRightIcon,
 } from "@phosphor-icons/react/ssr";
-import { Brand } from "./shared";
 import { previewTasks } from "./fixtures";
 
 export function ProductPreview() {
   return (
     <section
-      className="product-section"
+      className="product-reveal"
       id="product"
       aria-labelledby="product-heading"
       tabIndex={-1}
     >
-      <div className="container">
-        <div className="section-intro product-intro">
-          <div>
-            <p className="eyebrow">A clearer way to work</p>
-            <h2 id="product-heading">
-              The whole project.
-              <br />
-              <span>One shared perspective.</span>
-            </h2>
-          </div>
+      <div className="landing-container">
+        <div className="product-lead">
+          <h2 id="product-heading">A shared view of what comes next.</h2>
           <p>
-            Bring your team’s tasks, dependencies, and knowledge together. See
-            what needs attention and what comes next.
+            Projects, tasks, and the dependencies between them.
+            <br className="desktop-break" /> Clear enough for the whole team to
+            follow.
           </p>
         </div>
         <figure
-          className="workspace-preview"
+          className="work-scene"
           aria-label="Synthetic onboarding project preview"
         >
-          <div className="preview-chrome">
-            <span className="window-dots" aria-hidden="true">
-              <i />
-              <i />
-              <i />
-            </span>
-            <span>AI Work OS / Product team</span>
-            <span className="example-badge">Illustrative preview</span>
+          <div className="work-topline">
+            <div>
+              Product team
+              <CaretRightIcon size={14} aria-hidden="true" />
+              <span>Onboarding launch</span>
+            </div>
+            <span className="preview-disclosure">Illustrative preview</span>
           </div>
-          <div className="workspace-layout">
+          <div className="work-layout">
             <aside
-              className="preview-sidebar"
+              className="work-sidebar"
               aria-label="Example workspace sidebar"
             >
-              <Brand />
-              <div className="workspace-name">
-                <span className="workspace-avatar">P</span>Product team
-                <span className="muted">⌄</span>
+              <div className="team-identity">
+                <span>P</span>Product team
               </div>
-              <div className="sidebar-item">
-                <SquaresFourIcon size={17} aria-hidden="true" />
-                Workspace
-              </div>
-              <div className="sidebar-item sidebar-active">
+              <div className="workspace-entry selected">
                 <FolderSimpleIcon size={17} aria-hidden="true" />
                 Projects
               </div>
-              <div className="sidebar-item">
+              <div className="workspace-entry">
                 <FileTextIcon size={17} aria-hidden="true" />
                 Documents
               </div>
-              <p className="sidebar-label">PROJECTS</p>
-              <div className="sidebar-project">
-                <span className="project-dot" />
-                Onboarding launch
-              </div>
-              <div className="sidebar-bottom">
-                A space for your team’s work.
+              <div className="project-location">Onboarding launch</div>
+              <div className="workspace-scope">
+                Team workspace
+                <br />
+                <span>Shared project context</span>
               </div>
             </aside>
-            <div className="preview-main">
-              <div className="preview-breadcrumb">
-                Projects <CaretRightIcon size={12} aria-hidden="true" />
-                <span>Onboarding launch</span>
-              </div>
-              <div className="project-title">
-                <div>
-                  <p className="eyebrow">Product team</p>
-                  <h3>Onboarding launch</h3>
-                  <p>A simpler path from sign-up to first project.</p>
-                </div>
-                <span className="status-badge">
-                  <span />
+            <div className="work-main">
+              <div className="work-project-title">
+                <h3>Onboarding launch</h3>
+                <span className="project-state">
+                  <CircleHalfIcon size={16} aria-hidden="true" />
                   Active
                 </span>
               </div>
-              <div className="preview-view-label">
-                <SquaresFourIcon size={16} aria-hidden="true" />
-                Project tasks<span>5 tasks</span>
-              </div>
-              <div className="task-table-wrap">
-                <table className="task-table">
-                  <caption className="sr-only">
-                    Five synthetic tasks in the onboarding project
-                  </caption>
-                  <thead>
-                    <tr>
-                      <th scope="col">Task</th>
-                      <th scope="col">Status</th>
-                      <th scope="col">Priority</th>
-                      <th scope="col">Assignee</th>
-                      <th scope="col">Due</th>
+              <p className="project-purpose">
+                From sign-in to a team’s first project.
+              </p>
+              <table className="work-table">
+                <caption className="sr-only">
+                  Four synthetic tasks in the onboarding project
+                </caption>
+                <thead>
+                  <tr>
+                    <th scope="col">Task</th>
+                    <th scope="col">Status</th>
+                    <th scope="col">Priority</th>
+                    <th scope="col">Due</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  {previewTasks.map((task, index) => (
+                    <tr
+                      key={task.id}
+                      className={index === 0 ? "context-row" : undefined}
+                    >
+                      <td>
+                        <span className="work-task-id">{task.id}</span>
+                        {task.kind === "progress" ? (
+                          <CircleHalfIcon size={17} aria-hidden="true" />
+                        ) : (
+                          <CircleIcon size={17} aria-hidden="true" />
+                        )}
+                        <span>{task.title}</span>
+                      </td>
+                      <td>{task.status}</td>
+                      <td>{task.priority}</td>
+                      <td className={index === 0 ? "overdue-date" : undefined}>
+                        {task.date}
+                        {index === 0 && (
+                          <span
+                            className="collapsed-overdue"
+                            aria-hidden="true"
+                          >
+                            {" · Overdue"}
+                          </span>
+                        )}
+                        {index === 0 && (
+                          <span className="sr-only">
+                            , overdue in this example
+                          </span>
+                        )}
+                      </td>
                     </tr>
-                  </thead>
-                  <tbody>
-                    {previewTasks.map((task) => (
-                      <tr key={task.id}>
-                        <td>
-                          <span className="task-id">{task.id}</span>
-                          <span
-                            className={`task-symbol ${task.kind}`}
-                            aria-hidden="true"
-                          >
-                            {task.kind === "done" ? (
-                              <CheckCircleIcon weight="fill" size={17} />
-                            ) : task.kind === "progress" ? (
-                              <CircleHalfIcon size={17} />
-                            ) : (
-                              <CircleIcon size={17} />
-                            )}
-                          </span>
-                          <span>{task.title}</span>
-                        </td>
-                        <td>
-                          <span className={`table-status ${task.kind}`}>
-                            {task.status}
-                          </span>
-                        </td>
-                        <td>
-                          <FlagIcon
-                            size={13}
-                            weight={
-                              task.priority === "High" ? "fill" : "regular"
-                            }
-                            aria-hidden="true"
-                          />
-                          {task.priority}
-                        </td>
-                        <td>
-                          <span
-                            className="avatar"
-                            aria-label={`Example team member ${task.assignee}`}
-                          >
-                            {task.assignee}
-                          </span>
-                        </td>
-                        <td>{task.date}</td>
-                      </tr>
-                    ))}
-                  </tbody>
-                </table>
-              </div>
-              <div className="preview-dependency">
-                <GitBranchIcon size={18} aria-hidden="true" />
-                <div>
-                  <strong>Work is connected.</strong>
-                  <span>
-                    Authentication API → Frontend integration → QA → Launch
-                  </span>
-                </div>
+                  ))}
+                </tbody>
+              </table>
+              <div className="work-chain">
+                <span>Depends on the work before it</span>
+                <p>
+                  Backend API <ArrowRightIcon size={14} aria-hidden="true" />{" "}
+                  Frontend Integration{" "}
+                  <ArrowRightIcon size={14} aria-hidden="true" /> QA{" "}
+                  <ArrowRightIcon size={14} aria-hidden="true" /> Launch
+                </p>
               </div>
             </div>
+            <aside
+              className="task-context"
+              aria-label="Example selected task context"
+            >
+              <div className="context-label">
+                Selected task <span>ONB-01</span>
+              </div>
+              <h4>Backend API</h4>
+              <p>Connect authentication and session validation.</p>
+              <dl>
+                <div>
+                  <dt>Status</dt>
+                  <dd>In progress</dd>
+                </div>
+                <div>
+                  <dt>Priority</dt>
+                  <dd>High</dd>
+                </div>
+                <div>
+                  <dt>Assignee</dt>
+                  <dd>RK</dd>
+                </div>
+                <div>
+                  <dt>Due date</dt>
+                  <dd className="overdue-date">Nov 14 · Overdue</dd>
+                </div>
+              </dl>
+              <div className="context-dependent">
+                <span>Work that depends on this</span>
+                <p>Frontend Integration</p>
+                <small>QA and Launch follow downstream.</small>
+              </div>
+            </aside>
           </div>
           <figcaption>
-            Sample project and team. A preview of the workspace experience.
+            One illustrative project, shown throughout this page. Sample
+            snapshot: November 15.
           </figcaption>
         </figure>
-        <div className="product-principles">
-          <p>
-            <SquaresFourIcon size={19} aria-hidden="true" />A shared home for
-            work
-          </p>
-          <p>
-            <GitBranchIcon size={19} aria-hidden="true" />
-            Dependencies you can follow
-          </p>
-          <p>
-            <FileTextIcon size={19} aria-hidden="true" />
-            Knowledge with context
-          </p>
-        </div>
       </div>
     </section>
   );

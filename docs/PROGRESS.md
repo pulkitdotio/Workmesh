@@ -1,5 +1,17 @@
 ﻿# Progress
 
+## Phase 9A-R: dark landing redesign below the frozen hero
+
+Status: **PHASE 9A-R VERIFIED LOCALLY** (2026-11-09). The owner's root [design.md](../design.md) is preserved verbatim. [Research/design](FRONTEND_DESIGN.md), [independent critique](FRONTEND_REDESIGN_CRITIQUE.md), [visual QA](../design-qa.md), [derived tokens](DESIGN.md). Phase 9A below is historical; its lower-page visual design was rejected and is superseded here.
+
+- Rebuilt all lower sections into one near-black world: readable synthetic workspace, pending proposal/review composition, directed overdue dependency path, question-first cited evidence, quiet repository invitation and dark footer. Scoped self-hosted Instrument Sans; important UI/metadata at least 14px. No additional runtime dependencies.
+- **Hero freeze:** baseline `b8fb460307c32cb76e3a347304862f28efec4637`; **0 changed idle/settled-hover pixels** at 1440×900, 1280×800, 768×1024, 390×844 and 360×800. Hero/Header/shared source, layout, mountains and Inter byte-identical. All 81 frozen/shared CSS rules preserve declarations/order/context; only old lower CSS removed globally. Header/disclosure region also matches exactly. The original menu capture's mid-transition CTA is documented, not overwritten.
+- Actually used installed Impeccable 4.8.1: context once, persisted surface/critique, installed Persuade/critique/typeset/layout/distill/polish/audit/craft-floor/document workflows and actual source/rendered detectors. Two bounded independent read-only pre-critiques consolidated before main edits. Fresh finish reviewer required tablet grouping and explicit collapsed overdue text; one batch corrected them. Verdict: **both material fixes resolved; ship** at that fix-list scope, no batch regressions observed.
+- **PASS:** lint, explicit typecheck, **499 offline tests / 28 files**, production build, formatting, OpenAPI **45 operations / 28 paths**, **15 production-browser tests**. Axe A/AA0 at six widths/open menu. Navigation, citation focus, keyboard, reduced motion and health200/identity401 pass; no overflow/console/hydration/client request failures or page API calls. Additional 320px/fallback/200%-equivalent reflow checks pass. Native browser zoom controls, Safari/Firefox and physical devices were not exercised.
+- Final local Lighthouse: mobile **96/100/100/100**, LCP2.8s/TBT60ms/CLS0; desktop **100/100/100/100**, LCP0.6s/TBT0ms/CLS0. Lab only. Final source detector `[]`; actual rendered pre-fix capture retained 1 scoped desktop warning and1 phone advisory, plus frozen hero findings. No suppressed rules; detector not rerun after the finish fix batch per its workflow.
+- Owner screenshots and QA captures remain ignored under `.local/phase9ar/`; owner brief is tracked unchanged. Derived token document and sidecar are separate from that brief. Backend/API/Auth/Supabase/Gemini/Drizzle/schema/migrations/specs/environment files unchanged. No live AI/SQL suite rerun or migration.
+- Git implementation SHA/push and redacted staged secret scan will be recorded at the Git handoff below. **₹0**, no deployment, login/onboarding/dashboard or extra phase. Local production preview: `http://127.0.0.1:3000` during this session. Next request: owner visual review, then Phase 9B authentication/session UI if requested. Stop after 9A-R.
+
 ## Phase 9A: public landing page
 
 Status: **PHASE 9A PASS** (2026-11-08). Public marketing only. [Design/research/verification](FRONTEND_DESIGN.md), [visual QA](../design-qa.md). The Phase 8 section below is a historical backend boundary.

@@ -1,56 +1,78 @@
-# Phase 9A — Public landing page
+# Phase 9A-R — landing page below the frozen hero
 
-Implemented 2026-11-08 in the existing Next.js App Router app. The public `/` route is prerendered; only the responsive header needs client state. This milestone adds no authenticated routes, data operations, migrations, hosting, analytics or provider calls.
+Completed local implementation and QA on 2026-11-08–09. This supersedes the rejected lower-page design from Phase 9A. The public `/` remains prerendered; only the existing header uses client state. No backend, authenticated screen, deployment or provider work belongs to this milestone.
 
-## Direction and reference research
+## Visual authority and research
 
-The owner-supplied `hero-section-reference.png` (1672 × 941) is the hero's composition target. It stays untouched and ignored; no part of that screenshot or its company's artwork is shipped. The mark and ten-layer mountain SVG are original. Real text, links and semantic HTML render above the landscape.
+The owner-authored [root design.md](../design.md) governs the redesign and is preserved verbatim. Actual supplied files were discovered and visually inspected through their entire vertical content:
 
-Direct Chromium/Playwright inspection covered desktop 1440 × 900 and mobile 390 × 844 views, major scrolled sections, menus, and the EasyUI demo/docs. The in-app browser failed at startup because of the Windows sandbox; actual browser research and QA used the already-installed local Chromium instead. Screenshots and observation records are under ignored `.local/ui-review/`.
+| Input                        | Dimensions | Applied judgment                                                                                                     |
+| ---------------------------- | ---------- | -------------------------------------------------------------------------------------------------------------------- |
+| `polar.sh_.png`              | 1588×16384 | Continuous near-black, confident product scale, open editorial space and focused software scenes.                    |
+| `linear.app_.png`            | 1588×12448 | Disciplined hierarchy, graphite depth, fine separators and varied product compositions.                              |
+| `easyui.site_.png`           | 1600×2755  | Dark component finish and restrained controls. The supplied screenshot is dark; the live default is currently light. |
+| `hero-section-reference.png` | 1672×941   | Historical approved hero reference; the existing implementation is the freeze baseline.                              |
+| `anatomy_image.jpeg`         | 736×1238   | Structural diagnostic only. No pricing, social proof, FAQ or filler was inferred.                                    |
 
-| Reference                     | Actual observation                                                                                                                                                                                                                  | Application here                                                                                                                         |
-| ----------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------- |
-| [Polar](https://polar.sh)     | The current site is dark: left-aligned typography, large product panels, generous spacing, thin section dividers and split feature explanations. Mobile stacks the narrative and product crop. Its navigation opens a compact list. | A spacious dark product section, a dominant software preview and short explanatory copy. No billing, pricing or customer content reused. |
-| [Linear](https://linear.app)  | Restrained dark contrast, broad product previews, quiet borders, large headings and generous gaps. Desktop Product hover exposes a menu; mobile condenses the header.                                                               | Quiet panel borders, a legible synthetic workspace and alternating visual density. No agents, autonomous execution or copied product UI. |
-| [EasyUI](https://easyui.site) | Light surfaces, pill controls and contained live component demos. The Pill Navigation demo changes selected state by click/keyboard; its mobile menu opens as a separate disclosure.                                                | Modest press feedback, rounded navigation, explicit focus and reduced-motion behavior. No spring or magnetic motion in the hero.         |
+Fresh local Chromium research covered live [Polar](https://polar.sh), [Linear](https://linear.app) and [EasyUI](https://easyui.site): desktop/mobile, major scrolled sections, menus and EasyUI's dark toggle. Polar currently uses PP Neue Montreal with Inter fallback; Linear uses Inter Variable; EasyUI uses Geist. These observations inform proportions and restraint, not a font clone. The owner screenshots retain priority over current live differences. Research captures and readable full-height slices are ignored under `.local/phase9ar/references/`; `live-research.json` records observations.
 
-Also inspected [introduction](https://easyui.site/docs/introduction), [Quick Start](https://easyui.site/docs/quick-start), [catalog](https://easyui.site/components), [Pill Navigation demo](https://easyui.site/components/pill-navigation), official `registry.json` and component source in [the MIT repository](https://github.com/Surajmaurya1/easyui).
+No company artwork, logos, marketing text or component source was copied. Prior EasyUI source/license evaluation remains valid: adding its Tailwind/Framer Motion utility stack offers no benefit to these static stories. No dependency was added for this redesign.
 
-### EasyUI evaluation
+## Implemented design
 
-**No EasyUI component was installed or copied.** Evaluated Button, GlassNavbar, AnimatedTabs and PillNavigation. Their official supported install is `npx shadcn@latest init` followed by `npx shadcn@latest add Surajmaurya1/easyui/<component>`, which copies source/utilities and adds dependencies. Candidates use Tailwind classes, shared motion tokens, Framer Motion and in several cases Lucide. PillNavigation explicitly uses reduced-motion checks; the reviewed Button/GlassNavbar/AnimatedTabs do not provide the same explicit component-level check. AnimatedTabs would also need keyboard/ARIA adaptation. Our static preview has no need for tab state, and the marketing nav requires anchor destinations rather than tab selection. None offered enough benefit to justify a styling/motion stack. Original CSS and the small header disclosure fulfill the actual interactions.
+- A large dark workspace shows one synthetic project, readable task records, selected task context and the same dependency chain used later. Phone rows prioritize titles/status/date instead of shrinking a desktop screenshot.
+- Open planning copy accompanies a brief and proposed task sheet. Pending review and the approval lock make the transaction boundary explicit; no pretend approve button or successful action appears.
+- A directed path distinguishes overdue Backend API, directly dependent Frontend Integration and downstream QA/Launch. Arrows retain direction on phones. No predictive probability is invented.
+- Question-first knowledge composition connects an exact answer quotation to its real source anchor, visible source passage and target highlight. It is a document retrieval example, not a chatbot.
+- A restrained dark closing band links to the existing private GitHub repository; the dark footer keeps real destinations. Repository access still requires authorization.
 
-## Page and visual foundation
+Instrument Sans was selected after inspecting its actual metrics against the restrained grotesk references. Self-hosted SIL OFL subset: **38,708 bytes**; normal width, variable weights, Latin/punctuation/arrows. [Font provenance](../public/fonts/README.md). Scoped display 40–64px, section 34–52px (dependency up to 56px), 16–18px prose and 14px product UI/metadata. The original Inter and its loader remain untouched. Graphite surfaces, silver text, quiet separators and a small overdue amber accent all live within `.landing-dark`.
 
-- Hero, workspace preview, AI planning, dependency impact, cited knowledge, closing GitHub CTA, and minimal footer. All preview data is labeled synthetic/illustrative; every apparent control is either a working link/button or plain presentation content.
-- Inter Variable, self-hosted under SIL OFL; Latin subset **109,872 bytes**, down from 352,240. Original SVG landscape **9,015 bytes**. MIT Phosphor icons chosen for consistent thin geometry, with server-rendering imports for static sections.
-- CSS variables cover foreground/background/muted/surface/border, spacing, panel/pill radii, width and shadow. The main container is 1160px. No Tailwind, animation dependency, state store or duplicate design system.
-- At the reference size: 720 × 64px floating nav at 22px; announcement near 162px; roughly 78px heavy headline; subtitle and CTA row follow the source's vertical rhythm. Mountains occupy the bottom 45%, with light distant ridges and dark foreground. Mobile uses a broader terrain crop and smaller type.
-- Intentional differences: balanced line breaks for the owner's longer headline, original brand and terrain, working Explore/GitHub actions, and removal of all unrelated social proof. Vector terrain has smoother texture than the supplied raster. This is a close composition match, not a claim of pixel-identical artwork.
+Derived implementation tokens live in [docs/DESIGN.md](DESIGN.md) and `.impeccable/design.json`. The main context performs documentation from the installed document playbook: the owner permits only read-only reviewers and explicitly protects root `design.md`. No root overwrite or new design interview was needed; the owner already supplied the direction. The token-bearing nested record is separate from the owner brief; no claim is made that Impeccable's root-only panel automatically loads that nested frontmatter.
+
+## Exact hero freeze
+
+Approved baseline commit: **`b8fb460307c32cb76e3a347304862f28efec4637`**. Before UI edits, captured production hero/hover/full-page screenshots at 1440×900, 1280×800, 768×1024, 390×844 and 360×800 with Chromium 156.0.8078.4, device scale factor 1 and fonts ready. Saved baseline CSS and SHA-256 manifest locally.
+
+Final production idle comparisons: **0 changed RGBA pixels at every width**. Settled button-hover comparisons: **0 changed pixels at every width**. Hero, header, shared brand/control source, root layout, mountain SVG and Inter binary are byte-identical. All **81 frozen/shared CSS rules** retain identical declarations, order and media/layer context. `app/globals.css` only loses obsolete lower-page styles; new styles are scoped in `dark.css`. `app/page.tsx` adds lower-page composition wrappers outside Hero/Header.
+
+The first open-menu comparison failed by 1,335 pixels, confined to x47–215/y409–460: the original baseline captured the hero CTA during hover exit. It was not refreshed. The regression compares the complete header/disclosure region y0–320 exactly (0 changed pixels); full-viewport idle and settled hover separately protect the CTA. No UI source was changed to resolve the test timing mismatch.
+
+`hero-regression.spec.ts` commits source-digest protection and the exact local pixel checks. Baselines intentionally stay ignored. On a clean clone without approved images, pixel tests explicitly skip with a reason while the source guard still runs. Use `HERO_BASELINE_DIR` to supply approved PNGs generated from the baseline commit on the same browser/OS/DPR. Never regenerate goldens from the redesigned page to make a failure pass.
+
+## Actual Impeccable use
+
+Installed `C:/Users/pulki/.agents/skills/impeccable`, version **4.8.1**; no reinstall. Ran its documented `context --target app/page.tsx` once. Root `design.md` was found case-insensitively. Created `PRODUCT.md` from confirmed product facts and a persisted surface brief through `surface-brief write`. Recorded the pre-redesign critique through `critique-storage write` before implementing.
+
+Read and applied `critique`, Persuade/new-work, `typeset`, `layout`, `distill`, `polish`, `audit`, `document`, and `craft-floor` immediately before UI edits. These are installed instruction playbooks, not imaginary CLI commands. Typography set the new hierarchy; layout varied story topology; distill removed recurring labels/filler; polish corrected supporting labels to 14px and refined scoped states; audit supplied accessibility/reflow/performance checks. `quieter` was unnecessary: no entrance/scroll animation was added.
+
+Two independently bounded read-only reviewers assessed the original page and references. Their consolidated findings and actual detector counts appear in [FRONTEND_REDESIGN_CRITIQUE.md](FRONTEND_REDESIGN_CRITIQUE.md). Final source detector returned `[]`; actual rendered detector left 1 scoped desktop warning and 1 scoped mobile advisory, plus frozen hero findings. Nothing was blindly suppressed. Owner-pinned code-led design uses supplied references, not a new generated-comp/seed tournament. No unrestricted auto-apply mode ran.
+
+The fresh read-only finish reviewer returned **fix** for two material issues: cramped 768px planning/knowledge composition and loss of explicit overdue wording when selected-task context collapsed. One main-context batch stacked editorial stories at 900px and retained the overdue label. The reviewer then scored **both fixes resolved**, observed no batch regressions across the five recaptured viewports, and returned **ship**. This final verdict covers those fixes, not a new whole-surface audit. See [design-qa.md](../design-qa.md).
 
 ## Verification and reproduction
 
 ```sh
 npm ci
-npm run dev
-# http://localhost:3000
-
-# Browser QA against a production build (port 3000 must be free,
-# or an already-running production server can be reused):
 npm run build
+# Install Chromium once if needed; free/local:
 npx playwright install chromium
 npm run test:landing
+# Optional existing browser: PLAYWRIGHT_CHROMIUM_EXECUTABLE_PATH
 ```
 
-An optional `PLAYWRIGHT_CHROMIUM_EXECUTABLE_PATH` selects an existing local Chromium. No machine-specific browser path is committed. Browser installation is free and local. No credentials are required by the marketing page or its browser tests; the API smoke checks use only liveness and unauthenticated denial.
+Port 3000 must be free, or already serve the production build. The browser suite starts/reuses that local server; it never signs in or calls AI. Its only explicit API smoke checks are health 200 and unauthenticated identity 401.
 
-- **9 production-browser tests PASS** at 1672 × 941, 1440 × 900, 1280 × 800, 768 × 1024, 390 × 844 and 360 × 800. Full-page and hero captures exist for each width. Tested navigation targets, GitHub destinations, source citation, Enter/Tab/Escape/outside dismissal/resize, skip link and reduced motion.
-- **0 axe WCAG 2/2.1 A/AA violations** in all six layouts and the open mobile menu. No horizontal overflow, console/page errors, failed client requests or marketing API requests. Focus remains visible; static content stays readable without animation. Automated checks supplement visual/keyboard review; they are not an accessibility certification.
-- Lighthouse 13.6.0, local production, one standard simulated mobile run: **97 performance / 100 accessibility / 100 best practices / 100 SEO**, FCP 0.8s, LCP 2.4s, TBT 100ms, CLS 0. Desktop preset: **100 / 100 / 100 / 100**, FCP 0.2s, LCP 0.5s, TBT 0ms, CLS 0. Local lab measurements, not hosted performance or field Core Web Vitals. Small upstream framework JS/render-blocking/discovery diagnostics remain; no performance score guarantee.
-- Required lint, typecheck, unit tests (**499 / 28 files**), production build and formatting pass. OpenAPI freshness verifies **45 operations / 28 paths**; actual local HTTP health is 200 and unauthenticated identity is 401. Backend source, migrations and environment files are unchanged. Live Supabase/Gemini and isolated SQL suites were not rerun for this static frontend change.
+Final checks: lint, explicit typecheck, **499 offline tests / 28 files**, production build, formatting and OpenAPI freshness (**45 operations / 28 paths**). **15 production-browser tests pass**: six accessible layouts (1672/1440/1280/768/390/360), keyboard/mobile disclosure, citation, reduced motion, frozen source and five exact pixel/hover comparisons. **0 axe WCAG 2/2.1 A/AA violations**, including open menu; no console/hydration failures, failed client requests, horizontal overflow or marketing API requests.
 
-Evidence: `.local/ui-review/landing-<width>-hero.png`, `landing-<width>-full.png`, `landing-mobile-menu.png`, `hero-comparison.png`, `hero-type-comparison.png`, `<section>-1440.png`, `<section>-390.png`, `browser-production.log`, `lighthouse-mobile.json`, `lighthouse-desktop.json`, plus the three sites' research captures. The root [design QA report](../design-qa.md) records the source comparison and fixes. These local review assets are intentionally excluded from Git.
+Additional browser checks pass at 320px, with fonts deliberately unavailable, and at 720×450 CSS px/DPR 2 (the reflow equivalent of 200% desktop zoom from 1440×900). No overflow, essential UI remains at least 14px and citation focus works. This is zoom-equivalent emulation, not a manual native-browser zoom-control claim.
 
-## Remaining frontend scope
+Final Lighthouse 13.6.0 local mobile: **96/100/100/100** (performance/accessibility/best practices/SEO), LCP 2.8s, TBT 60ms, CLS 0. Desktop: **100/100/100/100**, LCP 0.6s, TBT 0ms, CLS 0. [QA report](../design-qa.md) records the complete lab scope. These scores do not prove visual quality or hosted performance. Real SQL/Auth/Gemini suites were deliberately not rerun: backend files are unchanged. No migration, environment mutation, paid service, provider call or deployment occurred.
 
-Next recommended milestone: Phase 9B, real Supabase authentication/session UI and a minimal authenticated entry, only when requested. Workspace onboarding, dashboards, projects, tasks, proposal review and knowledge screens are later milestones. No production domain or canonical URL is invented. The repository is private; visitors need GitHub permission to view its source.
+## Evidence and changed-file inventory
+
+Ignored `.local/phase9ar/`: `baseline/manifest.json`, original CSS/hero PNGs, pre-redesign critique, live references, `round-1/` visual review, `round-2/` final full-page/section/hero comparison captures and JSON, edge-case screenshots, final detector JSON and Lighthouse reports. Final readable desktop/mobile captures were opened at actual section size, not only as thumbnails. `hero-regression/` contains exact interaction captures. These images are local QA, not shipping assets.
+
+Changed application files: `app/page.tsx`, obsolete lower styles in `app/globals.css`; `src/components/landing/{dark-surface.tsx,dark.css,product-preview.tsx,features.tsx,fixtures.ts,footer.tsx}`; `src/tests/browser/hero-regression.spec.ts`; new Instrument Sans font/license and font README. Context/documentation: owner `design.md` preserved as supplied, `PRODUCT.md`, `.impeccable/surfaces/app-page-tsx.md`, `.impeccable/design.json`, this note, nested design system, critique report, `docs/{PROGRESS,DECISIONS}.md`, `design-qa.md`, README and precise ignore rules. No backend/spec file other than adding the unmodified owner design brief is changed.
+
+Stop after Phase 9A-R. Next recommended request: owner review of this redesign, then Phase 9B authentication/session UI only when requested. Onboarding, dashboards and deployment remain separate work.

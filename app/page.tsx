@@ -6,7 +6,8 @@ import {
   Dependencies,
   Knowledge,
 } from "@/components/landing/features";
-import { LandingFooter } from "@/components/landing/footer";
+import { ClosingCTA, LandingFooter } from "@/components/landing/footer";
+import { DarkSurface } from "@/components/landing/dark-surface";
 
 export default function Home() {
   return (
@@ -17,12 +18,17 @@ export default function Home() {
       <LandingHeader />
       <main id="main" tabIndex={-1}>
         <Hero />
-        <ProductPreview />
-        <Planning />
-        <Dependencies />
-        <Knowledge />
+        <DarkSurface>
+          <ProductPreview />
+          <Planning />
+          <Dependencies />
+          <Knowledge />
+          <ClosingCTA />
+        </DarkSurface>
       </main>
-      <LandingFooter />
+      <DarkSurface>
+        <LandingFooter />
+      </DarkSurface>
     </>
   );
 }

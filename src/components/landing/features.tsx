@@ -1,95 +1,93 @@
 import {
   ArrowRightIcon,
-  SparkleIcon,
-  FileTextIcon,
-  GitBranchIcon,
+  ArrowDownIcon,
   CheckIcon,
   LockSimpleIcon,
   WarningCircleIcon,
-  QuotesIcon,
-  MagnifyingGlassIcon,
+  CircleIcon,
+  FileTextIcon,
 } from "@phosphor-icons/react/ssr";
-import { knowledgeExcerpt } from "./fixtures";
+import { dependencyPath, knowledgeExcerpt, previewTasks } from "./fixtures";
 
 export function Planning() {
   return (
     <section
-      className="planning-section"
+      className="planning-story"
       id="how-it-works"
       aria-labelledby="planning-heading"
       tabIndex={-1}
     >
-      <div className="container">
-        <div className="section-intro">
-          <div>
-            <p className="eyebrow">AI planning, human judgment</p>
-            <h2 id="planning-heading">
-              A starting point.
-              <br />
-              <span>You make the call.</span>
-            </h2>
-          </div>
+      <div className="landing-container planning-layout">
+        <div className="planning-editorial">
+          <h2 id="planning-heading">
+            AI makes the plan.
+            <br />
+            You make the call.
+          </h2>
           <p>
-            Turn a project brief into proposed tasks and dependencies. Review
-            the plan before anything becomes work.
+            Start with a brief. Review the proposed tasks and dependencies.
+            Nothing becomes work without your approval.
+          </p>
+          <ol className="review-sequence" aria-label="Planning workflow">
+            <li>
+              <span>Brief</span>
+              <ArrowRightIcon size={16} aria-hidden="true" />
+            </li>
+            <li>
+              <span>Proposal</span>
+              <ArrowRightIcon size={16} aria-hidden="true" />
+            </li>
+            <li className="human-step">
+              <LockSimpleIcon size={15} aria-hidden="true" />
+              <span>Human review</span>
+            </li>
+          </ol>
+          <p className="decision-principle">
+            A proposal is a starting point, not a decision.
           </p>
         </div>
-        <div className="planning-demo">
-          <div className="brief-panel">
-            <div className="panel-label">
-              <FileTextIcon size={18} aria-hidden="true" />
-              The brief<span>Sample</span>
-            </div>
-            <p className="brief-text">
-              “Help us launch a new onboarding flow. We need an authentication
-              API, frontend integration, QA, and a launch checklist.”
+        <div
+          className="review-scene"
+          aria-label="Illustrative AI planning proposal awaiting human review"
+        >
+          <div className="brief-excerpt">
+            <span>Project brief</span>
+            <p>
+              “Plan an onboarding launch with an authentication API, frontend
+              integration, QA, and a release.”
             </p>
-            <div className="brief-note">
-              <SparkleIcon size={15} aria-hidden="true" />A little context. A
-              structured starting point.
+          </div>
+          <div className="proposal-sheet">
+            <div className="proposal-heading">
+              <h3>Proposed plan</h3>
+              <span>Pending review</span>
+            </div>
+            <ol className="proposal-items">
+              {previewTasks.map((task, index) => (
+                <li key={task.id}>
+                  <span className="proposal-order">{index + 1}</span>
+                  <div>
+                    <strong>{task.title}</strong>
+                    <p>
+                      {index === 0
+                        ? "First prerequisite"
+                        : `Depends on ${previewTasks[index - 1]?.title}`}
+                    </p>
+                  </div>
+                  <CircleIcon size={16} aria-hidden="true" />
+                </li>
+              ))}
+            </ol>
+            <div className="approval-boundary">
+              <LockSimpleIcon size={19} aria-hidden="true" />
+              <p>No tasks created until an owner or admin approves.</p>
             </div>
           </div>
-          <div className="proposal-panel">
-            <div className="panel-label">
-              <SparkleIcon size={18} aria-hidden="true" />
-              Proposed plan<span className="pending-label">Pending review</span>
-            </div>
-            <ol className="proposed-tasks">
-              <li>
-                <span>01</span>Build authentication API
-                <small>High priority</small>
-              </li>
-              <li>
-                <span>02</span>Connect frontend<small>Depends on 01</small>
-              </li>
-              <li>
-                <span>03</span>Run end-to-end QA<small>Depends on 02</small>
-              </li>
-              <li>
-                <span>04</span>Launch onboarding<small>Depends on 03</small>
-              </li>
-            </ol>
-            <p className="approval-note">
-              <LockSimpleIcon size={16} aria-hidden="true" />
-              No tasks created until an owner or admin approves.
-            </p>
+          <div className="after-review">
+            <CheckIcon size={17} aria-hidden="true" />
+            <p>After approval, the plan becomes tasks and dependencies.</p>
           </div>
         </div>
-        <ol className="planning-steps" aria-label="Planning workflow">
-          <li>
-            <span>01</span>Write a brief
-          </li>
-          <li>
-            <span>02</span>Review the proposal
-          </li>
-          <li>
-            <span>03</span>Approve the plan
-          </li>
-          <li>
-            <CheckIcon size={16} aria-hidden="true" />
-            Tasks are created
-          </li>
-        </ol>
       </div>
     </section>
   );
@@ -98,77 +96,64 @@ export function Planning() {
 export function Dependencies() {
   return (
     <section
-      className="risk-section"
+      className="dependency-story"
       id="features"
       aria-labelledby="risks-heading"
       tabIndex={-1}
     >
-      <div className="container risk-layout">
-        <div className="risk-copy">
-          <p className="eyebrow">Dependencies & risks</p>
-          <h2 id="risks-heading">
-            See the ripple.
-            <br />
-            <span>Before the deadline.</span>
-          </h2>
+      <div className="landing-container">
+        <div className="dependency-lead">
+          <h2 id="risks-heading">Understand what a delay changes.</h2>
           <p>
-            One delayed task can hold up the next. Trace the path from a blocker
-            to the work that depends on it.
+            A missed prerequisite has a path through the project.
+            <br className="desktop-break" /> See the affected work, all the way
+            to launch.
           </p>
-          <div className="risk-fact">
-            <GitBranchIcon size={20} aria-hidden="true" />
-            <span>
-              Computed from task status, due dates, and actual dependencies.
-            </span>
-          </div>
         </div>
-        <figure className="risk-demo">
-          <div className="panel-label">
-            <GitBranchIcon size={17} aria-hidden="true" />
-            Dependency view<span>Sample</span>
-          </div>
-          <ol className="dependency-chain">
-            <li className="risk-source">
-              <span className="node-icon">
-                <WarningCircleIcon size={19} aria-hidden="true" />
-              </span>
-              <div>
-                <strong>Backend API</strong>
-                <span>Overdue · prerequisite</span>
-              </div>
-              <span className="risk-tag">Source</span>
-            </li>
-            <li>
-              <span className="node-icon">
-                <LockSimpleIcon size={17} aria-hidden="true" />
-              </span>
-              <div>
-                <strong>Frontend Integration</strong>
-                <span>Waiting on Backend API</span>
-              </div>
-            </li>
-            <li>
-              <span className="node-icon">
-                <GitBranchIcon size={17} aria-hidden="true" />
-              </span>
-              <div>
-                <strong>QA</strong>
-                <span>Downstream of the overdue task</span>
-              </div>
-            </li>
-            <li>
-              <span className="node-icon">
-                <GitBranchIcon size={17} aria-hidden="true" />
-              </span>
-              <div>
-                <strong>Launch</strong>
-                <span>Downstream of the overdue task</span>
-              </div>
-            </li>
+        <figure
+          className="dependency-map"
+          aria-label="Example directed dependency path from Backend API to Frontend Integration to QA to Launch"
+        >
+          <ol className="dependency-path">
+            {dependencyPath.map((task, index) => (
+              <li
+                className={task.source ? "dependency-source" : undefined}
+                key={task.title}
+              >
+                <div className="dependency-point" aria-hidden="true">
+                  {task.source ? (
+                    <WarningCircleIcon size={26} />
+                  ) : (
+                    <CircleIcon size={17} />
+                  )}
+                </div>
+                <div className="dependency-node-copy">
+                  <h3>{task.title}</h3>
+                  <p>{task.state}</p>
+                  <span>{task.detail}</span>
+                </div>
+                {index < dependencyPath.length - 1 && (
+                  <span className="dependency-edge" aria-hidden="true">
+                    <ArrowRightIcon className="edge-right" size={18} />
+                    <ArrowDownIcon className="edge-down" size={18} />
+                  </span>
+                )}
+              </li>
+            ))}
           </ol>
           <figcaption>
-            <span className="risk-pulse" />
-            Backend API affects 3 downstream tasks.
+            <div>
+              <span className="impact-source">Backend API is overdue</span>
+              <p>
+                Frontend Integration is waiting. QA and Launch share the same
+                dependency path.
+              </p>
+            </div>
+            <span className="risk-method">
+              Computed from task status,
+              <br />
+              due dates, and dependency edges.
+            </span>
           </figcaption>
         </figure>
       </div>
@@ -179,71 +164,68 @@ export function Dependencies() {
 export function Knowledge() {
   return (
     <section
-      className="knowledge-section"
+      className="knowledge-story"
       id="knowledge"
       aria-labelledby="knowledge-heading"
       tabIndex={-1}
     >
-      <div className="container">
-        <div className="section-intro">
-          <div>
-            <p className="eyebrow">Workspace knowledge</p>
-            <h2 id="knowledge-heading">
-              An answer is better
-              <br />
-              <span>with a source.</span>
-            </h2>
-          </div>
+      <div className="landing-container knowledge-layout">
+        <div className="knowledge-editorial">
+          <h2 id="knowledge-heading">Know where the answer comes from.</h2>
           <p>
-            Search your workspace’s documents. Get relevant excerpts and
-            AI-selected quotations you can trace back to the original.
+            Find the relevant passage in your workspace’s documents. Every
+            answer points back to the words behind it.
           </p>
+          <a className="evidence-jump" href="#sample-source">
+            Inspect the example source
+            <ArrowRightIcon size={17} aria-hidden="true" />
+          </a>
         </div>
-        <div className="knowledge-demo">
-          <article className="source-document" id="sample-source" tabIndex={-1}>
-            <div className="panel-label">
-              <FileTextIcon size={18} aria-hidden="true" />
-              Launch brief<span>Sample document</span>
-            </div>
-            <div className="document-content">
-              <p className="document-workspace">PRODUCT TEAM / DOCUMENTS</p>
-              <h3>Onboarding launch</h3>
-              <p>A clearer first experience for every new team.</p>
-              <h4>Release criteria</h4>
-              <blockquote>{knowledgeExcerpt}</blockquote>
-              <p className="document-afterword">
-                Each stage depends on the previous one. Review the complete
-                journey before launch.
-              </p>
-            </div>
-          </article>
-          <div className="answer-panel">
-            <div className="example-query">
-              <MagnifyingGlassIcon size={19} aria-hidden="true" />
-              <p>When is onboarding ready to launch?</p>
-            </div>
-            <div className="answer-content">
-              <div className="answer-label">
-                <SparkleIcon size={18} weight="fill" aria-hidden="true" />
-                Answer from your workspace
-              </div>
-              <QuotesIcon
-                className="quote-icon"
-                size={25}
-                weight="fill"
-                aria-hidden="true"
-              />
-              <blockquote>{knowledgeExcerpt}</blockquote>
-              <a className="source-citation" href="#sample-source">
-                <FileTextIcon size={15} aria-hidden="true" />
-                Launch brief · Release criteria
-                <ArrowRightIcon size={15} aria-hidden="true" />
-              </a>
-            </div>
-            <p className="knowledge-note">
-              Illustrative question and exact source quotation.
-            </p>
+        <div
+          className="knowledge-workspace"
+          aria-label="Illustrative workspace question, answer and source evidence"
+        >
+          <div className="knowledge-context">
+            <span>Product team / Knowledge</span>
+            <span>Sample</span>
           </div>
+          <div className="retrieval-query">
+            <span>Question</span>
+            <h3>When is onboarding ready to launch?</h3>
+          </div>
+          <div className="quoted-answer">
+            <span>Answer from workspace documents</span>
+            <blockquote>{knowledgeExcerpt}</blockquote>
+            <a className="evidence-citation" href="#sample-source">
+              <FileTextIcon size={17} aria-hidden="true" />
+              <span>Launch brief · Release criteria</span>
+              <ArrowDownIcon size={16} aria-hidden="true" />
+            </a>
+          </div>
+          <article
+            className="retrieved-source"
+            id="sample-source"
+            tabIndex={-1}
+          >
+            <div>
+              <FileTextIcon size={18} aria-hidden="true" />
+              <h4>Launch brief</h4>
+              <span>Source 1</span>
+            </div>
+            <p className="source-location">
+              Onboarding launch / Release criteria
+            </p>
+            <p>
+              Onboarding is ready to launch once the{" "}
+              <mark>
+                authentication API, frontend integration, and end-to-end QA are
+                complete.
+              </mark>
+            </p>
+          </article>
+          <p className="evidence-disclosure">
+            Illustrative question and source quotation.
+          </p>
         </div>
       </div>
     </section>
