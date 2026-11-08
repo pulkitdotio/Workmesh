@@ -1,5 +1,13 @@
 # Engineering decisions
 
+## 2026-11-08 — Phase 9A public frontend boundary
+
+- The owner's Phase 9A brief authorizes the public landing page after backend acceptance. Preserve backend contracts, services, migrations, private configuration and owner specifications. Use a prerendered `/` with labeled synthetic examples; no AI/DB requests, application routes or implied sign-in. In-page exploration and the private repository link are the working conversion actions.
+- Match the supplied hero's geometry with semantic HTML, self-hosted Inter and original SVG terrain/brand, as explicitly permitted by the owner. Keep the reference out of Git/public assets. Adapt headline wrapping to our copy and remove unrelated social proof. Compare combined source/production screenshots and document differences instead of claiming pixel-perfect artwork.
+- Plain CSS variables and server components; only the nonmodal header disclosure uses client state. Keyboard, escape, outside dismissal, resize and reduced motion are explicit. No animation library, CSS framework, CMS, analytics or global state. Knowledge examples use exact quotations, respecting the backend's extractive boundary; planning remains a proposal until human approval.
+- Evaluate EasyUI through rendered demos, official installation docs, registry and MIT source. Button/GlassNavbar/AnimatedTabs/PillNavigation require styling/shared utilities/Framer Motion and, for this use, unnecessary state or accessibility/motion adaptation. Install/copy none because they do not materially improve this static page. Use MIT Phosphor icons and retain SIL OFL with the locally subset Inter font.
+- Free local Playwright/axe supply regression checks; captures stay ignored and a configurable executable path supports an existing browser. Document the in-app browser's sandbox startup failure. Lighthouse is temporary ignored tooling and its local lab scores are not hosted performance claims. No hosting or further frontend phase is authorized.
+
 ## 2026-11-07 — Phase 8 final security boundaries
 
 - Extend the existing live-session check to planning generation, reindexing and search, with trusted same-principal revalidation after external calls and before publication/results. Approval/rejection require live sessions too. Reuse the existing verification protocol for health/ask; no extra initial duplicate Auth request. Failed final checks fail only the operation's own reservation and publish nothing. All current memberships/roles/sources remain checked under the unchanged workspace-first lock protocol. Ordinary CRUD retains verified Supabase JWT-until-expiry semantics. No global Auth configuration or administrator credential is used.

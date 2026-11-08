@@ -1,5 +1,19 @@
 ﻿# Progress
 
+## Phase 9A: public landing page
+
+Status: **PHASE 9A PASS** (2026-11-08). Public marketing only. [Design/research/verification](FRONTEND_DESIGN.md), [visual QA](../design-qa.md). The Phase 8 section below is a historical backend boundary.
+
+- Built the reference-led hero, original mark/ten-layer mountains, synthetic workspace preview, human-approved planning story, dependency impacts, exact source quotation/citation, closing CTA and footer. All links work. Prerendered `/`, one header client boundary, plain CSS tokens, self-hosted Inter and MIT Phosphor. No fake customer/pricing/autonomy/deployment claims.
+- Actually inspected Polar/Linear/EasyUI desktop/mobile, scrolling, menus and component interactions; read EasyUI docs/registry/source/license. In-app browser startup failed in the Windows sandbox; real local Chromium/Playwright supplied research and QA. Four EasyUI components evaluated; none installed/copied because their styling/motion/state requirements offered no benefit here.
+- **PASS:** lint, typecheck, **499 unit tests / 28 files**, production build, formatting and OpenAPI freshness (**45 operations / 28 paths**). Runtime dependency audit: **0 vulnerabilities**. No backend/API/schema/migration, owner-spec or private-env changes. No migrations/live AI/DB operations ran.
+- **9 production-browser tests PASS** at 1672×941, 1440×900, 1280×800, 768×1024, 390×844 and 360×800. **0 axe WCAG 2/2.1 A/AA violations**, including open mobile nav. Keyboard/focus/skip/citation/dismissal/resize/reduced motion verified; no overflow, console/hydration errors, failed requests or marketing API calls. Actual health 200, unauthenticated identity 401. Live SQL/Auth/Gemini suites were not rerun for this static frontend change.
+- Combined source/implementation and readable section/mobile screenshots reviewed. Fixed malformed mountain paths, text contrast and a hidden skip-link screenshot overlay. Accepted differences: balanced line breaks for our longer copy and smoother original vector terrain. No unresolved P0/P1/P2 or pixel-identical claim.
+- Lighthouse 13.6.0 local production, single lab runs: mobile **97/100/100/100** (performance/accessibility/best practices/SEO), LCP 2.4s, TBT 100ms, CLS 0; desktop **100/100/100/100**, LCP 0.5s, TBT 0ms, CLS 0. Not hosted/field performance. Font 109,872 bytes; landscape 9,015 bytes.
+- Local evidence stays ignored under `.local/ui-review/`: viewport captures, `hero-comparison.png`, section/menu screenshots, browser logs, research records and Lighthouse JSON. Gitleaks 8.30.1 redacted staged implementation scan: **0 findings** (~79KB). `.env.local` and original reference remain ignored; only `.env.example` is tracked among env files.
+- Git implementation **8fa5d0d484579bdde91e5e29b1ef60325c61110a** pushed to `origin/main`; identical remote SHA verified. Documentation completion commit is identified by Git history/final report, since it cannot embed its own SHA. No force push.
+- **₹0**, zero Gemini calls; no hosting, authenticated UI, onboarding, dashboard or settings. Local production preview: `http://127.0.0.1:3000` during this session. **Stop after Phase 9A.** Next recommended request: Phase 9B, real Supabase authentication/session UI and a minimal authenticated entry; other application screens remain later scope.
+
 ## Phase 8: final backend acceptance and handoff
 
 Status: **BACKEND COMPLETE — PASS** (2026-11-07). All mandatory PRD §5 features and §7 acceptance scenarios are implemented and verified. **NOT DEPLOYED.** Hosting verdict: **READY WITH DOCUMENTED CONFIGURATION CHANGES**. [Definitive frontend handoff](BACKEND_HANDOFF.md), [requirement/security/concurrency evidence](ACCEPTANCE.md), [official-source hosting assessment](DEPLOYMENT_READINESS.md). Earlier phase sections are historical boundary snapshots, including their then-deferred features; this section is current.

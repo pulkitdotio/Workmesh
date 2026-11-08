@@ -1,6 +1,6 @@
 # AI Work OS
 
-A backend-first, multi-tenant team workspace. **BACKEND COMPLETE — PASS (Phase 8):** verified Auth/workspace roles, invitations, work items, approval-gated Gemini planning, deterministic dependency risks, grounded health explanations, document Q&A and tenant-scoped pgvector search are implemented and tested. Start with the [frontend developer handoff](docs/BACKEND_HANDOFF.md), [requirement-to-evidence matrix](docs/ACCEPTANCE.md), [reproducible demo](docs/DEMO.md) and [45-operation OpenAPI specification](docs/openapi.yaml). **NOT DEPLOYED; no designed frontend.** [Hosting verdict](docs/DEPLOYMENT_READINESS.md): READY WITH DOCUMENTED CONFIGURATION CHANGES.
+A multi-tenant team workspace with a public product landing page. **BACKEND COMPLETE — PASS (Phase 8):** verified Auth/workspace roles, invitations, work items, approval-gated Gemini planning, deterministic dependency risks, grounded health explanations, document Q&A and tenant-scoped pgvector search are implemented and tested. **Phase 9A** adds the marketing page at `/`, with synthetic product previews and no API calls. Authenticated application screens remain deferred. Start with the [frontend design and verification note](docs/FRONTEND_DESIGN.md), [backend handoff](docs/BACKEND_HANDOFF.md), [acceptance matrix](docs/ACCEPTANCE.md), [demo](docs/DEMO.md) and [45-operation OpenAPI specification](docs/openapi.yaml). **NOT DEPLOYED.** [Hosting verdict](docs/DEPLOYMENT_READINESS.md): READY WITH DOCUMENTED CONFIGURATION CHANGES.
 
 ## Stack and prerequisites
 
@@ -10,7 +10,7 @@ A backend-first, multi-tenant team workspace. **BACKEND COMPLETE — PASS (Phase
 - Supabase Auth (`@supabase/ssr` and `@supabase/supabase-js`), PostgreSQL, Drizzle ORM/Kit, and `pg` with a one-connection pool.
 - Google Gen AI SDK 3.0.0, configurable Gemini free-tier access and an offline mock adapter.
 
-The lockfile pins the resolved dependency tree. No CSS framework, UI library, or Vercel AI SDK is installed; Gemini uses Google's official SDK.
+The lockfile pins the resolved dependency tree. The landing page uses plain CSS, self-hosted Inter and MIT-licensed Phosphor icons. No CSS framework or animation library is required; Gemini uses Google's official SDK.
 
 ## Local development
 
@@ -19,7 +19,7 @@ npm ci
 npm run dev
 ```
 
-Open `http://localhost:3000` for a plain placeholder or request:
+Open `http://localhost:3000` for the public landing page. It needs no database or AI request. The previews are fixed synthetic examples, not an authenticated app. For application liveness, request:
 
 ```sh
 curl http://localhost:3000/api/health
@@ -86,23 +86,26 @@ No GitHub Actions workflow is enabled: this private repository has a strict zero
 
 Backend integration commands:
 
-| Command                        | Purpose                                                                                |
-| ------------------------------ | -------------------------------------------------------------------------------------- |
-| `npm run demo:seed -- --apply` | Safely create/reuse labeled mock-only fixtures; acknowledgement required               |
-| `npm run demo:verify`          | Complete real authenticated HTTP/SQL journey, stale-source/role/CSRF/session checks    |
-| `npm run api:generate`         | Regenerate OpenAPI 3.1 from source contracts and explicit response projections         |
-| `npm run api:check`            | Validate syntax/schema/local references, freshness and exact route/method coverage     |
-| `npm run api:verify-live`      | Validate real mock-mode response bodies against OpenAPI                                |
-| `npm run benchmark:database`   | Fresh isolated real PostgreSQL/pgvector service measurements                           |
-| `npm run test:live:grounded`   | Separately authorized maximum one real health and one real answer generation; no retry |
+| Command                        | Purpose                                                                                              |
+| ------------------------------ | ---------------------------------------------------------------------------------------------------- |
+| `npm run demo:seed -- --apply` | Safely create/reuse labeled mock-only fixtures; acknowledgement required                             |
+| `npm run demo:verify`          | Complete real authenticated HTTP/SQL journey, stale-source/role/CSRF/session checks                  |
+| `npm run api:generate`         | Regenerate OpenAPI 3.1 from source contracts and explicit response projections                       |
+| `npm run api:check`            | Validate syntax/schema/local references, freshness and exact route/method coverage                   |
+| `npm run test:landing`         | Free local Playwright/axe responsive, navigation and accessibility tests (production build required) |
+| `npm run api:verify-live`      | Validate real mock-mode response bodies against OpenAPI                                              |
+| `npm run benchmark:database`   | Fresh isolated real PostgreSQL/pgvector service measurements                                         |
+| `npm run test:live:grounded`   | Separately authorized maximum one real health and one real answer generation; no retry               |
 
 Generation mode/model are shared across plan/health/ask, with the same durable actor/workspace budget. The focused health/Q&A adapter selects exact deterministic risk statements or current document quotations; it cannot execute actions or publish arbitrary unsupported prose. No evidence skips answer generation. Fresh authority/source/session checks guard results after HTTP. See [endpoint contracts and limits](docs/API_USAGE.md#phase-7-grounded-health-and-document-answers), [backend overview](docs/BACKEND_OVERVIEW.md) and [measurements](docs/BENCHMARKS.md).
 
 ```text
 app/
   api/{health,me,workspaces,invitations}/.../route.ts
-  layout.tsx, page.tsx        # plain server-rendered placeholder
+  layout.tsx, page.tsx        # public server-rendered landing page and metadata
+  globals.css, icon.svg      # small design foundation and original product icon
 src/
+  components/landing/        # marketing sections, synthetic fixtures, responsive header
   lib/
     api/                     # typed responses, safe errors, Zod validation
     env.ts                   # lazy server-only configuration
@@ -121,6 +124,8 @@ src/
   tests/
     unit/                    # offline tests
     integration/             # real local PostgreSQL tests
+    browser/                 # landing-page browser/accessibility coverage
+public/                      # original SVG landscape, self-hosted font and license
 drizzle/                     # reviewed SQL, snapshots, migration journal
 scripts/                     # guarded migrations and dev-only auth/testing
 config/prod-ca-2021.crt       # public Supabase CA, not a private key
@@ -145,4 +150,4 @@ Phase 7 final verification passed **491 offline units / 27 files**, **226 real i
 
 Phase 8 final verification passed **499 offline tests/28 files**, **238 actual isolated SQL/pgvector cases/eight files**, all prior live regressions, **64 actual demo HTTP/OpenAPI checks +12 Data API denials**, and **21 additional actual response contracts**. A clean credential-free checkout independently passed installation, offline gates, production build and fresh native SQL setup/tests. Provider-backed operations recheck live sessions before and after calls; human plan decisions require a live session; production SSR writes are Secure. Catalog checks detect unexpected public objects, column privileges and helper security drift. History/staged/current-secret scans found no leaks. Exact results/benchmarks/limits/commits are in [PROGRESS.md](docs/PROGRESS.md) and [ACCEPTANCE.md](docs/ACCEPTANCE.md).
 
-**Stop after Phase 8.** Manual indexing, bounded exact search, extractive answers, coarse workspace locking and free-tier variability remain deliberate constraints. No new Gemini calls, UI, workers, deployment or paid services were introduced in final acceptance. The backend is ready for the owner to provide frontend design references and separately authorize Phase 9; public deployment is a separate task.
+**Stop after Phase 9A.** The public landing page is implemented and browser-tested; authentication, onboarding, dashboards and application screens require separately requested frontend milestones. Manual indexing, bounded exact search, extractive answers, coarse workspace locking and free-tier variability remain deliberate backend constraints. No deployment or paid service is introduced. See [frontend design and browser test instructions](docs/FRONTEND_DESIGN.md); hosting remains a separate task.
