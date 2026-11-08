@@ -40,10 +40,12 @@
     "db:migrate": "tsx scripts/database.ts migrate",
     "db:verify": "tsx scripts/database.ts verify",
     "format": "prettier --write .",
-    "format:check": "prettier --check ."
+    "format:check": "prettier --check .",
+    "test:landing": "playwright test"
   },
   "dependencies": {
     "@google/genai": "3.0.0",
+    "@phosphor-icons/react": "2.1.10",
     "@supabase/ssr": "^0.12.7",
     "@supabase/supabase-js": "^2.119.0",
     "drizzle-orm": "^0.45.4",
@@ -56,6 +58,8 @@
   },
   "devDependencies": {
     "@apidevtools/swagger-parser": "13.1.0",
+    "@axe-core/playwright": "4.14.0",
+    "@playwright/test": "1.65.0",
     "@types/node": "^24.0.0",
     "@types/pg": "^8.23.1",
     "@types/react": "^19.0.0",

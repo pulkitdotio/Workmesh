@@ -6,6 +6,9 @@ out/
 build/
 coverage/
 .tmp/
+.local/
+playwright-report/
+test-results/
 package-lock.json
 next-env.d.ts
 *.tsbuildinfo

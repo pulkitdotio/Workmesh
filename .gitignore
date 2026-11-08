@@ -25,6 +25,8 @@ test-results/
 Thumbs.db
 .idea/
 .vscode/
+# Owner-provided visual input; never ship reference-company artwork.
+hero-section-reference.*
 *.pem
 *.key
 *.dump

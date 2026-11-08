@@ -1,9 +1,28 @@
+import { LandingHeader } from "@/components/landing/header";
+import { Hero } from "@/components/landing/hero";
+import { ProductPreview } from "@/components/landing/product-preview";
+import {
+  Planning,
+  Dependencies,
+  Knowledge,
+} from "@/components/landing/features";
+import { LandingFooter } from "@/components/landing/footer";
+
 export default function Home() {
   return (
-    <main>
-      <h1>AI Work OS</h1>
-      <p>Backend API development. No designed interface yet.</p>
-      <a href="/api/health">Application health</a>
-    </main>
+    <>
+      <a className="skip-link" href="#main">
+        Skip to content
+      </a>
+      <LandingHeader />
+      <main id="main" tabIndex={-1}>
+        <Hero />
+        <ProductPreview />
+        <Planning />
+        <Dependencies />
+        <Knowledge />
+      </main>
+      <LandingFooter />
+    </>
   );
 }

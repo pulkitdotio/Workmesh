@@ -11,6 +11,9 @@ export default defineConfig([
     "build/**",
     "coverage/**",
     ".tmp/**",
+    ".local/**",
+    "playwright-report/**",
+    "test-results/**",
     "next-env.d.ts",
   ]),
 ]);
