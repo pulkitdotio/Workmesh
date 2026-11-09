@@ -1,5 +1,14 @@
 # Engineering decisions
 
+## 2026-11-09 — Phase 9C preserves the app identity and protected boundaries
+
+- Treat the owner's `APP_POLISH_BRIEF.md` as the current refinement authority. Keep self-hosted Inter, Modern dark, the shell/routes, working APIs and every business trust boundary. Preserve the public landing, global font/loading, root `design.md` and all backend/migration sources. No deployment or new product feature.
+- Fix hierarchy before changing faces: 26px page /20px dialog-auth /16px section-input-prose /15px description /14px operational /13px metadata roles; maintain dense scanning and bounded prose. Use tabular numerals and grapheme-aware identity marks. No alternative font is justified by rendered evidence.
+- Use neutral primary actions, restrained semantic badges and danger outlines for entry controls; retain filled typed destructive confirmation. Make success notices neutral with a check icon and pause their expiry during pointer/keyboard interaction. Add persistent completion announcements without changing search/answer requests or source validation.
+- Use 6/10/14/18px rounded fallback corners with native squircle enhancement, verified in supporting Chromium and unsupported Firefox. Preserve flush drawers, focus rings and borders; no clipping hack/dependency. Tighten only related project/header/toolbar intervals. Keep instant operational navigation and existing reduced-motion handling; no decorative movement.
+- Independent read-only critique/motion reviewers inform main-context edits. Impeccable Operate/context/detector and relevant playbooks, Taste principles/checker, Emil source/motion/mobile/stress review and freshly fetched Vercel guidelines are applied with concrete evidence in [APP_POLISH_REVIEW.md](APP_POLISH_REVIEW.md). The owner's explicit complete-polish authorization supersedes standalone critique interview/stop steps.
+- Separate QA artifact output from stable test fixture identity. Keep test-only worst-case display responses/toggle in ignored isolated browser QA, never application pages. Live checks use marked users, actual requests/data and mock-only guards. Original-golden tests use their recorded headless renderer; no golden/test weakening. No private environment content or credentials are printed, staged or committed.
+
 ## 2026-11-09 — Phase 9B authenticated application
 
 - The owner's comprehensive frontend request supersedes the earlier backend-phase UI deferral. Implement all authenticated screen groups in this run, with internal tested/pushed milestones. Keep the entire approved landing/root design frozen at 94db194; no deployment or paid service. Modern dark is app authority, with SaaS + AI shell and boxed auth patterns. Ordinary colors use neutral equal RGB channels; restrained semantic state colors remain textual.

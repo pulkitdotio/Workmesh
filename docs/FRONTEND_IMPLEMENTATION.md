@@ -2,6 +2,8 @@
 
 Phase 9B implements every requested authenticated screen group against the existing backend. [Application design](APP_DESIGN.md) records the selected references and visual system; [progress](PROGRESS.md) records final verification and commits. The backend handoff remains authoritative for business contracts. No deployment is authorized.
 
+Phase 9C refines shared typography, geometry, semantic weight, compact spacing, touch feedback and accessible completion announcements. It also preserves Unicode graphemes in identity marks. [Polish evidence](APP_POLISH_REVIEW.md) contains the initial critique, exact skill usage, before/after paths, browser results and limitations. Routes, API clients, role checks and business behavior remain unchanged.
+
 ## Run locally
 
 Use Node 24 and the committed lockfile. Preserve the existing private environment files. A fresh setup uses placeholder names in `.env.example` and the existing [database guide](DATABASE.md); no privileged key belongs in browser configuration.
@@ -115,6 +117,10 @@ Run browser/live commands against the loopback mock-provider production server. 
 The network-recovery test deliberately aborts one browser GET, then verifies an actual retry. Expiry recovery continues a visibly pending request using an unchanged, provenance-checked, naturally expired test token and observes the real backend 401; this is not a claim that the provider started before expiry. Normal sign-in then returns to an empty question with exactly one original request and no replay.
 
 Screenshots, visible-copy text and non-secret ID references stay ignored under `.local/phase9b/`; no browser traces/storageState are saved. Visible-copy capture excludes scripts, input values and storage. Taste's actual copy checker runs on these rendered captures; application compatibility overrides its static-export/marketing choreography gates, so no unsupported full Taste gate pass is claimed.
+
+For a separate phase's output, set `FRONTEND_QA_DIR=.local/phase9c/live-frontend` before `frontend:verify-live -- --apply`. The path is restricted to ignored local directories. Canonical intelligence fixture IDs deliberately stay in `.local/phase9b/live-frontend/intelligence-fixtures.json`; changing screenshot output must not generate another fixture set. Search tests identify the intended document by its exact path, rather than assuming unique titles. Added checks verify actual knowledge completion/no-evidence announcements and notification expiry during hover/focus. Failure diagnostics expose only source locations and safe UI status, never raw exceptions or credentials.
+
+Original landing goldens require the renderer that captured them. This machine's Phase 9B scripts record `chromium_headless_shell-1248`; set `PLAYWRIGHT_CHROMIUM_EXECUTABLE_PATH` to that installed executable when reproducing the zero-pixel checks. Installed Chrome/Edge produced SVG raster differences with unchanged sources; do not refresh goldens or weaken assertions to conceal a renderer mismatch. Phase 9C additionally inspected installed Chrome and Playwright Firefox 159, including the rounded-corner fallback.
 
 ## Evidence and limits
 

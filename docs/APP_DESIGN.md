@@ -1,6 +1,6 @@
-# Authenticated application — Phase 9B
+# Authenticated application — Phase 9C
 
-Kind: software application. Mode: **Operate**. Small product and engineering teams work with real projects, tasks, dependency evidence, human plan decisions and source-grounded knowledge. All authenticated workflows are in scope for this run. The entire public landing page and root `design.md` remain frozen at `94db194bf37c582a7525ba0120377f16f3e22c08`.
+Kind: software application. Mode: **Operate**. Small product and engineering teams work with real projects, tasks, dependency evidence, human plan decisions and source-grounded knowledge. Phase 9B completed these workflows; Phase 9C refines only their existing presentation and interaction details. The entire public landing page and root `design.md` remain frozen at `94db194bf37c582a7525ba0120377f16f3e22c08`. [Phase 9C critique, decisions, skills and verification](APP_POLISH_REVIEW.md) records the current polish evidence; the Phase 9B research below remains historical provenance.
 
 ## Visual authority and research
 
@@ -22,11 +22,13 @@ The owner rejected the first app iteration's blue-gray palette and sparse generi
 | Raised / hover surface             | `#1C1C1C` / `#202020`                       |
 | Separators / stronger boundaries   | `#262626` / `#404040`                       |
 | Form boundary                      | `#626262`, stronger than passive separators |
-| Primary / secondary text           | `#FAFAFA` / `#A3A3A3`                       |
+| Primary / secondary text           | `#FAFAFA` / `#B0B0B0`; metadata `#A3A3A3`   |
 | Primary button / active navigation | `#E5E5E5` with `#171717` text               |
 | Focus / caret / selection          | Neutral silver, immediate 2px outline       |
 
-Use existing self-hosted Inter only. Fixed operational role scale: 24px/600 page heading; 20px/600 auth/dialog heading; 16px/600 panel heading; 16px input/prose; 14px navigation, controls and tables; 13px metadata/group labels. Body measure at most 72ch. Tabular numerals for dates/counts. No landing display typography. Spacing scale: 4/8/12/16/24/32; 8px controls and 12px panels.
+Use existing self-hosted Inter only. Fixed operational role scale: 26px/600 page heading; 20px/600 auth/dialog heading; 16px/600 panel heading; 16px input/prose; 15px page descriptions; 14px navigation, controls and rows; 13px metadata, table headers and badges. Body measure at most 72ch. Tabular numerals for dates/counts/identifiers. Automatic optical sizing and no synthetic weights; no global font/loading change. Compact spacing stays on the existing four-unit rhythm. Rounded fallback radii: 6px labels, 10px controls, 14px panels and 18px dialogs; native squircle support progressively uses optically comparable 14/20/26px control/panel/dialog corners. Full-height drawers remain flush at viewport edges.
+
+Primary actions remain neutral. Danger entry controls use a restrained outline; final destructive confirmation retains a filled danger surface. Semantic badges are quieter but keep meaningful labels. Success notices use neutral graphite with a restrained check icon, pause expiry during hover/focus, and remain manually dismissible. Touch/narrow selects retain 16px input text; hover is capability-gated and pressed feedback is immediate. No new decorative motion.
 
 Desktop shell: 256px sidebar, 76px collapsed, 56px header and 24px content gutters. Compact workspace identity/role switcher, grouped destinations, light active navigation, footer account menu. One switcher menu supplies the all-workspaces path; remove repeated role/helper blocks. Breadcrumb divides from the sidebar control. At mobile sizes, a 280px named modal drawer keeps the same hierarchy, with one title/close row, switcher, grouped links and account area. Preserve keyboard focus return and Escape.
 
