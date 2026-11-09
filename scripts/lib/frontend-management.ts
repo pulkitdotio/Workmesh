@@ -448,6 +448,21 @@ export async function verifyManagement({
         ).data.name,
     )
     .toBe(renamed);
+  const notice = p.locator('.aw-toast[role="status"]');
+  await expect(notice).toHaveText("Workspace renamed");
+  await notice.hover();
+  // Exceed the ordinary five-second expiry while the actual notice is read.
+  await p.waitForTimeout(5500);
+  await expect(notice).toBeVisible();
+  await notice.getByRole("button", { name: "Dismiss notification" }).focus();
+  await p.mouse.move(0, 0);
+  await p.waitForTimeout(5500);
+  await expect(notice).toBeVisible();
+  await p.getByLabel("Workspace name", { exact: true }).focus();
+  await expect(notice).toBeHidden({ timeout: 7000 });
+  checks.push(
+    "Actual success notice pauses expiry on hover and keyboard focus, then resumes on blur",
+  );
   await p.getByLabel("Workspace name", { exact: true }).fill(original);
   await p
     .getByRole("button", { name: "Save workspace name", exact: true })

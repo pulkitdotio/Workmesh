@@ -104,8 +104,9 @@ export function TeamScreen() {
                               <span className="aw-muted"> · You</span>
                             )}
                           </span>
-                          <span className="aw-row-description aw-small">
-                            {member.userId}
+                          <span className="aw-identifier">
+                            <span className="aw-identifier-label">User ID</span>
+                            <span translate="no">{member.userId}</span>
                           </span>
                         </td>
                         <td>
@@ -136,7 +137,10 @@ export function TeamScreen() {
                       {memberName(member)}
                       {member.userId === identity.user.id ? " · You" : ""}
                     </h3>
-                    <p className="aw-muted aw-account-id">{member.userId}</p>
+                    <p className="aw-identifier">
+                      <span className="aw-identifier-label">User ID</span>
+                      <span translate="no">{member.userId}</span>
+                    </p>
                     <div className="aw-mobile-meta">
                       <Badge value={member.role} />
                       <span>Joined {dateTime(member.createdAt)}</span>

@@ -15,7 +15,7 @@ import {
   useQueryClient,
 } from "@tanstack/react-query";
 import { usePathname, useRouter } from "next/navigation";
-import { XIcon } from "@phosphor-icons/react";
+import { CheckCircleIcon, XIcon } from "@phosphor-icons/react";
 import { browserAuth, safeReturnTo } from "@/frontend/auth/client";
 import { api } from "@/frontend/api/client";
 import { ClientError } from "@/frontend/api/errors";
@@ -53,7 +53,12 @@ export function AppProviders({ children }: { children: ReactNode }) {
         },
       }),
   );
-  const [notice, setNotice] = useState<string | null>(null);
+  const [notice, setNotice] = useState<{ text: string; id: number } | null>(
+    null,
+  );
+  const [noticeHovered, setNoticeHovered] = useState(false);
+  const [noticeFocused, setNoticeFocused] = useState(false);
+  const noticeSequence = useRef(0);
   const pathname = usePathname();
   const activeWorkspace = useRef<string | null>(null);
   useEffect(() => {
@@ -69,19 +74,35 @@ export function AppProviders({ children }: { children: ReactNode }) {
         });
     }
   }, [client, pathname]);
-  const notify = useCallback((text: string) => setNotice(text), []);
+  const notify = useCallback((text: string) => {
+    setNoticeHovered(false);
+    setNoticeFocused(false);
+    setNotice({ text, id: ++noticeSequence.current });
+  }, []);
   useEffect(() => {
-    if (!notice) return;
+    if (!notice || noticeHovered || noticeFocused) return;
     const timer = setTimeout(() => setNotice(null), 5000);
     return () => clearTimeout(timer);
-  }, [notice]);
+  }, [notice, noticeHovered, noticeFocused]);
   return (
     <QueryClientProvider client={client}>
       <NoticeContext.Provider value={notify}>
         {children}
         {notice && (
-          <div className="aw-toast" role="status">
-            <p>{notice}</p>
+          <div
+            key={notice.id}
+            className="aw-toast"
+            role="status"
+            onMouseEnter={() => setNoticeHovered(true)}
+            onMouseLeave={() => setNoticeHovered(false)}
+            onFocus={() => setNoticeFocused(true)}
+            onBlur={(event) => {
+              if (!event.currentTarget.contains(event.relatedTarget))
+                setNoticeFocused(false);
+            }}
+          >
+            <CheckCircleIcon size={20} aria-hidden="true" />
+            <p>{notice.text}</p>
             <IconButton
               aria-label="Dismiss notification"
               onClick={() => setNotice(null)}

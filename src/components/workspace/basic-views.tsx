@@ -131,16 +131,20 @@ export function ProjectRows({
               </li>
             ))}
           </ul>
-          <LoadMore
-            count={projects.items.length}
-            noun="projects"
-            hasNextPage={projects.hasNextPage}
-            pending={projects.isFetchingNextPage}
-            onLoad={() => {
-              void projects.fetchNextPage();
-            }}
-            error={projects.pageError}
-          />
+          {(!preview ||
+            projects.hasNextPage ||
+            Boolean(projects.pageError)) && (
+            <LoadMore
+              count={projects.items.length}
+              noun="projects"
+              hasNextPage={projects.hasNextPage}
+              pending={projects.isFetchingNextPage}
+              onLoad={() => {
+                void projects.fetchNextPage();
+              }}
+              error={projects.pageError}
+            />
+          )}
         </>
       )}
     </Panel>
@@ -209,13 +213,6 @@ export function WorkspaceOverview() {
           </div>
         </div>
       )}
-      <div className="aw-overview-context">
-        <span>{workspace.name}</span>
-        <span>
-          {workspace.role.charAt(0).toUpperCase() + workspace.role.slice(1)}{" "}
-          access
-        </span>
-      </div>
     </>
   );
 }

@@ -91,6 +91,7 @@ export function ConfirmDelete({
             </Button>
             <Button
               variant="danger"
+              className="aw-button-danger-confirm"
               type="submit"
               pending={remove.pending}
               disabled={confirmation !== name}

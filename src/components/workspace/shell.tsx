@@ -35,6 +35,7 @@ import { api } from "@/frontend/api/client";
 import { ClientError } from "@/frontend/api/errors";
 import { canAdmin, type Workspace } from "@/frontend/api/types";
 import { label, useAction, usePaged } from "@/frontend/hooks";
+import { identityInitial } from "@/frontend/identity-label";
 import { useIdentity } from "./providers";
 import {
   AppBrand,
@@ -325,7 +326,7 @@ function WorkspaceShell({
           >
             <span className="aw-visually-hidden">Open account menu </span>
             <span className="aw-avatar" aria-hidden="true">
-              {name.slice(0, 1).toUpperCase()}
+              {identityInitial(name)}
             </span>
             {!compact && (
               <span className="aw-account-copy">

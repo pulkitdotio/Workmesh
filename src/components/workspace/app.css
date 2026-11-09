@@ -6,15 +6,26 @@
   --aw-line: #262626;
   --aw-input-line: #626262;
   --aw-text: #fafafa;
-  --aw-muted: #a3a3a3;
+  --aw-muted: #b0b0b0;
+  --aw-meta: #a3a3a3;
   --aw-focus: #d4d4d4;
   --aw-danger: #ffbbbb;
+  --aw-radius-small: 6px;
+  --aw-radius-control: 10px;
+  --aw-radius-panel: 14px;
+  --aw-radius-dialog: 18px;
+  --aw-type-page: 1.625rem;
+  --aw-type-section: 1rem;
+  --aw-type-body: 0.875rem;
+  --aw-type-meta: 0.8125rem;
   color: var(--aw-text);
   color-scheme: dark;
   font-family: var(--font-inter), Arial, sans-serif;
-  font-size: 0.875rem;
+  font-size: var(--aw-type-body);
   line-height: 1.5;
   font-weight: 400;
+  font-optical-sizing: auto;
+  font-synthesis: none;
   text-align: left;
   letter-spacing: normal;
   caret-color: var(--aw-focus);
@@ -64,18 +75,18 @@
 }
 .aw-scope h1 {
   color: var(--aw-text);
-  font-size: 1.5rem;
-  line-height: 1.25;
+  font-size: var(--aw-type-page);
+  line-height: 1.3;
   font-weight: 600;
   letter-spacing: -0.025em;
   overflow-wrap: anywhere;
 }
 .aw-scope h2 {
   color: var(--aw-text);
-  font-size: 1rem;
+  font-size: var(--aw-type-section);
   line-height: 1.4;
   font-weight: 600;
-  letter-spacing: -0.015em;
+  letter-spacing: -0.01em;
 }
 .aw-scope h3 {
   font-size: 1rem;
@@ -86,6 +97,16 @@
 .aw-scope a {
   color: inherit;
 }
+.aw-scope h1,
+.aw-scope h2,
+.aw-scope h3 {
+  text-wrap: balance;
+}
+.aw-scope time,
+.aw-scope .aw-key-values dd,
+.aw-scope .aw-pagination {
+  font-variant-numeric: tabular-nums;
+}
 .aw-scope button,
 .aw-scope input,
 .aw-scope select,
@@ -94,6 +115,15 @@
 }
 .aw-scope button {
   cursor: pointer;
+}
+.aw-scope button,
+.aw-scope a,
+.aw-scope input,
+.aw-scope select,
+.aw-scope textarea,
+.aw-scope summary {
+  touch-action: manipulation;
+  -webkit-tap-highlight-color: rgb(255 255 255 / 12%);
 }
 .aw-scope button:disabled {
   cursor: not-allowed;
@@ -133,23 +163,21 @@
   gap: 8px;
   min-height: 44px;
   border: 1px solid transparent;
-  border-radius: 8px;
-  font-size: 0.875rem;
+  border-radius: var(--aw-radius-control);
+  font-size: var(--aw-type-body);
   font-weight: 500;
   line-height: 1.4;
   text-decoration: none;
   padding: 10px 16px;
   transition:
-    background 150ms ease,
+    background-color 150ms ease,
     border-color 150ms ease;
 }
 .aw-scope .aw-button-primary {
   color: #171717;
   background: #e5e5e5;
 }
-.aw-scope .aw-button-primary:hover {
-  background: #fff;
-}
+
 .aw-scope .aw-button-primary:active {
   background: #d4d4d4;
 }
@@ -158,27 +186,39 @@
   color: #fafafa;
   border-color: #404040;
 }
-.aw-scope .aw-button-secondary:hover {
-  background: #262626;
-  border-color: #737373;
-}
+
 .aw-scope .aw-button-ghost,
 .aw-scope .aw-icon-button {
   background: transparent;
   color: #d4d4d4;
 }
-.aw-scope .aw-button-ghost:hover,
-.aw-scope .aw-icon-button:hover {
-  background: #262626;
+
+.aw-scope .aw-button-danger {
+  color: var(--aw-danger);
+  background: transparent;
+  border-color: #633c3c;
+}
+
+.aw-scope .aw-button-danger-confirm {
+  background: #542828;
+  border-color: #a96969;
+  color: #ffe0e0;
+}
+.aw-scope .aw-button-secondary:active {
+  background: #303030;
+  border-color: #a3a3a3;
+}
+.aw-scope .aw-button-ghost:active,
+.aw-scope .aw-icon-button:active {
+  background: #303030;
   color: #fff;
 }
-.aw-scope .aw-button-danger {
-  color: #ffd5d5;
-  background: #48272e;
-  border-color: #a96973;
+.aw-scope .aw-button-danger:active {
+  background: #402424;
 }
-.aw-scope .aw-button-danger:hover {
-  background: #61313a;
+.aw-scope .aw-button:active,
+.aw-scope .aw-icon-button:active {
+  transition: none;
 }
 .aw-scope .aw-icon-button {
   width: 44px;
@@ -219,22 +259,17 @@
   text-decoration-color: #737373;
   text-underline-offset: 4px;
 }
-.aw-scope .aw-link:hover {
-  color: #fff;
-  text-decoration-color: #fff;
-}
+
 .aw-scope .aw-back-link {
   display: inline-flex;
   gap: 8px;
   align-items: center;
   min-height: 44px;
   color: var(--aw-muted);
-  margin-bottom: 16px;
+  margin-bottom: 8px;
   text-decoration: none;
 }
-.aw-scope .aw-back-link:hover {
-  color: #fff;
-}
+
 .aw-scope .aw-field {
   display: grid;
   gap: 8px;
@@ -253,7 +288,7 @@
   min-height: 44px;
   min-width: 0;
   border: 1px solid var(--aw-input-line);
-  border-radius: 8px;
+  border-radius: var(--aw-radius-control);
   background: var(--aw-surface);
   color: var(--aw-text);
   font-size: 1rem;
@@ -265,11 +300,7 @@
   color: #a3a3a3;
   opacity: 1;
 }
-.aw-scope .aw-input:hover,
-.aw-scope .aw-select:hover,
-.aw-scope .aw-textarea:hover {
-  border-color: #737373;
-}
+
 .aw-scope .aw-input:focus,
 .aw-scope .aw-select:focus,
 .aw-scope .aw-textarea:focus {
@@ -328,10 +359,10 @@
 .aw-scope .aw-badge {
   display: inline-flex;
   align-items: center;
-  border-radius: 6px;
-  padding: 4px 8px;
-  line-height: 1.4;
-  font-size: 0.875rem;
+  border-radius: var(--aw-radius-small);
+  padding: 3px 8px;
+  line-height: 1.5;
+  font-size: var(--aw-type-meta);
   font-weight: 500;
   white-space: nowrap;
 }
@@ -340,20 +371,20 @@
   background: #262626;
 }
 .aw-scope .aw-badge-blue {
-  color: #bad8ff;
-  background: #1c2e49;
+  color: #c5d4e5;
+  background: #222a33;
 }
 .aw-scope .aw-badge-amber {
-  color: #f3d392;
-  background: #3b2e18;
+  color: #e7cd9b;
+  background: #30291e;
 }
 .aw-scope .aw-badge-green {
-  color: #bce9cd;
-  background: #203c2d;
+  color: #b7d8c3;
+  background: #223027;
 }
 .aw-scope .aw-badge-red {
-  color: #ffc7c7;
-  background: #482831;
+  color: #f0bcbc;
+  background: #352426;
 }
 .aw-scope .aw-error {
   display: flex;
@@ -363,7 +394,7 @@
   background: #2c1d24;
   padding: 20px;
   border: 1px solid #8c555e;
-  border-radius: 10px;
+  border-radius: var(--aw-radius-panel);
   font-size: 0.875rem;
   line-height: 1.7;
 }
@@ -389,7 +420,7 @@
 .aw-scope .aw-info {
   padding: 16px 20px;
   border: 1px solid #404040;
-  border-radius: 10px;
+  border-radius: var(--aw-radius-panel);
   color: #d4d4d4;
   background: #171717;
   line-height: 1.65;
@@ -412,7 +443,7 @@
   justify-content: space-between;
   align-items: flex-start;
   gap: 24px;
-  margin-bottom: 28px;
+  margin-bottom: 24px;
 }
 .aw-scope .aw-page-heading > div:first-child {
   min-width: 0;
@@ -425,7 +456,7 @@
   color: var(--aw-muted);
   margin-top: 8px;
   max-width: 72ch;
-  font-size: 0.875rem;
+  font-size: 0.9375rem;
   line-height: 1.65;
 }
 .aw-scope .aw-page-actions {
@@ -437,7 +468,7 @@
 }
 .aw-scope .aw-panel {
   border: 1px solid var(--aw-line);
-  border-radius: 12px;
+  border-radius: var(--aw-radius-panel);
   background: #121212;
   min-width: 0;
 }
@@ -445,12 +476,13 @@
   display: flex;
   justify-content: space-between;
   align-items: center;
-  gap: 20px;
-  padding: 16px 24px;
+  gap: 16px;
+  min-height: 64px;
+  padding: 10px 24px;
   border-bottom: 1px solid var(--aw-line);
 }
 .aw-scope .aw-panel-heading p {
-  margin-top: 5px;
+  margin-top: 4px;
   color: var(--aw-muted);
   line-height: 1.65;
 }
@@ -542,6 +574,8 @@
   padding: 14px 20px;
   border-bottom: 1px solid var(--aw-line);
   white-space: nowrap;
+  font-size: var(--aw-type-meta);
+  letter-spacing: 0.01em;
 }
 .aw-scope .aw-table td {
   color: #e5e5e5;
@@ -552,9 +586,7 @@
 .aw-scope .aw-table tr:last-child td {
   border-bottom: 0;
 }
-.aw-scope .aw-table tbody tr:hover {
-  background: #171717;
-}
+
 .aw-scope .aw-table .aw-row-title {
   display: inline-block;
   color: #fafafa;
@@ -564,11 +596,7 @@
   line-height: 1.7;
   overflow-wrap: anywhere;
 }
-.aw-scope .aw-row-title:hover {
-  color: #ffffff;
-  text-decoration: underline;
-  text-underline-offset: 4px;
-}
+
 .aw-scope .aw-row-description {
   display: block;
   color: var(--aw-muted);
@@ -608,7 +636,7 @@
   align-items: flex-end;
   flex-wrap: wrap;
   gap: 16px;
-  padding: 20px 24px;
+  padding: 16px 24px;
   border-bottom: 1px solid var(--aw-line);
 }
 .aw-scope .aw-toolbar .aw-field {
@@ -638,12 +666,9 @@
   color: #a3a3a3;
   text-decoration: none;
   padding: 10px 14px;
-  border-radius: 7px;
+  border-radius: var(--aw-radius-control);
 }
-.aw-scope .aw-tabs a:hover {
-  color: #fff;
-  background: #202020;
-}
+
 .aw-scope .aw-tabs a[aria-current="page"] {
   color: #fafafa;
   background: #262626;
@@ -711,9 +736,10 @@
   width: min(560px, calc(100vw - 32px));
   max-height: calc(100dvh - 48px);
   overflow-y: auto;
+  overscroll-behavior: contain;
   padding: 28px;
   border: 1px solid #404040;
-  border-radius: 12px;
+  border-radius: var(--aw-radius-dialog);
   background: #141414;
   color: var(--aw-text);
 }
@@ -761,7 +787,13 @@
   padding: 6px;
   background: #171717;
   border: 1px solid #404040;
-  border-radius: 10px;
+  border-radius: var(--aw-radius-panel);
+  max-height: min(
+    480px,
+    var(--radix-dropdown-menu-content-available-height, calc(100dvh - 24px))
+  );
+  overflow-y: auto;
+  overscroll-behavior: contain;
   min-width: 220px;
   max-width: min(360px, calc(100vw - 24px));
   color: var(--aw-text);
@@ -776,7 +808,7 @@
   align-items: center;
   gap: 10px;
   padding: 11px 12px;
-  border-radius: 6px;
+  border-radius: var(--aw-radius-small);
   min-height: 44px;
   color: var(--aw-text);
   text-decoration: none;
@@ -798,18 +830,21 @@
 }
 .aw-scope .aw-toast {
   position: fixed;
-  bottom: 24px;
-  right: 24px;
+  bottom: max(24px, env(safe-area-inset-bottom));
+  right: max(24px, env(safe-area-inset-right));
   z-index: 100;
   display: flex;
   align-items: center;
-  gap: 20px;
+  gap: 12px;
   width: min(400px, calc(100vw - 32px));
-  background: #23342b;
-  color: #d4f0dd;
+  background: var(--aw-raised);
+  color: var(--aw-text);
   padding: 12px 16px;
-  border: 1px solid #749080;
-  border-radius: 10px;
+  border: 1px solid #525252;
+  border-radius: var(--aw-radius-panel);
+}
+.aw-scope .aw-toast > svg {
+  color: #b7d8c3;
 }
 .aw-scope .aw-toast p {
   flex: 1;
@@ -864,7 +899,7 @@
 .aw-scope .aw-auth-card {
   width: min(440px, 100%);
   padding: 32px;
-  border-radius: 16px;
+  border-radius: var(--aw-radius-dialog);
   background: #0a0a0a;
 }
 .aw-scope .aw-auth-card h1 {
@@ -929,7 +964,7 @@
   place-items: center;
   width: 40px;
   height: 40px;
-  border-radius: 9px;
+  border-radius: var(--aw-radius-control);
   background: #262626;
   color: #e5e5e5;
   font-weight: 600;
@@ -943,10 +978,7 @@
   text-decoration: none;
   overflow-wrap: anywhere;
 }
-.aw-scope .aw-workspace-choice > a:hover {
-  text-decoration: underline;
-  text-underline-offset: 4px;
-}
+
 .aw-scope .aw-app-shell {
   display: grid;
   grid-template-columns: 256px minmax(0, 1fr);
@@ -1000,16 +1032,13 @@
   align-items: center;
   gap: 12px;
   min-height: 44px;
-  border-radius: 8px;
+  border-radius: var(--aw-radius-control);
   padding: 11px 12px;
   color: #a3a3a3;
   text-decoration: none;
   font-weight: 500;
 }
-.aw-scope .aw-nav > a:hover {
-  color: #fff;
-  background: #262626;
-}
+
 .aw-scope .aw-nav > a[aria-current="page"] {
   color: #171717;
   background: #e5e5e5;
@@ -1070,11 +1099,7 @@
   max-width: 28ch;
   text-decoration: none;
 }
-.aw-scope .aw-breadcrumb a:hover {
-  color: #fff;
-  text-decoration: underline;
-  text-underline-offset: 4px;
-}
+
 .aw-scope .aw-breadcrumb > span:last-child {
   color: #e5e5e5;
   white-space: nowrap;
@@ -1133,13 +1158,14 @@
   height: 44px;
   margin: 0 auto 24px;
   border: 1px solid #525252;
-  border-radius: 10px;
+  border-radius: var(--aw-radius-panel);
 }
 .aw-scope .aw-auth-card .aw-form {
   gap: 20px;
 }
 .aw-scope .aw-nav-group {
-  font-size: 0.8125rem;
+  font-size: var(--aw-type-meta);
+  font-weight: 500;
   color: var(--aw-muted);
   padding: 0 12px 8px;
 }
@@ -1152,21 +1178,18 @@
   background: transparent;
   color: var(--aw-text);
   border: 1px solid transparent;
-  border-radius: 8px;
+  border-radius: var(--aw-radius-control);
   padding: 8px;
   text-align: left;
   min-height: 52px;
 }
-.aw-scope .aw-workspace-trigger:hover,
-.aw-scope .aw-sidebar-account:hover {
-  background: #202020;
-}
+
 .aw-scope .aw-workspace-symbol {
   display: grid;
   place-items: center;
   width: 36px;
   height: 36px;
-  border-radius: 8px;
+  border-radius: var(--aw-radius-control);
   border: 1px solid #404040;
   background: #1c1c1c;
   flex-shrink: 0;
@@ -1181,7 +1204,7 @@
 .aw-scope .aw-workspace-title strong,
 .aw-scope .aw-account-copy strong {
   font-size: 0.875rem;
-  font-weight: 500;
+  font-weight: 600;
   white-space: nowrap;
   overflow: hidden;
   text-overflow: ellipsis;
@@ -1252,7 +1275,7 @@
 }
 .aw-scope .aw-dashboard-empty {
   border: 1px dashed #404040;
-  border-radius: 12px;
+  border-radius: var(--aw-radius-panel);
   margin-top: 8px;
   padding: 16px;
 }
@@ -1269,14 +1292,6 @@
   border-radius: 10px;
   color: #d4d4d4;
 }
-.aw-scope .aw-overview-context {
-  color: var(--aw-muted);
-  display: flex;
-  flex-wrap: wrap;
-  gap: 8px 20px;
-  margin-top: 20px;
-  font-size: 0.8125rem;
-}
 .aw-scope .aw-overview-summary {
   display: flex;
   flex-wrap: wrap;
@@ -1287,7 +1302,7 @@
 }
 .aw-scope .aw-overview-summary strong {
   color: var(--aw-text);
-  font-weight: 500;
+  font-weight: 600;
   font-variant-numeric: tabular-nums;
 }
 .aw-scope .aw-quiet-empty {
@@ -1361,7 +1376,7 @@
   }
   .aw-scope .aw-page-heading {
     flex-direction: column;
-    gap: 20px;
+    gap: 16px;
     margin-bottom: 24px;
   }
   .aw-scope .aw-mobile-title:not(.aw-title-expanded) {
@@ -1381,7 +1396,7 @@
   }
   .aw-scope .aw-project-view-select {
     display: block;
-    margin-bottom: 24px;
+    margin-bottom: 16px;
   }
   .aw-scope .aw-page-actions {
     width: 100%;
@@ -1397,7 +1412,9 @@
     padding: 24px 20px;
   }
   .aw-scope .aw-panel-heading {
-    padding: 18px 20px;
+    padding: 12px 20px;
+    flex-wrap: wrap;
+    gap: 8px 12px;
   }
   .aw-scope .aw-panel-body {
     padding: 20px;
@@ -1463,8 +1480,8 @@
     gap: 6px;
   }
   .aw-scope .aw-toast {
-    right: 16px;
-    bottom: 16px;
+    right: max(16px, env(safe-area-inset-right));
+    bottom: max(16px, env(safe-area-inset-bottom));
   }
 }
 @media (max-width: 370px) {
@@ -1493,6 +1510,23 @@
 }
 .aw-scope .aw-member-name {
   font-weight: 500;
+}
+.aw-scope .aw-identifier {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 2px 6px;
+  margin-top: 4px;
+  font-size: var(--aw-type-meta);
+  line-height: 1.6;
+  color: var(--aw-meta);
+  font-variant-numeric: tabular-nums;
+}
+.aw-scope .aw-identifier > span {
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+.aw-scope .aw-identifier-label {
+  flex-shrink: 0;
 }
 .aw-scope .aw-activity-list {
   list-style: none;
@@ -1534,7 +1568,7 @@
   background: #171717;
   border: 1px solid var(--aw-line);
   padding: 20px;
-  border-radius: 12px;
+  border-radius: var(--aw-radius-panel);
   white-space: pre-wrap;
   overflow-wrap: anywhere;
   max-height: 400px;
@@ -1557,12 +1591,9 @@
   color: var(--aw-muted);
   text-decoration: none;
   padding: 8px 12px;
-  border-radius: 8px;
+  border-radius: var(--aw-radius-panel);
 }
-.aw-scope .aw-settings-index a:hover {
-  background: #202020;
-  color: var(--aw-text);
-}
+
 .aw-scope .aw-settings-layout section {
   scroll-margin-top: 24px;
 }
@@ -1610,9 +1641,7 @@
   padding: 20px 24px;
   text-decoration: none;
 }
-.aw-scope .aw-history-list a:hover {
-  background: #1c1c1c;
-}
+
 .aw-scope .aw-history-list time {
   color: var(--aw-muted);
   font-size: 0.8125rem;
@@ -1724,7 +1753,7 @@
   margin: 20px 0;
   padding: 20px;
   border: 1px solid var(--aw-line);
-  border-radius: 12px;
+  border-radius: var(--aw-radius-panel);
   background: #171717;
   font-size: 1rem;
   line-height: 1.75;
@@ -1774,7 +1803,7 @@
   flex-wrap: wrap;
   gap: 12px 20px;
   color: var(--aw-muted);
-  margin: -12px 0 20px;
+  margin: -8px 0 16px;
 }
 .aw-scope .aw-status-summary {
   display: grid;
@@ -1853,7 +1882,7 @@
 }
 .aw-scope .aw-board-column {
   border: 1px solid var(--aw-line);
-  border-radius: 12px;
+  border-radius: var(--aw-radius-panel);
   padding: 12px;
   background: #111111;
   min-width: 0;
@@ -1916,7 +1945,7 @@
   height: 520px;
   width: 100%;
   border: 1px solid var(--aw-line);
-  border-radius: 12px;
+  border-radius: var(--aw-radius-panel);
   overflow: hidden;
 }
 .aw-scope .aw-graph-touch-tools {
@@ -1937,7 +1966,7 @@
 .aw-scope .aw-graph-canvas .react-flow__node.aw-graph-task {
   background: #171717;
   border: 1px solid #626262;
-  border-radius: 12px;
+  border-radius: var(--aw-radius-panel);
   padding: 16px;
   color: #fafafa;
   text-align: left;
@@ -2019,6 +2048,124 @@
   }
   .aw-scope .aw-graph-canvas {
     height: 420px;
+  }
+}
+/* Native rounded corners remain the complete fallback. Larger squircle radii
+   preserve the same optical softness without clipping borders or focus rings. */
+@supports (corner-shape: squircle) {
+  .aw-scope {
+    --aw-radius-control: 14px;
+    --aw-radius-panel: 20px;
+    --aw-radius-dialog: 26px;
+  }
+  .aw-scope
+    :is(
+      .aw-button,
+      .aw-icon-button,
+      .aw-input,
+      .aw-select,
+      .aw-textarea,
+      .aw-panel,
+      .aw-menu,
+      .aw-menu-item,
+      .aw-toast,
+      .aw-badge,
+      .aw-nav > a,
+      .aw-tabs a,
+      .aw-workspace-trigger,
+      .aw-sidebar-account,
+      .aw-workspace-symbol,
+      .aw-workspace-initial,
+      .aw-auth-card,
+      .aw-auth-mark,
+      .aw-error,
+      .aw-info,
+      .aw-dashboard-empty,
+      .aw-json,
+      .aw-source-excerpt,
+      .aw-settings-index a,
+      .aw-board-column,
+      .aw-graph-canvas,
+      .aw-graph-task
+    ),
+  .aw-scope .aw-dialog:not(.aw-drawer) {
+    corner-shape: squircle;
+  }
+}
+@media (hover: hover) and (pointer: fine) {
+  .aw-scope .aw-button-primary:hover:not(:active):not(:disabled) {
+    background: #fff;
+  }
+  .aw-scope .aw-button-secondary:hover:not(:active):not(:disabled) {
+    background: #262626;
+    border-color: #737373;
+  }
+  .aw-scope .aw-button-ghost:hover:not(:active):not(:disabled),
+  .aw-scope .aw-icon-button:hover:not(:active):not(:disabled) {
+    background: #262626;
+    color: #fff;
+  }
+  .aw-scope .aw-button-danger:hover:not(:active):not(:disabled) {
+    background: #2b1c1c;
+    border-color: #a96969;
+  }
+  .aw-scope .aw-button-danger-confirm:hover:not(:active):not(:disabled) {
+    background: #663030;
+  }
+  .aw-scope .aw-link:hover:not(:active):not(:disabled) {
+    color: #fff;
+    text-decoration-color: #fff;
+  }
+  .aw-scope .aw-back-link:hover:not(:active):not(:disabled) {
+    color: #fff;
+  }
+  .aw-scope .aw-input:hover:not(:active):not(:disabled),
+  .aw-scope .aw-select:hover:not(:active):not(:disabled),
+  .aw-scope .aw-textarea:hover:not(:active):not(:disabled) {
+    border-color: #737373;
+  }
+  .aw-scope .aw-table tbody tr:hover:not(:active):not(:disabled) {
+    background: #171717;
+  }
+  .aw-scope .aw-row-title:hover:not(:active):not(:disabled) {
+    color: #ffffff;
+    text-decoration: underline;
+    text-underline-offset: 4px;
+  }
+  .aw-scope .aw-tabs a:not([aria-current]):hover {
+    color: #fff;
+    background: #202020;
+  }
+  .aw-scope .aw-workspace-choice > a:hover:not(:active):not(:disabled) {
+    text-decoration: underline;
+    text-underline-offset: 4px;
+  }
+  .aw-scope .aw-nav > a:not([aria-current]):hover {
+    color: #fff;
+    background: #262626;
+  }
+  .aw-scope .aw-breadcrumb a:hover:not(:active):not(:disabled) {
+    color: #fff;
+    text-decoration: underline;
+    text-underline-offset: 4px;
+  }
+  .aw-scope .aw-workspace-trigger:hover:not(:active):not(:disabled),
+  .aw-scope .aw-sidebar-account:hover:not(:active):not(:disabled) {
+    background: #202020;
+  }
+  .aw-scope .aw-settings-index a:hover:not(:active):not(:disabled) {
+    background: #202020;
+    color: var(--aw-text);
+  }
+  .aw-scope .aw-history-list a:hover:not(:active):not(:disabled) {
+    background: #1c1c1c;
+  }
+}
+@media (pointer: coarse), (max-width: 700px) {
+  .aw-scope .aw-toolbar .aw-select,
+  .aw-scope .aw-board-move .aw-select,
+  .aw-scope .aw-workspace-field .aw-select {
+    font-size: 1rem;
   }
 }
 @media (prefers-reduced-motion: reduce) {

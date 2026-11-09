@@ -111,13 +111,25 @@ export function KnowledgeExplore({ mode }: { mode: "search" | "ask" }) {
           </div>
           <ErrorNotice error={submit.error} />
         </form>
-        {submit.pending && (
-          <p className="aw-muted aw-list-note" role="status">
-            {mode === "search"
+        <p
+          className={
+            submit.pending ? "aw-muted aw-list-note" : "aw-visually-hidden"
+          }
+          role="status"
+          aria-atomic="true"
+        >
+          {submit.pending
+            ? mode === "search"
               ? "Searching current indexed sources…"
-              : "Retrieving evidence and checking the answer…"}
-          </p>
-        )}
+              : "Retrieving evidence and checking the answer…"
+            : result
+              ? !result.data.hasEvidence
+                ? "No matching indexed evidence."
+                : result.kind === "search"
+                  ? `Search complete. ${result.data.results.length} ${result.data.results.length === 1 ? "result" : "results"}.`
+                  : `Answer ready. ${result.data.citations.length} ${result.data.citations.length === 1 ? "source" : "sources"}.`
+              : ""}
+        </p>
       </Panel>
       {!result && !submit.pending && !submit.error && (
         <div className="aw-quiet-start">

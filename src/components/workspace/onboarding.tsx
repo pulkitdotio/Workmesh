@@ -8,6 +8,7 @@ import { ArrowRightIcon, PlusIcon, SignOutIcon } from "@phosphor-icons/react";
 import { api } from "@/frontend/api/client";
 import type { Workspace } from "@/frontend/api/types";
 import { useAction, usePaged } from "@/frontend/hooks";
+import { identityInitial } from "@/frontend/identity-label";
 import { useIdentity, useNotice } from "./providers";
 import {
   AppBrand,
@@ -98,7 +99,7 @@ export function WorkspacePicker() {
                   {workspaces.items.map((workspace) => (
                     <div className="aw-workspace-choice" key={workspace.id}>
                       <span className="aw-workspace-initial" aria-hidden="true">
-                        {workspace.name.slice(0, 1).toUpperCase()}
+                        {identityInitial(workspace.name)}
                       </span>
                       <Link href={`/app/w/${workspace.id}`}>
                         {workspace.name}

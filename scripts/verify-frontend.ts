@@ -52,7 +52,11 @@ async function main() {
       ),
     })
     .parse(JSON.parse(await readFile(".local/auth-test-users.json", "utf8")));
-  const dir = ".local/phase9b/live-frontend";
+  const dir = process.env.FRONTEND_QA_DIR ?? ".local/phase9b/live-frontend";
+  assert.ok(
+    /^\.local\/[a-zA-Z0-9/_-]+$/.test(dir) && !dir.includes(".."),
+    "QA artifacts must stay under the ignored local directory",
+  );
   await mkdir(dir, { recursive: true });
   async function request<T>(
     actor: number,
@@ -454,12 +458,27 @@ async function main() {
       console.error(
         JSON.stringify({
           checkpoint,
+          assertionSites:
+            error instanceof Error
+              ? [
+                  ...new Set(
+                    error.stack?.match(/scripts[\\/][\w\\/.-]+\.ts:\d+:\d+/g) ??
+                      [],
+                  ),
+                ]
+              : [],
           path: new URL(activePage.url()).pathname,
           headings: await activePage.locator("h1").allTextContents(),
           safeAlerts: (
             await activePage.locator(".aw-error").allTextContents()
           ).map((value) => value.slice(0, 500)),
           devOverlayElements: await activePage.locator("nextjs-portal").count(),
+          searchResultCount: await activePage
+            .locator(".aw-search-results > li")
+            .count(),
+          statusMessages: await activePage
+            .locator('[role="status"]')
+            .allTextContents(),
         }),
       );
     throw error;

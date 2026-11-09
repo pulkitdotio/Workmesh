@@ -50,7 +50,8 @@ export async function verifyIntelligence({
 }) {
   const root = `${base}/app/w/${workspaceId}`;
   const api = `/api/workspaces/${workspaceId}`;
-  const path = dir + "/intelligence-fixtures.json";
+  // Evidence can move between phase directories; fixture identity must not.
+  const path = ".local/phase9b/live-frontend/intelligence-fixtures.json";
   let fixtures: z.infer<typeof fixtureSchema> = { workspaceId };
   try {
     fixtures = fixtureSchema.parse(JSON.parse(await readFile(path, "utf8")));
@@ -331,12 +332,20 @@ export async function verifyIntelligence({
   await p
     .getByRole("button", { name: "Search documents", exact: true })
     .click();
+  const searchSource = p.locator(".aw-search-results > li").filter({
+    has: p.locator(
+      `a[href="${new URL(root).pathname}/knowledge/documents/${document.id}"]`,
+    ),
+  });
+  await expect(searchSource).toHaveCount(1);
   await expect(
-    p.getByRole("heading", { name: sourceTitle, exact: true }),
+    searchSource.getByRole("heading", { name: sourceTitle, exact: true }),
   ).toBeVisible();
-  await p
+  await expect(
+    p.getByRole("status").filter({ hasText: /^Search complete\./ }),
+  ).toHaveCount(1);
+  await searchSource
     .getByRole("button", { name: "View source", exact: true })
-    .first()
     .click();
   let source = p.getByRole("dialog", { name: "Verify source", exact: true });
   await expect(
@@ -371,6 +380,9 @@ export async function verifyIntelligence({
   await expect(
     p.getByRole("heading", { name: "Grounded answer", exact: true }),
   ).toBeVisible();
+  await expect(
+    p.getByRole("status").filter({ hasText: /^Answer ready\./ }),
+  ).toHaveCount(1);
   await capture("knowledge-answer-desktop");
   await audit();
   const previous = (
@@ -464,6 +476,11 @@ export async function verifyIntelligence({
   assert.equal(none.hasEvidence, false);
   assert.equal(none.provider, "none");
   assert.deepEqual(none.citations, []);
+  await expect(
+    p
+      .getByRole("status")
+      .filter({ hasText: /^No matching indexed evidence\.$/ }),
+  ).toHaveCount(1);
   await expect(
     p.getByText("No supporting evidence found", { exact: true }),
   ).toBeVisible();
