@@ -118,8 +118,105 @@ Screenshots, visible-copy text and non-secret ID references stay ignored under `
 
 ## Evidence and limits
 
+Key local screenshots (intentionally ignored; paths are relative to the repository):
+
+| Screen                     | PNG evidence                                                                                                                                                                   |
+| -------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| Login / signup             | `.local/phase9b/public/login-1440.png`, `login-390.png`, `login-320.png`, `signup-1440.png`                                                                                    |
+| Onboarding                 | `.local/phase9b/auth/onboarding-desktop.png`                                                                                                                                   |
+| Overview / mobile shell    | `.local/phase9b/live-frontend/overview-populated-desktop.png`, `overview-populated-mobile.png`, `navigation-mobile.png`                                                        |
+| Tasks / comments           | `.local/phase9b/live-frontend/tasks-desktop.png`, `tasks-mobile.png`, `task-detail-desktop.png`                                                                                |
+| Board                      | `.local/phase9b/live-frontend/board-desktop.png`, `board-mobile.png`                                                                                                           |
+| Dependencies / risks       | `.local/phase9b/live-frontend/dependencies-desktop.png`, `dependencies-canvas.png`, `dependencies-touch-mobile.png`, `risks-desktop.png`                                       |
+| Plan Studio                | `.local/phase9b/live-frontend/plan-studio-desktop.png`, `plan-review-pending-full.png`, `plan-review-pending-mobile.png`, `plan-approved-desktop.png`                          |
+| Knowledge / cited answer   | `.local/phase9b/live-frontend/knowledge-documents-desktop.png`, `knowledge-search-desktop.png`, `knowledge-answer-current-desktop.png`, `knowledge-source-current-desktop.png` |
+| Team / activity / settings | `.local/phase9b/live-frontend/team-desktop.png`, `team-mobile.png`, `activity-desktop.png`, `settings-desktop.png`, `settings-mobile.png`                                      |
+| Stress / recovery          | `.local/phase9b/live-frontend/long-project-320.png`, `reflow-200-percent-equivalent.png`, `document-retained-draft.png`, `tasks-network-error.png`, `session-expired-ai.png`   |
+| Frozen landing             | `.local/phase9b/landing-final/full-{1440,1280,768,390,360}.png` and `.local/phase9b/landing-transition/`                                                                       |
+
 Final test counts, timestamps and commits are in [PROGRESS.md](PROGRESS.md). Public auth covers 1440/390/320px and axe; authenticated checks cover 1440×900, 1280×800, 1024×768, 768×1024, 390×844, 360×800 and 320px stress. A 720-CSS-pixel viewport at 2x scale emulates 200% desktop reflow. Synthesized Chromium touch exercises the actual graph gesture. These are Chromium emulation, not physical Safari/iOS/Android or screen-reader certification.
 
 The full landing is frozen at `94db194bf37c582a7525ba0120377f16f3e22c08`. Original source/asset SHA 256 guards and five-width entire-page/hero/hover RGBA comparisons run without refreshing goldens. A further five tests navigate from styled login to home through the client router and require zero whole-page changed pixels, guarding CSS persistence. On clean clones, provide original `LANDING_BASELINE_DIR`/`HERO_BASELINE_DIR` PNGs with matching OS/browser/DPR; absent local goldens are explicitly skipped, never invented.
 
 Known boundaries: actual email confirmation delivery was not tested with synthetic non-deliverable addresses; no real Gemini/embedding calls were made for frontend QA; no physical-device/assistive-technology certification, deployed hosting, arbitrary persisted plan editing, PDF uploads, background indexing, profile editing, OAuth/password reset, owner transfer, billing or drag-order persistence is claimed. Backend migrations, domain services, API schemas and tenant security remain unchanged. The integration-test config only excludes frontend units from its PostgreSQL selection; all 238 real SQL cases still run separately.
+
+## Changed-file inventory
+
+Exact Phase 9B paths relative to the approved landing baseline, including the final handoff documentation. Reproduce with `git diff --name-only 94db194bf37c582a7525ba0120377f16f3e22c08 HEAD`. No migration, backend business API/domain or approved landing source appears.
+
+<details>
+<summary>69 changed paths</summary>
+
+```text
+.gitignore
+.impeccable/surfaces/app-app-app-layout-tsx.md
+.prettierignore
+PRODUCT.md
+README.md
+THIRD_PARTY_NOTICES.md
+app/(app)/app/error.tsx
+app/(app)/app/layout.tsx
+app/(app)/app/loading.tsx
+app/(app)/app/page.tsx
+app/(app)/app/w/[workspaceId]/[[...segments]]/page.tsx
+app/(auth)/auth/callback/page.tsx
+app/(auth)/check-email/page.tsx
+app/(auth)/layout.tsx
+app/(auth)/login/page.tsx
+app/(auth)/signup/page.tsx
+docs/APP_DESIGN.md
+docs/DECISIONS.md
+docs/FRONTEND_DESIGN.md
+docs/FRONTEND_IMPLEMENTATION.md
+docs/PROGRESS.md
+package-lock.json
+package.json
+playwright.frontend.config.ts
+scripts/lib/frontend-copy.ts
+scripts/lib/frontend-edges.ts
+scripts/lib/frontend-graph-browser.ts
+scripts/lib/frontend-intelligence.ts
+scripts/lib/frontend-management.ts
+scripts/lib/frontend-work.ts
+scripts/verify-frontend.ts
+src/components/workspace/app.css
+src/components/workspace/application.tsx
+src/components/workspace/auth-screen.tsx
+src/components/workspace/basic-views.tsx
+src/components/workspace/knowledge-documents.tsx
+src/components/workspace/knowledge-explore.tsx
+src/components/workspace/management.tsx
+src/components/workspace/onboarding.tsx
+src/components/workspace/plan-studio.tsx
+src/components/workspace/project-form.tsx
+src/components/workspace/providers.tsx
+src/components/workspace/shell.tsx
+src/components/workspace/task-detail.tsx
+src/components/workspace/team.tsx
+src/components/workspace/ui.tsx
+src/components/workspace/work-dependencies.tsx
+src/components/workspace/work-forms.tsx
+src/components/workspace/work-graph.tsx
+src/components/workspace/work-management.tsx
+src/components/workspace/work-risks.tsx
+src/frontend/api/client.ts
+src/frontend/api/errors.ts
+src/frontend/api/types.ts
+src/frontend/auth/client.ts
+src/frontend/evidence.ts
+src/frontend/graph-layout.ts
+src/frontend/hooks.ts
+src/tests/browser/landing-freeze.spec.ts
+src/tests/browser/landing-source-digests.json
+src/tests/frontend-browser/landing-transition.spec.ts
+src/tests/frontend-browser/pixels.ts
+src/tests/frontend-browser/public.spec.ts
+src/tests/frontend/client.test.ts
+src/tests/frontend/evidence.test.ts
+src/tests/frontend/graph-layout.test.ts
+src/types/api.d.ts
+vitest.config.ts
+vitest.integration.config.ts
+```
+
+</details>

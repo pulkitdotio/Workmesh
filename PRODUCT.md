@@ -24,7 +24,7 @@ Multi-tenant workspaces contain projects, tasks, assignments, comments, dependen
 
 ## Capabilities and Constraints
 
-The approved public landing page uses fixed, labeled synthetic examples and is frozen. Phase 9B authorizes the complete authenticated application against the existing backend; that implementation is in progress until its actual browser/API verification completes. No payments, customers/testimonials, autonomous execution, predictive risk percentages, chat/video, PDF ingestion, automatic background indexing, unlimited usage or compliance certification is claimed. Budget is ₹0; use mock AI/embeddings for repeatable frontend verification, with no deployment or billing changes.
+The approved public landing page uses fixed, labeled synthetic examples and is frozen. Phase 9B's complete authenticated application is implemented and verified against the existing backend; actual evidence and remaining limits are in docs/FRONTEND_IMPLEMENTATION.md and docs/PROGRESS.md. No payments, customers/testimonials, autonomous execution, predictive risk percentages, chat/video, PDF ingestion, automatic background indexing, unlimited usage or compliance certification is claimed. Budget is ₹0; use mock AI/embeddings for repeatable frontend verification, with no deployment or billing changes.
 
 ## Brand Commitments
 
@@ -32,7 +32,7 @@ AI Work OS. Plain, accurate product language. The entire marketing page, its typ
 
 ## Evidence on Hand
 
-Root product/architecture/API specifications; docs/BACKEND_HANDOFF.md and docs/ACCEPTANCE.md; labeled landing fixtures; owner-supplied reference screenshots; approved hero baselines at commit b8fb460 under ignored .local/phase9ar/baseline. No genuine customer proof exists to market.
+Root product/architecture/API specifications; docs/BACKEND_HANDOFF.md and docs/ACCEPTANCE.md; labeled landing fixtures; owner-supplied reference screenshots; approved hero baselines at commit b8fb460 under ignored .local/phase 9ar/baseline. No genuine customer proof exists to market.
 
 ## Product Principles
 

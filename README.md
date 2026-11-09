@@ -1,6 +1,6 @@
 # AI Work OS
 
-A multi-tenant team workspace with a public product landing page. **BACKEND COMPLETE — PASS (Phase 8):** verified Auth/workspace roles, invitations, work items, approval-gated Gemini planning, deterministic dependency risks, grounded health explanations, document Q&A and tenant-scoped pgvector search are implemented and tested. **Phase 9A-R** redesigns the marketing page below its frozen hero, with dark synthetic product previews and no API calls. Authenticated application screens remain deferred. Start with the [frontend design and verification note](docs/FRONTEND_DESIGN.md), [backend handoff](docs/BACKEND_HANDOFF.md), [acceptance matrix](docs/ACCEPTANCE.md), [demo](docs/DEMO.md) and [45-operation OpenAPI specification](docs/openapi.yaml). **NOT DEPLOYED.** [Hosting verdict](docs/DEPLOYMENT_READINESS.md): READY WITH DOCUMENTED CONFIGURATION CHANGES.
+A multi-tenant team workspace with a complete authenticated frontend and an approved public landing page. **Phase 9B — complete frontend pass:** real Supabase authentication, workspace switching, projects/tasks/comments/board, dependency graph/risks, human-reviewed AI plans, documents/indexing/cited Q&A, team/invitations, activity and settings use the verified backend. The app follows Shadcn Dashboard Modern dark with neutral black/graphite surfaces. The entire landing remains frozen. Start with the [application design](docs/APP_DESIGN.md), [routes/startup/QA guide](docs/FRONTEND_IMPLEMENTATION.md), [progress and test evidence](docs/PROGRESS.md), [backend handoff](docs/BACKEND_HANDOFF.md) and [45-operation OpenAPI](docs/openapi.yaml). **NOT DEPLOYED.** Hosting still requires the documented [configuration changes](docs/DEPLOYMENT_READINESS.md).
 
 ## Stack and prerequisites
 
@@ -19,7 +19,7 @@ npm ci
 npm run dev
 ```
 
-Open `http://localhost:3000` for the public landing page. It needs no database or AI request. The previews are fixed synthetic examples, not an authenticated app. For application liveness, request:
+Open `http://localhost:3000` for the public landing page; it needs no database or AI request and retains its labeled synthetic previews. Open `/login` or `/app` for the working application. Authenticated workflows require the configured Supabase project/database. Use process-local `AI_PROVIDER=mock` and `EMBEDDING_PROVIDER=mock` for repeatable zero-cost QA; [the application guide](docs/FRONTEND_IMPLEMENTATION.md) includes PowerShell startup and the full route map. For application liveness, request:
 
 ```sh
 curl http://localhost:3000/api/health
@@ -47,36 +47,38 @@ Never log configuration objects. `.env*` is ignored except `.env.example`; `.loc
 
 ## Commands
 
-| Command                          | Purpose                                                                            |
-| -------------------------------- | ---------------------------------------------------------------------------------- |
-| `npm run dev`                    | Local development server                                                           |
-| `npm run build`                  | Production build                                                                   |
-| `npm start`                      | Run the production build                                                           |
-| `npm run lint`                   | ESLint, zero warnings                                                              |
-| `npm run typecheck`              | Generate route types, then strict TypeScript check                                 |
-| `npm test`                       | Run unit tests once                                                                |
-| `npm run test:watch`             | Watch unit tests                                                                   |
-| `npm run test:integration`       | Run PostgreSQL tests only with a guarded local `TEST_DATABASE_URL`                 |
-| `npm run test:integration:local` | Start temporary portable PostgreSQL and run real tests (Windows x64)               |
-| `npm run db:generate`            | Generate offline reviewed migrations                                               |
-| `npm run db:inspect`             | Read-only target/history preflight                                                 |
-| `npm run db:migrate -- --apply`  | Apply reviewed migrations to the matched project                                   |
-| `npm run db:verify`              | Verify constraints, RLS and effective Data API privileges                          |
-| `npm run auth:test-setup`        | Provision/reuse two synthetic users with an authorized Admin API key and sign in   |
-| `npm run auth:test-login`        | Optional interactive sign-in for two existing test users                           |
-| `npm run test:live`              | Real HTTP/Auth/tenant/cookie/Data API smoke tests                                  |
-| `npm run test:live -- --sign-in` | Same regression smoke with in-memory sign-in of existing synthetic users           |
-| `npm run test:live:phase2`       | Real two-user collaboration, invitations, roles, deletion and security walkthrough |
-| `npm run test:live:phase3`       | Real projects/tasks/comments/audits, lifecycle, isolation and assignment cleanup   |
-| `npm run test:live:phase4`       | Real dependency DAG, completion rules, risks, isolation, audits and deletion       |
-| `npm run test:live:phase5`       | Real Auth/SQL/HTTP approval workflow with explicitly labeled mock planning         |
-| `npm run test:live:gemini`       | One bounded synthetic Gemini request; no automatic approval/retry                  |
-| `npm run test:live:phase6`       | Real two-user document/vector/isolation workflow with explicit mock embeddings     |
-| `npm run test:live:embeddings`   | Separately authorized real smoke: at most one document + one query embedding       |
-| `npm run benchmark:graph`        | Reproducible bounded pure-engine benchmark; no Auth/DB/HTTP latency claim          |
-| `npm run test:expiry -- --wait`  | Verify genuine issued-token rejection after natural expiry                         |
-| `npm run format`                 | Format owned code/docs, preserving owner specs and private env files               |
-| `npm run format:check`           | Check formatting                                                                   |
+| Command                                   | Purpose                                                                            |
+| ----------------------------------------- | ---------------------------------------------------------------------------------- |
+| `npm run dev`                             | Local development server                                                           |
+| `npm run build`                           | Production build                                                                   |
+| `npm start`                               | Run the production build                                                           |
+| `npm run lint`                            | ESLint, zero warnings                                                              |
+| `npm run typecheck`                       | Generate route types, then strict TypeScript check                                 |
+| `npm test`                                | Run unit tests once                                                                |
+| `npm run test:watch`                      | Watch unit tests                                                                   |
+| `npm run test:frontend`                   | Public auth/axe,320px stress and client-navigation landing freeze checks           |
+| `npm run frontend:verify-live -- --apply` | Actual synthetic-user browser/API/database walkthrough with mock-only AI           |
+| `npm run test:integration`                | Run PostgreSQL tests only with a guarded local `TEST_DATABASE_URL`                 |
+| `npm run test:integration:local`          | Start temporary portable PostgreSQL and run real tests (Windows x64)               |
+| `npm run db:generate`                     | Generate offline reviewed migrations                                               |
+| `npm run db:inspect`                      | Read-only target/history preflight                                                 |
+| `npm run db:migrate -- --apply`           | Apply reviewed migrations to the matched project                                   |
+| `npm run db:verify`                       | Verify constraints, RLS and effective Data API privileges                          |
+| `npm run auth:test-setup`                 | Provision/reuse two synthetic users with an authorized Admin API key and sign in   |
+| `npm run auth:test-login`                 | Optional interactive sign-in for two existing test users                           |
+| `npm run test:live`                       | Real HTTP/Auth/tenant/cookie/Data API smoke tests                                  |
+| `npm run test:live -- --sign-in`          | Same regression smoke with in-memory sign-in of existing synthetic users           |
+| `npm run test:live:phase2`                | Real two-user collaboration, invitations, roles, deletion and security walkthrough |
+| `npm run test:live:phase3`                | Real projects/tasks/comments/audits, lifecycle, isolation and assignment cleanup   |
+| `npm run test:live:phase4`                | Real dependency DAG, completion rules, risks, isolation, audits and deletion       |
+| `npm run test:live:phase5`                | Real Auth/SQL/HTTP approval workflow with explicitly labeled mock planning         |
+| `npm run test:live:gemini`                | One bounded synthetic Gemini request; no automatic approval/retry                  |
+| `npm run test:live:phase6`                | Real two-user document/vector/isolation workflow with explicit mock embeddings     |
+| `npm run test:live:embeddings`            | Separately authorized real smoke: at most one document + one query embedding       |
+| `npm run benchmark:graph`                 | Reproducible bounded pure-engine benchmark; no Auth/DB/HTTP latency claim          |
+| `npm run test:expiry -- --wait`           | Verify genuine issued-token rejection after natural expiry                         |
+| `npm run format`                          | Format owned code/docs, preserving owner specs and private env files               |
+| `npm run format:check`                    | Check formatting                                                                   |
 
 Run lint, typecheck, unit tests, formatting check, and build before commits. Unit tests mock service boundaries; they are not proof of PostgreSQL or live Auth behavior. Database integration tests use a distinct local database, rollback ordinary fixtures, and clean only their generated IDs for committed concurrency fixtures. Live tests use genuine user sessions and clearly labeled synthetic workspaces. The Phase 2 walkthrough soft-deletes its collaboration workspace and retains audit history. Read the test instructions before execution; no integration reset targets Supabase.
 
@@ -142,9 +144,9 @@ Edges mean prerequisite → dependent. Completion requires all direct prerequisi
 
 Plan generation stores only pending review data. Explicit Admin/Owner approval creates one project, todo tasks and validated edges atomically with audits and a stable resource mapping. Repeated/concurrent approval cannot apply twice. No transaction is held over provider HTTP; current authority is rechecked after generation. See [API usage](docs/API_USAGE.md#phase-5-ai-plan-proposals) for limits, lifecycle and an end-to-end demonstration.
 
-Search uses actual cosine distance after SQL workspace/current-version/profile filtering, with fresh authority after provider calls. Body edits atomically invalidate old chunks; late indexing cannot republish edited/deleted content or bypass changed membership. RLS/default-deny grants remain independent of privileged service isolation. Migration0006 enables vector 0.8.2;0007 shares generation accounting across operations. All eight unchanged migrations/fourteen protected tables verify without resetting data.
+Search uses actual cosine distance after SQL workspace/current-version/profile filtering, with fresh authority after provider calls. Body edits atomically invalidate old chunks; late indexing cannot republish edited/deleted content or bypass changed membership. RLS/default-deny grants remain independent of privileged service isolation. Migration 0006 enables vector 0.8.2;0007 shares generation accounting across operations. All eight unchanged migrations/fourteen protected tables verify without resetting data.
 
-Phase 6 verification passed **432 offline units**, **192 real isolated PostgreSQL/pgvector cases**, **62 live mock HTTP checks + 36 Data API denials**, the previous **90 HTTP + 24 denials** proposal regression, and separately **11 HTTP checks using exactly two real Gemini embeddings** (both upstream 200, relevant score0.75697399634278). Lint, typecheck, production build, formatting, migration verification and zero-vulnerability npm audit passed. The isolated Windows vector runtime uses PG 16.15, while live Supabase uses PG 17.11; both use vector 0.8.2. Manual indexing, bounded exact search and conservative free-tier caps are deliberate constraints.
+Phase 6 verification passed **432 offline units**, **192 real isolated PostgreSQL/pgvector cases**, **62 live mock HTTP checks + 36 Data API denials**, the previous **90 HTTP + 24 denials** proposal regression, and separately **11 HTTP checks using exactly two real Gemini embeddings** (both upstream 200, relevant score 0.75697399634278). Lint, typecheck, production build, formatting, migration verification and zero-vulnerability npm audit passed. The isolated Windows vector runtime uses PG 16.15, while live Supabase uses PG 17.11; both use vector 0.8.2. Manual indexing, bounded exact search and conservative free-tier caps are deliberate constraints.
 
 Phase 7 final verification passed **491 offline units / 27 files**, **226 real isolated SQL/pgvector cases / seven files**, the complete **59 HTTP + 12 Data API** mock demo (all 59 response bodies schema-validated), **21 additional live contract checks**, and previous **90/24** proposal plus **62/36** document HTTP/Data API regressions. Separately, exactly one real Gemini health summary and one real answer succeeded (both upstream 200), with current validated facts/citations and zero work mutations. Lint, typecheck, build, formatting, eight-migration verification, OpenAPI coverage and zero-vulnerability npm audit passed.
 

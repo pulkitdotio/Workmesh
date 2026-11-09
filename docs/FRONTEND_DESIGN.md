@@ -1,5 +1,7 @@
 # Phase 9A-R — landing page below the frozen hero
 
+Phase 9B adds the complete authenticated application separately. Its visual authority, implementation and QA are in [APP_DESIGN.md](APP_DESIGN.md) and [FRONTEND_IMPLEMENTATION.md](FRONTEND_IMPLEMENTATION.md). This historical marketing record remains specific to the frozen public page.
+
 Completed local implementation and QA on 2026-11-08–09. This supersedes the rejected lower-page design from Phase 9A. The public `/` remains prerendered; only the existing header uses client state. No backend, authenticated screen, deployment or provider work belongs to this milestone.
 
 ## Visual authority and research
