@@ -8,7 +8,27 @@ for (const width of [1440, 390, 320]) {
     page,
   }) => {
     await page.setViewportSize({ width, height: width === 390 ? 844 : 1000 });
-    await page.goto("/login");
+    await page.goto("/");
+    const hero = page.getByRole("region", {
+      name: "Turn ideas into execution with AI.",
+    });
+    const signup = hero.getByRole("link", { name: "Sign up", exact: true });
+    const login = hero.getByRole("link", { name: "Log in", exact: true });
+    await expect(signup).toHaveAttribute("href", "/signup");
+    await expect(login).toHaveAttribute("href", "/login");
+    for (const action of [signup, login]) {
+      expect((await action.boundingBox())!.height).toBeGreaterThanOrEqual(44);
+    }
+    await signup.click();
+    await expect(
+      page.getByRole("heading", { name: "Create your account", exact: true }),
+    ).toBeVisible();
+    await page.getByRole("link", { name: "Back to home", exact: true }).click();
+    await page
+      .locator(".hero-actions")
+      .getByRole("link", { name: "Log in", exact: true })
+      .click();
+    await expect(page).toHaveURL(/\/login$/);
     await expect(
       page.getByRole("heading", { name: "Sign in to AI Work OS" }),
     ).toBeVisible();

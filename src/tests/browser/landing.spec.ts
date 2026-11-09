@@ -140,7 +140,7 @@ test("exploration and source citation work without application or AI requests", 
 }) => {
   await page.goto("/");
   await page
-    .locator(".hero-actions")
+    .locator(".landing-header")
     .getByRole("link", { name: "Explore Product" })
     .click();
   await expect(page).toHaveURL(/#product$/);

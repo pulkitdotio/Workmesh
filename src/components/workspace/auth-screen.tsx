@@ -33,7 +33,7 @@ export function AuthScreen({ mode }: { mode: "login" | "signup" }) {
   const [password, setPassword] = useState("");
   const [visible, setVisible] = useState(false);
   const [redirecting, setRedirecting] = useState(false);
-  const [checking, setChecking] = useState(!expired);
+  const [hasSession, setHasSession] = useState(false);
   useEffect(() => {
     let active = true;
     if (expired) return;
@@ -42,19 +42,17 @@ export function AuthScreen({ mode }: { mode: "login" | "signup" }) {
         const session = await browserAuth().auth.getSession();
         if (session.data.session) {
           await api.me();
-          if (active) router.replace(destination);
+          if (active) setHasSession(true);
         }
       } catch {
         /* The form remains usable when a stored session is unavailable. */
-      } finally {
-        if (active) setChecking(false);
       }
     }
     void check();
     return () => {
       active = false;
     };
-  }, [destination, expired, router]);
+  }, [expired]);
 
   const submit = useAction(
     async () => {
@@ -92,12 +90,6 @@ export function AuthScreen({ mode }: { mode: "login" | "signup" }) {
     },
   );
 
-  if (checking)
-    return (
-      <div className="aw-auth-card">
-        <Loading label="Checking your session" />
-      </div>
-    );
   return (
     <div className="aw-auth-card">
       <div className="aw-auth-mark" aria-hidden="true">
@@ -111,6 +103,18 @@ export function AuthScreen({ mode }: { mode: "login" | "signup" }) {
           ? "Enter your email and password to continue."
           : "Start a workspace or join your team with an invitation."}
       </p>
+      {hasSession && !expired && (
+        <div className="aw-info aw-stack">
+          <p>
+            You’re already signed in. Continue to your workspace, or use the
+            form below for another account.
+          </p>
+          <a className="aw-button aw-button-secondary" href={destination}>
+            Continue to workspace
+            <ArrowRightIcon size={18} aria-hidden="true" />
+          </a>
+        </div>
+      )}
       {expired && (
         <div className="aw-info">
           Sign in again to continue. Your previous action was not retried.

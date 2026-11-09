@@ -11,7 +11,7 @@
   "src/components/landing/fixtures.ts": "3c131c5f52eda46942ecec91bea489bf9be43791f842387131e94ec2efb1e55b",
   "src/components/landing/footer.tsx": "90fcb23305928513b32cd88d61796c184f3bcafbcc7b68f0bba9076584061058",
   "src/components/landing/header.tsx": "1f2136b5d35d926900f76778184d1c1d75f5e1122849632005f103c1c0fcbd19",
-  "src/components/landing/hero.tsx": "8e475710ecc035f4c7db250f68d47b1bba025d4f5ed2c974a587e84508c9ca08",
+  "src/components/landing/hero.tsx": "b52e49b3d4d586d25e8a7ed2d2f0b4840521884b87d0e91db62478ec3241db83",
   "src/components/landing/product-preview.tsx": "cc180d5e4b56c2c309a54a4fc6c7dbe39aa1f247180e93b8f662d6415033c62b",
   "src/components/landing/shared.tsx": "2e2993efe14a7b5b905553c4e4d4b3989f682f0a3579d6b6fd2503be302ccaa8"
 }

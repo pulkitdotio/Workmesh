@@ -10,7 +10,7 @@ for (const [width, height] of [
   [390, 844],
   [360, 800],
 ] as const) {
-  test(`app styling preserves landing after client navigation at ${width}px`, async ({
+  test(`app styling preserves landing outside auth CTAs after client navigation at ${width}px`, async ({
     page,
   }) => {
     const file = `${process.env.LANDING_BASELINE_DIR ?? ".local/phase9b/baseline"}/full-${width}.png`;
@@ -33,7 +33,11 @@ for (const [width, height] of [
       `.local/phase9b/landing-transition/full-${width}.png`,
       current,
     );
-    expect(await pixelDifference(page, await readFile(file), current)).toEqual({
+    expect(
+      await pixelDifference(page, await readFile(file), current, {
+        ignoreAuthActions: true,
+      }),
+    ).toEqual({
       sameSize: true,
       changedPixels: 0,
     });

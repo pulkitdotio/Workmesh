@@ -1,12 +1,32 @@
 import type { Page } from "@playwright/test";
 
+// Owner-requested auth CTAs replace the original hero action pair. Preserve the
+// original goldens and compare every pixel outside that pair and its hover shadow.
+// Bounds were measured before editing; fonts, CSS, header and terrain stay frozen.
+const authActionRegions: Record<
+  number,
+  { x: number; y: number; width: number; height: number }
+> = {
+  1440: { x: 492, y: 403, width: 456, height: 108 },
+  1280: { x: 412, y: 376, width: 456, height: 108 },
+  768: { x: 156, y: 403, width: 456, height: 108 },
+  390: { x: 22, y: 383, width: 346, height: 102 },
+  360: { x: 7, y: 377, width: 346, height: 102 },
+};
+
 export async function pixelDifference(
   page: Page,
   reference: Buffer,
   current: Buffer,
+  options: { ignoreAuthActions?: boolean; regionHeight?: number } = {},
 ) {
+  const ignored = options.ignoreAuthActions
+    ? authActionRegions[page.viewportSize()!.width]
+    : undefined;
+  if (options.ignoreAuthActions && !ignored)
+    throw new Error("No approved CTA change region for this viewport");
   return page.evaluate(
-    async ([a, b]) => {
+    async ({ a, b, ignored, regionHeight }) => {
       async function decode(value: string) {
         const img = new Image();
         img.src = `data:image/png;base64,${value}`;
@@ -25,7 +45,20 @@ export async function pixelDifference(
       if (x.width !== y.width || x.height !== y.height)
         return { sameSize: false, changedPixels: -1 };
       let changedPixels = 0;
-      for (let i = 0; i < x.pixels.length; i += 4)
+      const length = regionHeight
+        ? x.width * regionHeight * 4
+        : x.pixels.length;
+      for (let i = 0; i < length; i += 4) {
+        const column = (i / 4) % x.width;
+        const row = Math.floor(i / 4 / x.width);
+        if (
+          ignored &&
+          column >= ignored.x &&
+          column < ignored.x + ignored.width &&
+          row >= ignored.y &&
+          row < ignored.y + ignored.height
+        )
+          continue;
         if (
           x.pixels[i] !== y.pixels[i] ||
           x.pixels[i + 1] !== y.pixels[i + 1] ||
@@ -33,8 +66,14 @@ export async function pixelDifference(
           x.pixels[i + 3] !== y.pixels[i + 3]
         )
           changedPixels++;
+      }
       return { sameSize: true, changedPixels };
     },
-    [reference.toString("base64"), current.toString("base64")],
+    {
+      a: reference.toString("base64"),
+      b: current.toString("base64"),
+      ignored,
+      regionHeight: options.regionHeight,
+    },
   );
 }

@@ -105,9 +105,45 @@ for (const verifyIdentity of [true, false]) {
       expect(appDocuments).toBe(1);
       expect(preHandoffRouterRequests).toBe(0);
       expect(verifiedBeforeNavigation).toBe(true);
+      // A persisted, verified session must not hide either public auth form.
+      for (const path of ["/login", "/signup"]) {
+        await page.goto(`${path}?next=https://foreign.invalid`);
+        await expect(page.getByLabel("Email", { exact: true })).toBeVisible();
+        await expect(
+          page.getByLabel("Password", { exact: true }),
+        ).toBeVisible();
+        await expect(
+          page.getByRole("link", {
+            name: "Continue to workspace",
+            exact: true,
+          }),
+        ).toHaveAttribute("href", "/app");
+        expect(new URL(page.url()).pathname).toBe(path);
+        expect(appDocuments).toBe(1);
+      }
+      await page
+        .getByRole("link", { name: "Continue to workspace", exact: true })
+        .click();
+      await expect(
+        page.getByRole("heading", {
+          name: "Choose your workspace",
+          exact: true,
+        }),
+      ).toBeVisible();
+      expect(appDocuments).toBe(2);
     } else {
       await expect(page.locator('.aw-error[role="alert"]')).toBeVisible();
       await expect(page).toHaveURL(/\/login$/);
+      expect(appDocuments).toBe(0);
+      const verification = page.waitForResponse(
+        (response) => new URL(response.url()).pathname === "/api/me",
+      );
+      await page.goto("/signup");
+      await verification;
+      await expect(page.getByLabel("Email", { exact: true })).toBeVisible();
+      await expect(
+        page.getByRole("link", { name: "Continue to workspace", exact: true }),
+      ).toHaveCount(0);
       expect(appDocuments).toBe(0);
     }
     expect(signIns).toBe(1);

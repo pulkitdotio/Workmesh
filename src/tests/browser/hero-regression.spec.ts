@@ -3,8 +3,10 @@ import { readFile, mkdir } from "node:fs/promises";
 import { existsSync } from "node:fs";
 import { createHash } from "node:crypto";
 import path from "node:path";
+import { pixelDifference } from "../frontend-browser/pixels";
 
-// Approved at b8fb460. Updating these is an explicit design decision, not a snapshot refresh.
+// Approved at b8fb460, except the owner's 2026-11-10 auth CTA replacement.
+// Original screenshots are retained; only the measured action region is excluded.
 const frozenFiles: Record<string, string> = {
   // Phase 9A-R removed obsolete lower-page CSS only; all 81 shared/frozen rules
   // were independently compared to b8fb460 before this new file digest was set.
@@ -13,7 +15,7 @@ const frozenFiles: Record<string, string> = {
   "app/layout.tsx":
     "35d23bcf9f2a53e9a14d779472f92301410264be0910ade896ca146a2257c6d5",
   "src/components/landing/hero.tsx":
-    "8e475710ecc035f4c7db250f68d47b1bba025d4f5ed2c974a587e84508c9ca08",
+    "b52e49b3d4d586d25e8a7ed2d2f0b4840521884b87d0e91db62478ec3241db83",
   "src/components/landing/header.tsx":
     "1f2136b5d35d926900f76778184d1c1d75f5e1122849632005f103c1c0fcbd19",
   "src/components/landing/shared.tsx":
@@ -54,44 +56,10 @@ async function comparePixels(
     fs.writeFile(current, screenshot),
   );
   const before = await readFile(baseline);
-  const difference = await page.evaluate(
-    async ([a, b, region]) => {
-      async function decode(data: string) {
-        const image = new Image();
-        image.src = `data:image/png;base64,${data}`;
-        await image.decode();
-        const canvas = new OffscreenCanvas(image.width, image.height);
-        const context = canvas.getContext("2d");
-        if (!context) throw new Error("No pixel comparison context.");
-        context.drawImage(image, 0, 0);
-        return {
-          width: image.width,
-          height: image.height,
-          pixels: context.getImageData(0, 0, image.width, image.height).data,
-        };
-      }
-      const [x, y] = await Promise.all([decode(a!), decode(b!)]);
-      if (x.width !== y.width || x.height !== y.height)
-        return { sameSize: false, changedPixels: -1 };
-      let changedPixels = 0;
-      const length = region ? x.width * Number(region) * 4 : x.pixels.length;
-      for (let index = 0; index < length; index += 4) {
-        if (
-          x.pixels[index] !== y.pixels[index] ||
-          x.pixels[index + 1] !== y.pixels[index + 1] ||
-          x.pixels[index + 2] !== y.pixels[index + 2] ||
-          x.pixels[index + 3] !== y.pixels[index + 3]
-        )
-          changedPixels++;
-      }
-      return { sameSize: true, changedPixels };
-    },
-    [
-      before.toString("base64"),
-      screenshot.toString("base64"),
-      regionHeight ? String(regionHeight) : "",
-    ],
-  );
+  const difference = await pixelDifference(page, before, screenshot, {
+    ignoreAuthActions: true,
+    regionHeight,
+  });
   expect(
     difference,
     `Frozen hero drift: ${current} versus ${baseline}`,
@@ -105,7 +73,7 @@ for (const [width, height] of [
   [390, 844],
   [360, 800],
 ] as const) {
-  test(`approved hero pixels and hover at ${width} × ${height}`, async ({
+  test(`hero pixels outside auth actions and hover at ${width} × ${height}`, async ({
     page,
   }) => {
     await page.setViewportSize({ width, height });

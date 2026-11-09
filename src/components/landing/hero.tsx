@@ -1,5 +1,5 @@
-import { SparkleIcon, GithubLogoIcon } from "@phosphor-icons/react/ssr";
-import { ActionLink, repositoryUrl } from "./shared";
+import { SparkleIcon } from "@phosphor-icons/react/ssr";
+import { ActionLink } from "./shared";
 
 export function Hero() {
   return (
@@ -17,16 +17,10 @@ export function Hero() {
           Plan work, uncover risks, and find answers in one workspace.
         </p>
         <div className="hero-actions">
-          <ActionLink href="#product">Explore Product</ActionLink>
-          <a
-            className="button button-secondary"
-            href={repositoryUrl}
-            target="_blank"
-            rel="noopener noreferrer"
-          >
-            <GithubLogoIcon size={21} aria-hidden="true" />
-            View on GitHub<span className="sr-only"> (opens in a new tab)</span>
-          </a>
+          <ActionLink href="/signup">Sign up</ActionLink>
+          <ActionLink href="/login" secondary>
+            Log in
+          </ActionLink>
         </div>
       </div>
       <div className="hero-landscape" aria-hidden="true" />
