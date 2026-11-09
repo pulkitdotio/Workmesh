@@ -24,9 +24,11 @@ import {
   SignOutIcon,
   SquaresFourIcon,
   UserCircleIcon,
+  SparkleIcon,
+  BooksIcon,
 } from "@phosphor-icons/react";
 import { api } from "@/frontend/api/client";
-import type { Workspace } from "@/frontend/api/types";
+import { canAdmin, type Workspace } from "@/frontend/api/types";
 import { label, useAction, usePaged } from "@/frontend/hooks";
 import { useIdentity } from "./providers";
 import {
@@ -124,6 +126,10 @@ function WorkspaceShell({
   const navigation = [
     { name: "Overview", path: "", icon: HouseIcon },
     { name: "Projects", path: "/projects", icon: FolderIcon },
+    ...(canAdmin(workspace.role)
+      ? [{ name: "AI Plan Studio", path: "/plan-studio", icon: SparkleIcon }]
+      : []),
+    { name: "Knowledge", path: "/knowledge", icon: BooksIcon },
   ];
   const workspaceChoices = [
     workspace,
@@ -349,7 +355,10 @@ function WorkspaceShell({
               <nav className="aw-breadcrumb" aria-label="Breadcrumb">
                 <Link href={base}>{workspace.name}</Link>
                 <span aria-hidden="true">/</span>
-                <span>{label(selected)}</span>
+                <span>
+                  {navigation.find((item) => item.path === `/${selected}`)
+                    ?.name ?? label(selected)}
+                </span>
               </nav>
             </div>
             <div className="aw-header-end">

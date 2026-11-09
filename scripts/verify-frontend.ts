@@ -1,11 +1,16 @@
 import assert from "node:assert/strict";
 import { mkdir, readFile, writeFile } from "node:fs/promises";
-import { chromium, expect, type Page as BrowserPage } from "@playwright/test";
+import {
+  chromium,
+  expect as baseExpect,
+  type Page as BrowserPage,
+} from "@playwright/test";
 import AxeBuilder from "@axe-core/playwright";
 import nextEnv from "@next/env";
 import { z } from "zod";
 import { liveIdentities } from "./lib/live-identities";
 import { verifyWork } from "./lib/frontend-work";
+import { verifyIntelligence } from "./lib/frontend-intelligence";
 import type {
   Page,
   Project,
@@ -17,6 +22,7 @@ import type {
 // Explicitly opt in: real marked test users, real API writes, no production users.
 // No tracing, storageState, passwords, bearer tokens or raw invitation tokens in artifacts.
 const checks: string[] = [];
+const expect = baseExpect.configure({ timeout: 15000 });
 let checkpoint = "startup";
 async function main() {
   if (!process.argv.includes("--apply"))
@@ -87,11 +93,13 @@ async function main() {
   const browser = await chromium.launch({
     executablePath: process.env.PLAYWRIGHT_CHROMIUM_EXECUTABLE_PATH,
   });
+  let activePage: BrowserPage | undefined;
   try {
     const context = await browser.newContext({
       viewport: { width: 1440, height: 1000 },
     });
     const p = await context.newPage();
+    activePage = p;
     let pageErrors = 0;
     p.on("pageerror", () => pageErrors++);
     await context.route(`${base}/api/**`, (route) =>
@@ -231,12 +239,27 @@ async function main() {
       p.getByRole("button", { name: "Open navigation", exact: true }),
     ).toBeFocused();
     await p.setViewportSize({ width: 1440, height: 1000 });
-    await verifyWork({
+    if (!process.argv.includes("--only-intelligence"))
+      await verifyWork({
+        p,
+        base,
+        workspaceId: a.id,
+        projectId: project.id,
+        actorId: identities[0]!.id,
+        request: <T>(path: string, method?: string, body?: unknown) =>
+          request<T>(0, path, method, body),
+        checks,
+        checkpoint: (value) => {
+          checkpoint = value;
+        },
+        dir,
+      });
+    await verifyIntelligence({
       p,
       base,
       workspaceId: a.id,
+      emptyWorkspaceId: a2.id,
       projectId: project.id,
-      actorId: identities[0]!.id,
       request: <T>(path: string, method?: string, body?: unknown) =>
         request<T>(0, path, method, body),
       checks,
@@ -322,6 +345,20 @@ async function main() {
       ),
     );
     await context.close();
+  } catch (error) {
+    if (activePage && !activePage.isClosed())
+      console.error(
+        JSON.stringify({
+          checkpoint,
+          path: new URL(activePage.url()).pathname,
+          headings: await activePage.locator("h1").allTextContents(),
+          safeAlerts: (
+            await activePage.locator(".aw-error").allTextContents()
+          ).map((value) => value.slice(0, 500)),
+          devOverlayElements: await activePage.locator("nextjs-portal").count(),
+        }),
+      );
+    throw error;
   } finally {
     await browser.close();
   }

@@ -1452,6 +1452,170 @@
   white-space: pre-wrap;
   overflow-wrap: anywhere;
 }
+.aw-scope .aw-studio-layout {
+  display: grid;
+  grid-template-columns: minmax(0, 1.1fr) minmax(0, 0.9fr);
+  gap: 24px;
+  align-items: start;
+}
+.aw-scope .aw-brief {
+  min-height: 240px;
+}
+.aw-scope .aw-history-list {
+  list-style: none;
+  padding: 0;
+}
+.aw-scope .aw-history-list li + li {
+  border-top: 1px solid var(--aw-line);
+}
+.aw-scope .aw-history-list a {
+  display: grid;
+  gap: 12px;
+  padding: 20px 24px;
+  text-decoration: none;
+}
+.aw-scope .aw-history-list a:hover {
+  background: #1c1c1c;
+}
+.aw-scope .aw-history-list time {
+  color: var(--aw-muted);
+  font-size: 0.8125rem;
+}
+.aw-scope .aw-details {
+  color: var(--aw-muted);
+  padding-top: 16px;
+}
+.aw-scope .aw-details summary {
+  min-height: 44px;
+  display: list-item;
+  cursor: pointer;
+  padding-block: 10px;
+  color: var(--aw-text);
+}
+.aw-scope .aw-details p,
+.aw-scope .aw-details pre {
+  margin-top: 12px;
+}
+.aw-scope .aw-decision-bar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 20px;
+  padding-top: 24px;
+  margin-top: 8px;
+  border-top: 1px solid var(--aw-line);
+}
+.aw-scope .aw-decision-bar > p {
+  max-width: 60ch;
+  color: var(--aw-muted);
+}
+.aw-scope .aw-approval-receipt {
+  display: grid;
+  justify-items: start;
+  gap: 20px;
+  padding-top: 24px;
+  border-top: 1px solid var(--aw-line);
+}
+.aw-scope .aw-document-layout {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 300px;
+  gap: 40px;
+  align-items: start;
+}
+.aw-scope .aw-document-heading {
+  display: grid;
+  gap: 16px;
+  padding-bottom: 24px;
+  border-bottom: 1px solid var(--aw-line);
+}
+.aw-scope .aw-document-heading h2 {
+  font-size: 1.25rem;
+  overflow-wrap: anywhere;
+}
+.aw-scope .aw-document-text {
+  font-size: 1rem;
+  line-height: 1.8;
+  max-width: 72ch;
+  padding: 28px 0;
+}
+.aw-scope .aw-document-tools {
+  display: grid;
+  gap: 16px;
+}
+.aw-scope .aw-document-editor {
+  min-height: 360px;
+  line-height: 1.7;
+}
+.aw-scope .aw-explore-form {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 130px auto;
+  gap: 16px;
+  align-items: end;
+}
+.aw-scope .aw-result-context {
+  display: grid;
+  gap: 8px;
+  margin-bottom: 24px;
+  overflow-wrap: anywhere;
+}
+.aw-scope .aw-result-context > span {
+  color: var(--aw-muted);
+  font-size: 0.8125rem;
+}
+.aw-scope .aw-quiet-start {
+  padding: 32px 0;
+  display: grid;
+  justify-items: start;
+  gap: 16px;
+  color: var(--aw-muted);
+}
+.aw-scope .aw-search-results,
+.aw-scope .aw-citations {
+  list-style: none;
+  padding: 0;
+  margin: 0;
+}
+.aw-scope .aw-search-results > li,
+.aw-scope .aw-citations > li {
+  padding: 24px 0;
+  border-bottom: 1px solid var(--aw-line);
+}
+.aw-scope .aw-search-results > li:first-child {
+  padding-top: 0;
+}
+.aw-scope .aw-source-excerpt {
+  margin: 20px 0;
+  padding: 20px;
+  border: 1px solid var(--aw-line);
+  border-radius: 12px;
+  background: #171717;
+  font-size: 1rem;
+  line-height: 1.75;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+  max-width: 75ch;
+}
+@media (max-width: 1100px) {
+  .aw-scope .aw-studio-layout,
+  .aw-scope .aw-document-layout {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .aw-scope .aw-document-tools {
+    max-width: none;
+  }
+}
+@media (max-width: 700px) {
+  .aw-scope .aw-explore-form {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .aw-scope .aw-explore-form .aw-select {
+    width: 100%;
+  }
+  .aw-scope .aw-document-layout {
+    gap: 24px;
+  }
+}
 .aw-scope .aw-filter-row {
   display: flex;
   gap: 16px;
