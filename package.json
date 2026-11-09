@@ -41,7 +41,9 @@
     "db:verify": "tsx scripts/database.ts verify",
     "format": "prettier --write .",
     "format:check": "prettier --check .",
-    "test:landing": "playwright test"
+    "test:landing": "playwright test",
+    "test:frontend": "playwright test --config playwright.frontend.config.ts",
+    "frontend:verify-live": "node --conditions=react-server --import tsx scripts/verify-frontend.ts"
   },
   "dependencies": {
     "@google/genai": "3.0.0",

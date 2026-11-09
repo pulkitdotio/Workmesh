@@ -31,6 +31,10 @@ Reviewed free `shadcndashboard/next-shadcn-dashboard` and `shadcndashboard/shadc
 
 ## Verification ledger
 
+Authentication/shell checkpoint: actual official SDK forms, confirmation/callback recovery, verified protected entry, workspace creation/selection/token redemption, account identity and logout are implemented. The owner-directed neutral Shadcn Modern correction is in `APP_DESIGN.md`. Public auth browser tests cover desktop/mobile, keyboard password visibility, native invalid-form prevention, safe return paths and callback recovery. Actual email delivery is not claimed; marked synthetic addresses cannot receive mail. No unsupported OAuth/reset screen.
+
+Run `npm run frontend:verify-live -- --apply` against the local mock-provider server with `PLAYWRIGHT_CHROMIUM_EXECUTABLE_PATH` if needed. It validates existing project-bound marked users, creates/reuses uniquely named test workspaces, creates a project through UI, verifies tenant switching, redeems an API-issued invitation through a second browser, and checks logout. No auth traces/storageState are saved. Raw capabilities stay in memory. Repeat runs distinguish already-redeemed membership from a fresh redemption. Results/screenshots are ignored under `.local/phase9b/live-frontend/`. Private fixture/environment files are neither modified nor printed.
+
 - Baseline: clean `main`, origin correct, commit `94db194bf37c582a7525ba0120377f16f3e22c08`.
 - Ignored `.local/phase9b/baseline/`: whole landing/hero at 1440×900,1280×800,768×1024,390×844,360×800; original hashes, browser version and DPR1.
 - Ignored `.local/phase9b/research/`: actual gallery/demos/docs, dark/light/mobile/screens and DOM observations. An initial guessed form demo URL returned404; it is not counted as successful form research.

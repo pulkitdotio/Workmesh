@@ -1,46 +1,65 @@
 # Authenticated application — Phase 9B
 
-Kind: software application. Visitor mode: **Operate**. Audience: small product/engineering teams working with real workspace, project, task and knowledge state. The owner authorizes all authenticated workflows in one run; implementation follows verified internal milestones. This document is application-specific. The entire public landing page and root `design.md` remain frozen at `94db194bf37c582a7525ba0120377f16f3e22c08`.
+Kind: software application. Mode: **Operate**. Small product and engineering teams work with real projects, tasks, dependency evidence, human plan decisions and source-grounded knowledge. All authenticated workflows are in scope for this run. The entire public landing page and root `design.md` remain frozen at `94db194bf37c582a7525ba0120377f16f3e22c08`.
 
-## Reference research and decisions
+## Visual authority and research
 
-Direct local Chromium inspection began with [the gallery](https://shadcndashboard.dev/), [SaaS + AI](https://demos.shadcndashboard.dev/dashboards/saas-ai), [Analytics](https://demos.shadcndashboard.dev/) and [documentation](https://shadcndashboard.dev/docs). Inspected light/dark, desktop/mobile, scrolling, actual Modern navigation, customer/empty tables, Kanban, account-settings forms, side login, boxed registration and the actual forms catalog. Clicked the real header sidebar control at desktop/mobile and the Admin table filter. Recaptured the table after its entrance animations settled. Evidence is ignored under `.local/phase9b/research/`. The source gallery mixes free and commercial offerings; a publicly visible demo is visual research, not permission to copy premium source.
+**Modern dark from Shadcn Dashboard is the primary visual authority**, with the same shell family as SaaS + AI and its boxed authentication composition. Direct Chromium research covered the [gallery](https://shadcndashboard.dev/), [SaaS + AI](https://demos.shadcndashboard.dev/dashboards/saas-ai), [Modern](https://demos.shadcndashboard.dev/dashboards/modern), Analytics, tables, Kanban, account settings, forms catalog and authentication at desktop/mobile sizes. Interacted with real dark-theme, desktop collapse, mobile drawer and table-filter controls. Repeated browser inspection after the owner's design correction. Actual demo measurements: 256px expanded sidebar, about 56px header, 14px navigation and neutral, near-zero-chroma dark surfaces. Reference captures are ignored under `.local/phase9b/research/` and `.local/phase9b/steer/`.
 
-Chosen patterns: SaaS + AI's compact sidebar/header and inset working surface; Modern's restrained operational hierarchy; data-table filtering/pagination; focused boxed authentication; consistent labeled settings fields. Adapt them into one product with actual projects, task state, risk evidence and proposal decisions. Remove unrelated revenue, growth, billing, notifications, model-selection and customer widgets. Do not use the marketing workspace mockup as a dashboard reference.
+Inspected the free [Next.js source](https://github.com/shadcndashboard/next-shadcn-dashboard) and [React source](https://github.com/shadcndashboard/shadcndashboard), including MIT licenses, sidebar, navigation and dialog anatomy. Revisited Next source at `91deb10215bc6b567d881c608a9ad794e894994f`; its dark background/card/text tokens have zero chroma. Its current dialog uses Base UI. This app uses original scoped CSS and accessible Radix primitives, not a template clone. Commercial demos are visual research, not permission to copy premium source. Attribution is in `THIRD_PARTY_NOTICES.md`.
 
-The free [Next.js source](https://github.com/shadcndashboard/next-shadcn-dashboard) and [React source](https://github.com/shadcndashboard/shadcndashboard) carry MIT licenses, checked directly. Inspected the free Next sidebar, secondary navigation and current dialog implementation. The current dialog uses Base UI. This application uses original scoped CSS with accessible Radix primitives, familiar shadcn component anatomy, one query cache and community React Flow. No template is cloned over the project, no Clerk/database/mock business API is imported, and no paid asset is downloaded. Attribution and package licenses are recorded in the frontend implementation guide.
+Adapt the shell, density, grouping and table/form patterns into one coherent product. Use actual authorized projects and task/risk state. Do not import revenue, growth, billing, notifications, unsupported identity providers, model pickers or the landing dashboard illustration.
 
-## Visual foundation
+## Corrected visual system
 
-Professional dark default, based on the inspected dark demos. One operational Inter family (already self-hosted), fixed rem scale: 28px page title, 20px panel title, 16px form text/prose and 14px controls/data. Readable metadata never becomes a miniature screenshot. Neutral ground, subtly raised panels, fine separators, an unmistakable selected navigation state and semantic blue/amber/green/red only for actual states. Compact 8px controls, 12px panels, 4/8/12/16/24/32 spacing.
+The owner rejected the first app iteration's blue-gray palette and sparse generic composition. Every ordinary background, border, hover, selected state, skeleton, field, avatar, navigation and text color now uses **equal RGB channels**. No general blue accent, tinted secondary text or lavender selection. Color is reserved for meaningful task/index/proposal/error states.
 
-Sidebar around 240px, compact alternative around 72px, 64px header and 24–32px content gutters. Project tabs stay inside the project. Scope all tokens/type/components to the app; portals receive the same token boundary. No Tailwind preflight, root font/token/reset change or marketing edit. Reusable buttons, fields, dialogs, menus, pagination, tables, skeletons, error/empty states and status vocabulary. No ornamental hero, photography, WebGL or page-load choreography in operational screens.
+| Role                               | Value                                       |
+| ---------------------------------- | ------------------------------------------- |
+| Main work surface                  | `#0A0A0A`                                   |
+| Sidebar / fields / dialogs         | `#141414`                                   |
+| Panels                             | `#121212`                                   |
+| Raised / hover surface             | `#1C1C1C` / `#202020`                       |
+| Separators / stronger boundaries   | `#262626` / `#404040`                       |
+| Form boundary                      | `#626262`, stronger than passive separators |
+| Primary / secondary text           | `#FAFAFA` / `#A3A3A3`                       |
+| Primary button / active navigation | `#E5E5E5` with `#171717` text               |
+| Focus / caret / selection          | Neutral silver, immediate 2px outline       |
 
-## Workflow and information architecture
+Use existing self-hosted Inter only. Fixed operational role scale: 24px/600 page heading; 20px/600 auth/dialog heading; 16px/600 panel heading; 16px input/prose; 14px navigation, controls and tables; 13px metadata/group labels. Body measure at most 72ch. Tabular numerals for dates/counts. No landing display typography. Spacing scale: 4/8/12/16/24/32; 8px controls and 12px panels.
 
-- Authentication → verified identity → workspace selection/creation or opaque-token redemption → workspace overview. Workspace switching resets tenant-scoped state.
-- Global navigation: Overview, Projects, AI Plan Studio, Knowledge, Team, Activity, Settings. Admin-only planning/activity are permission-sensitive. Account identity/sign-out are always available.
-- Projects: details, list, four-state board, dependencies and deterministic risks. Task details/comments are deep-linkable; forms and destructive decisions retain context.
-- Plan Studio: brief → stored pending proposal → human review → explicit approve/reject → actual created-resource map. No proposal JSON editor or automatic approval.
-- Knowledge: document CRUD/manual indexing → semantic search or exact grounded quotation → authorized current source. Index/provider/insufficient-evidence/stale-source states are visible.
-- Team/invitations/activity/settings use only supported API operations. Raw invitation token is displayed once, held only in memory and never put in a URL. Owner deletion requires explicit confirmation; owner transfer/billing/profile fields are not invented.
+Desktop shell: 256px sidebar, 76px collapsed, 56px header and 24px content gutters. Compact workspace identity/role switcher, grouped destinations, light active navigation, footer account menu. One switcher menu supplies the all-workspaces path; remove repeated role/helper blocks. Breadcrumb divides from the sidebar control. At mobile sizes, a 280px named modal drawer keeps the same hierarchy, with one title/close row, switcher, grouped links and account area. Preserve keyboard focus return and Escape.
 
-## Responsiveness and accessibility
+Login uses a 440px neutral black box against graphite, centered mark/title/intro, coherent labels, 16px input text, clear neutral field boundaries and one actual email/password submit action. Preserve password visibility and real auth errors. Do not add unsupported OAuth, SSO or password reset.
 
-Desktop sidebar collapses; mobile uses a named keyboard-operable modal navigation sheet with focus return and Escape. Forms stack, tables expose a readable mobile presentation, boards preserve keyboard status controls and graphs have a linked task/evidence alternative. Graphs keep directed semantics, status text and zoom/pan; large/partial datasets are labeled and paginated. Color is never the sole state cue.
+Overview starts with useful real work. Zero projects gets a deliberate empty state and a genuine role-aware Create Project action. Populated state shows bounded project status summaries, project entry rows and recent work. Loaded counts are labeled and partial lists are explicit. Workspace creation metadata does not occupy a large dashboard panel. Skeletons appear only during actual loading, and settled screenshots wait for actual content rather than a vanished status that never appeared.
 
-Visible labels, useful input types/autocomplete, 44px touch targets, immediate focus rings, proper landmarks/headings and announced loading/errors/success. No content is hidden by an entrance animation. Reduced motion removes incidental transitions. Check 1440/1280/768/390/360px, 320px stress and zoom/reflow. Test actual role changes and long content, not only populated owner screens.
+All tokens, resets, type and components are scoped to `.aw-scope`; portals get that boundary too. No global font, marketing CSS, root layout, landing source or artwork changes. No Tailwind preflight. Motion is limited to useful state feedback, with reduced-motion alternatives.
 
-## Skill application and compatibility
+## Workflow and components
 
-Taste Skill **2.5.1** supplies factual copy, equal content edges, consistent components/spacing, readable forms and browser comparison. Voice: technical and direct; labels name the task and errors explain recovery. The owner's app-specific compatibility boundary overrides its static export, kit replacement, one-section-per-screen, random palette/hero/moment dealers and mandatory company-site choreography/gate assumptions. Those would damage a data-dense authenticated Next application and the approved landing page. No such rewriting script is run. Applicable copy checks and real-browser quality checks will be recorded with their actual outcomes.
+- Auth → verified identity → workspace create/select or opaque-token redemption → overview. Switching clears outgoing tenant cache and transient state.
+- Global destinations: Overview, Projects, AI Plan Studio, Knowledge, Team, Activity, Settings. Role-sensitive actions are server-authorized. Add navigation only with working screens.
+- Projects: details, tasks/list/board, dependencies, deterministic risks and explicit health summary. Deep-linked task detail/comments. No invented ordering or analytics.
+- Plan Studio: brief → stored pending proposal → read-only review → explicit human approve/reject → actual resource map. No automatic generation/retry/approval or JSON editing.
+- Knowledge: plain text/Markdown CRUD, versioned manual indexing, search and exact cited Q&A. Current authorized source is checked before presenting old evidence. No fabricated excerpts or upload support.
+- Team/invitations/activity/settings map only to supported APIs. Invitation token is displayed once in memory, never a URL. Owner deletion requires explicit confirmation. No owner transfer, billing or invented profile editing.
+- Shared primitives: buttons, labeled fields, named dialogs/drawers, menus, panels, tables/mobile lists, pagination, skeletons, empty/error/permission states and textual semantic badges.
 
-Impeccable **4.8.1**: context initialization ran once for the new app layout. Read Operate, workflow shaping and new-work guidance; the owner's comprehensive brief settles task/state/scope, so a new design interview/tournament does not replace their selected Shadcn reference. Relevant typography/layout/distill/clarify/adapt/harden/critique/audit/polish playbooks guide implementation and verification. Read craft-floor immediately before UI edits. Only bounded read-only review agents may inspect UI and evidence; main context implements. No unsafe live auto-apply.
+## Accessibility and verification
 
-The existing PRODUCT.md/landing design records are historical marketing context, not app visual authority. Preserve root `design.md`; app tokens and final component inventory belong here. Impeccable reports no persisted Persuade build-path preference; that pre-existing metadata drift does not affect this Operate build and is not repaired as a side effect.
+Visible labels, useful input types/autocomplete, 44px touch targets, immediate focus rings, semantic landmarks/headings and announced state feedback. Graphs include directed edges and a linked task/evidence alternative; large/partial datasets are labeled. Forms stack, tables adapt, tabs remain scrollable and boards retain keyboard status changes. Color never carries meaning alone.
 
-## Foundation checkpoint
+Inspect 1440/1280/768/390/360px, 320px stress, zoom/reflow, keyboard and reduced motion. Chromium viewport/touch emulation is not physical iOS/Android proof; report that distinction. Test actual authorization, role changes, expired sessions, conflicts, long content, empty/error states and pagination. No traces/storage-state files containing credentials. Entire landing screenshots must retain zero pixel changes at all five baseline widths.
 
-Before UI implementation, captured the **entire approved landing** and hero at five stable widths, recorded commit/browser/DPR and source SHA-256 manifest. Generated API types directly from the 45-operation OpenAPI contract. Typed client preserves flat pages, cursors, timestamps, errors and request IDs, uses a single verified bearer transport and never automatically retries costly writes. Runtime dependencies are pinned and React19-compatible. No backend schema/route/service changes.
+## Skills and review
 
-Later checkpoint evidence, rendered refinements and final token values will be recorded from the implemented application, not claimed in advance.
+Taste Skill **2.5.1** informs factual copy, equal edges, consistent components/spacing, readable forms and rendered comparison. Owner's explicit app compatibility boundary overrides static export, kit replacement, one-section-per-screen, random palette/hero/moment dealers and marketing choreography/gate assumptions. Those would break this authenticated Next app. No incompatible rewriting script is run, and no unsupported full Taste gate pass is claimed.
+
+Impeccable **4.8.1** context ran once for the app layout. Operate, shaping/new-work, typeset, layout, distill, adapt, harden, critique, audit and polish guide work; craft-floor is read before UI edits. Owner-pinned references settle the visual world. Only bounded read-only reviewers are delegated; main implements. A dual-agent correction critique scored the previous foundation **25/40**, with five priorities: palette, actionable overview, duplicate navigation, auth composition and settled evidence. Deterministic source scan returned **0 findings**; it did not establish visual quality. Main consolidated findings and corrected the system. User's steer explicitly supplies priorities and authorizes immediate fixes, so no new approval interview interrupts implementation.
+
+Historical PRODUCT/landing records are not app visual authority. Root `design.md` and marketing Impeccable sidecar remain untouched. Existing missing Persuade build-path metadata is unrelated drift and is not repaired as a side effect. App record lives here and in `.impeccable/surfaces/app-app-app-layout-tsx.md`.
+
+## Evidence checkpoints
+
+Foundation: five-width entire-landing/hero baseline plus source SHA-256 manifest; generated DTOs from the 45-operation contract; pinned compatible MIT dependencies; no backend changes. Correction: fresh reference captures, real-session settled dashboard/mobile drawer/login captures under `.local/phase9b/auth/`, public auth browser checks and accessibility reports. Final workflow, screenshot and regression evidence is recorded only after execution in `docs/PROGRESS.md` and `docs/FRONTEND_IMPLEMENTATION.md`.
