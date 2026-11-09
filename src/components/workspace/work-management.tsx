@@ -119,7 +119,9 @@ export function ProjectWorkspace({
     <>
       <BackLink href={`${base}/projects`}>All projects</BackLink>
       <PageHeading
+        key={value.id}
         title={value.name}
+        compactMobile
         description={value.description ?? undefined}
         action={<CreateTask projectId={projectId} />}
       />
@@ -132,16 +134,42 @@ export function ProjectWorkspace({
           </Button>
         )}
       </div>
-      <nav className="aw-tabs" aria-label="Project views">
-        {tabs.map((tab) => (
-          <Link
-            key={tab}
-            href={tab === "overview" ? root : `${root}/${tab}`}
-            aria-current={view === tab ? "page" : undefined}
-          >
-            {label(tab)}
-          </Link>
-        ))}
+      <nav aria-label="Project views">
+        <div className="aw-tabs aw-project-tab-links">
+          {tabs.map((tab) => (
+            <Link
+              key={tab}
+              href={tab === "overview" ? root : `${root}/${tab}`}
+              aria-current={view === tab ? "page" : undefined}
+            >
+              {label(tab)}
+            </Link>
+          ))}
+        </div>
+        <div className="aw-project-view-select">
+          <Field label="Project view">
+            {(id) => (
+              <select
+                id={id}
+                className="aw-select"
+                value={view}
+                onChange={(event) =>
+                  router.push(
+                    event.target.value === "overview"
+                      ? root
+                      : `${root}/${event.target.value}`,
+                  )
+                }
+              >
+                {tabs.map((tab) => (
+                  <option key={tab} value={tab}>
+                    {label(tab)}
+                  </option>
+                ))}
+              </select>
+            )}
+          </Field>
+        </div>
       </nav>
       {view === "overview" ? (
         <ProjectOverview project={value} />
@@ -182,7 +210,7 @@ export function ProjectWorkspace({
       )}
       {editing && (
         <ProjectEditor
-          key={value.updatedAt}
+          key={value.id}
           project={value}
           onClose={() => setEditing(false)}
         />

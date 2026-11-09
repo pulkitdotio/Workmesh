@@ -127,4 +127,5 @@ export const label = (value: string) =>
   value
     .replaceAll("_", " ")
     .toLowerCase()
-    .replace(/^\w/, (char) => char.toUpperCase());
+    .replace(/^\w/, (char) => char.toUpperCase())
+    .replace(/^Ai\b/, "AI");

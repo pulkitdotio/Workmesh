@@ -3,6 +3,7 @@
 import Link from "next/link";
 import {
   createContext,
+  Fragment,
   type ReactNode,
   useContext,
   useEffect,
@@ -26,8 +27,12 @@ import {
   UserCircleIcon,
   SparkleIcon,
   BooksIcon,
+  UsersIcon,
+  ClockCounterClockwiseIcon,
+  GearSixIcon,
 } from "@phosphor-icons/react";
 import { api } from "@/frontend/api/client";
+import { ClientError } from "@/frontend/api/errors";
 import { canAdmin, type Workspace } from "@/frontend/api/types";
 import { label, useAction, usePaged } from "@/frontend/hooks";
 import { useIdentity } from "./providers";
@@ -81,6 +86,7 @@ function WorkspaceShell({
   const [collapsed, setCollapsed] = useState(false);
   const [mobilePath, setMobilePath] = useState<string | null>(null);
   const mobileToggle = useRef<HTMLButtonElement | null>(null);
+  const previousRole = useRef<Workspace["role"] | null>(null);
   const query = useQuery({
     queryKey: ["workspace", workspaceId, "identity"],
     queryFn: ({ signal }) => api.workspace(workspaceId, signal),
@@ -91,6 +97,62 @@ function WorkspaceShell({
     (cursor, signal) => api.workspaces({ cursor, limit: 20 }, signal),
   );
   const logout = useAction(identity.signOut);
+  useEffect(() => {
+    const denied = (event: Event) => {
+      if (
+        (event as CustomEvent<{ workspaceId: string }>).detail?.workspaceId ===
+        workspaceId
+      )
+        void cache.invalidateQueries({
+          queryKey: ["workspace", workspaceId, "identity"],
+          exact: true,
+        });
+    };
+    window.addEventListener("work-os:permission-denied", denied);
+    return () =>
+      window.removeEventListener("work-os:permission-denied", denied);
+  }, [workspaceId, cache]);
+  useEffect(() => {
+    const role = query.data?.data.role;
+    if (!role) return;
+    const old = previousRole.current;
+    previousRole.current = role;
+    if (old && old !== role) {
+      const inactive = {
+        queryKey: ["workspace", workspaceId],
+        predicate: (item: {
+          queryKey: readonly unknown[];
+          getObserversCount: () => number;
+        }) => item.queryKey[2] !== "identity" && item.getObserversCount() === 0,
+      };
+      void cache
+        .cancelQueries(inactive)
+        .then(() => cache.removeQueries(inactive));
+      void cache.invalidateQueries({
+        queryKey: ["workspace", workspaceId],
+        predicate: (item) => item.queryKey[2] !== "identity",
+      });
+      void cache.invalidateQueries({
+        queryKey: ["workspaces", identity.user.id],
+      });
+    }
+  }, [query.data?.data.role, workspaceId, cache, identity.user.id]);
+  useEffect(() => {
+    if (
+      query.error instanceof ClientError &&
+      [403, 404].includes(query.error.status)
+    ) {
+      const scoped = {
+        queryKey: ["workspace", workspaceId],
+        predicate: (item: { queryKey: readonly unknown[] }) =>
+          item.queryKey[2] !== "identity",
+      };
+      void cache.cancelQueries(scoped).then(() => cache.removeQueries(scoped));
+      void cache.invalidateQueries({
+        queryKey: ["workspaces", identity.user.id],
+      });
+    }
+  }, [query.error, workspaceId, cache, identity.user.id]);
   useEffect(() => {
     const close = () => setMobilePath(null);
     window.addEventListener("popstate", close);
@@ -130,6 +192,17 @@ function WorkspaceShell({
       ? [{ name: "AI Plan Studio", path: "/plan-studio", icon: SparkleIcon }]
       : []),
     { name: "Knowledge", path: "/knowledge", icon: BooksIcon },
+    { name: "Team", path: "/team", icon: UsersIcon },
+    ...(canAdmin(workspace.role)
+      ? [
+          {
+            name: "Activity",
+            path: "/activity",
+            icon: ClockCounterClockwiseIcon,
+          },
+        ]
+      : []),
+    { name: "Settings", path: "/settings", icon: GearSixIcon },
   ];
   const workspaceChoices = [
     workspace,
@@ -213,16 +286,22 @@ function WorkspaceShell({
             ? pathname.startsWith(`${base}${item.path}`)
             : pathname === base;
           return (
-            <Link
-              key={item.name}
-              href={`${base}${item.path}`}
-              aria-current={current ? "page" : undefined}
-              title={collapsed ? item.name : undefined}
-              onClick={() => setMobilePath(null)}
-            >
-              <Icon size={18} aria-hidden="true" />
-              <span className="aw-nav-label">{item.name}</span>
-            </Link>
+            <Fragment key={item.name}>
+              {item.name === "Team" && (
+                <span className="aw-nav-group aw-nav-group-secondary">
+                  Manage workspace
+                </span>
+              )}
+              <Link
+                href={`${base}${item.path}`}
+                aria-current={current ? "page" : undefined}
+                title={collapsed ? item.name : undefined}
+                onClick={() => setMobilePath(null)}
+              >
+                <Icon size={18} aria-hidden="true" />
+                <span className="aw-nav-label">{item.name}</span>
+              </Link>
+            </Fragment>
           );
         })}
       </nav>
@@ -384,7 +463,7 @@ function WorkspaceShell({
             </div>
           )}
           <main id="workspace-main" className="aw-content" tabIndex={-1}>
-            {children}
+            <div key={workspace.role}>{children}</div>
           </main>
         </div>
         <Modal

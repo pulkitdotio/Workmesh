@@ -3,7 +3,7 @@
 import { useState } from "react";
 import { useQuery } from "@tanstack/react-query";
 import { api } from "@/frontend/api/client";
-import { canEdit, type Schema } from "@/frontend/api/types";
+import { canEdit, type Member, type Schema } from "@/frontend/api/types";
 import {
   dateTime,
   shortId,
@@ -12,7 +12,7 @@ import {
   usePaged,
 } from "@/frontend/hooks";
 import { useWorkspace } from "./shell";
-import { useNotice } from "./providers";
+import { useIdentity, useNotice } from "./providers";
 import {
   Badge,
   Button,
@@ -23,7 +23,7 @@ import {
   Modal,
   Panel,
 } from "./ui";
-import { ConfirmDelete, TaskForm } from "./work-forms";
+import { ConfirmDelete, TaskForm, memberName } from "./work-forms";
 
 export function TaskDetail({
   projectId,
@@ -38,6 +38,20 @@ export function TaskDetail({
   const [editing, setEditing] = useState(false);
   const invalidate = useInvalidateWorkspace(workspace.id);
   const notify = useNotice();
+  const identity = useIdentity();
+  const members = usePaged<Member>(
+    ["workspace", workspace.id, "members"],
+    (cursor, signal) =>
+      api.members(workspace.id, { cursor, limit: 50 }, signal),
+  );
+  const name = (id: string) => {
+    const member = members.items.find((item) => item.userId === id);
+    return member?.displayName
+      ? memberName(member)
+      : id === identity.user.id
+        ? "You"
+        : `Member ${shortId(id)}`;
+  };
   const task = useQuery({
     queryKey: ["workspace", workspace.id, "task", projectId, taskId],
     queryFn: ({ signal }) => api.task(workspace.id, projectId, taskId, signal),
@@ -65,7 +79,7 @@ export function TaskDetail({
         />
       ) : editing && canEdit(workspace.role) ? (
         <TaskForm
-          key={value.updatedAt}
+          key={value.id}
           projectId={projectId}
           task={value}
           onDone={() => setEditing(false)}
@@ -93,9 +107,7 @@ export function TaskDetail({
             <div>
               <dt>Assignee</dt>
               <dd>
-                {value.assigneeId
-                  ? `Member ${shortId(value.assigneeId)}`
-                  : "Unassigned"}
+                {value.assigneeId ? name(value.assigneeId) : "Unassigned"}
               </dd>
             </div>
             <div>
@@ -113,7 +125,28 @@ export function TaskDetail({
               </div>
             )}
           </dl>
-          <TaskComments projectId={projectId} taskId={taskId} />
+          {members.hasNextPage && (
+            <LoadMore
+              count={members.items.length}
+              noun="member names"
+              hasNextPage
+              pending={members.isFetchingNextPage}
+              onLoad={() => {
+                void members.fetchNextPage();
+              }}
+              error={members.pageError}
+            />
+          )}
+          {members.isError && (
+            <ErrorNotice
+              error={members.error}
+              compact
+              retry={() => {
+                void members.refetch();
+              }}
+            />
+          )}
+          <TaskComments projectId={projectId} taskId={taskId} name={name} />
           {canEdit(workspace.role) && (
             <div className="aw-danger-zone">
               <h3>Delete task</h3>
@@ -141,9 +174,11 @@ export function TaskDetail({
 function TaskComments({
   projectId,
   taskId,
+  name,
 }: {
   projectId: string;
   taskId: string;
+  name: (id: string) => string;
 }) {
   const { workspace } = useWorkspace();
   const [body, setBody] = useState("");
@@ -187,7 +222,7 @@ function TaskComments({
             {comments.items.map((comment) => (
               <li key={comment.id}>
                 <div className="aw-comment-meta">
-                  <span>Member {shortId(comment.authorId)}</span>
+                  <span>{name(comment.authorId)}</span>
                   <time dateTime={comment.createdAt}>
                     {dateTime(comment.createdAt)}
                   </time>

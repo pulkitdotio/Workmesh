@@ -219,7 +219,7 @@ export function SessionGate({ children }: { children: ReactNode }) {
   useEffect(() => {
     if (phase === "guest" && !expired)
       router.replace(
-        `/login?next=${encodeURIComponent(safeReturnTo(pathname))}`,
+        `/login?next=${encodeURIComponent(safeReturnTo(pathname + window.location.search))}`,
       );
   }, [phase, expired, pathname, router]);
 
@@ -251,7 +251,7 @@ export function SessionGate({ children }: { children: ReactNode }) {
         <h1>Your session has expired</h1>
         <p>Sign in again to continue. Unconfirmed actions were not retried.</p>
         <LinkButton
-          href={`/login?reason=session-expired&next=${encodeURIComponent(safeReturnTo(pathname))}`}
+          href={`/login?reason=session-expired&next=${encodeURIComponent(safeReturnTo(pathname + (typeof window !== "undefined" ? window.location.search : "")))}`}
           variant="primary"
         >
           Sign in again

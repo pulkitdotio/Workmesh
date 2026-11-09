@@ -1,6 +1,7 @@
 import assert from "node:assert/strict";
 import { expect, type Page as BrowserPage } from "@playwright/test";
 import AxeBuilder from "@axe-core/playwright";
+import { captureCopy } from "./frontend-copy";
 import type { Page, Task, Schema } from "../../src/frontend/api/types";
 
 export type BrowserRequest = <T>(
@@ -33,10 +34,12 @@ export async function verifyWork({
   const api = `/api/workspaces/${workspaceId}/projects/${projectId}`;
   async function capture(name: string) {
     await expect(p.locator(".aw-loading")).toHaveCount(0);
+    await p.waitForLoadState("networkidle");
     await p.evaluate(() => window.scrollTo({ top: 0, behavior: "instant" }));
     await p.evaluate(() => document.fonts.ready);
     await p.addStyleTag({ content: "nextjs-portal{display:none}" });
     await p.screenshot({ path: `${dir}/${name}.png` });
+    await captureCopy(p, dir, name);
   }
   async function go(view: string) {
     await p.goto(root + (view ? `/${view}` : ""));

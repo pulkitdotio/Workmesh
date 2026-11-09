@@ -329,25 +329,6 @@ function ProposalReview({ proposalId }: { proposalId: string }) {
               </div>
             </>
           )}
-          {proposal.status === "pending" && plan && (
-            <div className="aw-decision-bar">
-              <p>
-                Review the plan below. Approval creates the project, tasks and
-                dependencies together.
-              </p>
-              <div className="aw-inline-actions">
-                <Button
-                  variant="secondary"
-                  onClick={() => setDecision("reject")}
-                >
-                  Reject proposal
-                </Button>
-                <Button onClick={() => setDecision("approve")}>
-                  Approve plan
-                </Button>
-              </div>
-            </div>
-          )}
           {proposal.status === "rejected" && (
             <p className="aw-info">
               Rejected {dateTime(proposal.rejectedAt)}. No project was created
@@ -400,6 +381,24 @@ function ProposalReview({ proposalId }: { proposalId: string }) {
         </div>
       </Panel>
       {plan && <PlanContents plan={plan} />}
+      {proposal.status === "pending" && plan && (
+        <Panel title="Plan decision">
+          <div className="aw-decision-bar">
+            <p>
+              Approval creates the project, tasks and dependencies together from
+              the reviewed plan.
+            </p>
+            <div className="aw-inline-actions">
+              <Button variant="secondary" onClick={() => setDecision("reject")}>
+                Reject proposal
+              </Button>
+              <Button onClick={() => setDecision("approve")}>
+                Approve plan
+              </Button>
+            </div>
+          </div>
+        </Panel>
+      )}
       <Modal
         open={decision !== null}
         onOpenChange={(open) => {

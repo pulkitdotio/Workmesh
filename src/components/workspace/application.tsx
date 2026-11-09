@@ -5,6 +5,8 @@ import { LinkButton, PageHeading } from "./ui";
 import { ProjectWorkspace } from "./work-management";
 import { PlanStudio } from "./plan-studio";
 import { KnowledgeScreen } from "./knowledge-documents";
+import { TeamScreen } from "./team";
+import { ActivityScreen, WorkspaceSettings } from "./management";
 
 export function WorkspaceApplication({
   workspaceId,
@@ -24,6 +26,11 @@ function CurrentScreen({ segments }: { segments: string[] }) {
   if (!segments.length) return <WorkspaceOverview />;
   if (segments[0] === "account" && segments.length === 1)
     return <AccountView />;
+  if (segments.length === 1 && segments[0] === "team") return <TeamScreen />;
+  if (segments.length === 1 && segments[0] === "activity")
+    return <ActivityScreen />;
+  if (segments.length === 1 && segments[0] === "settings")
+    return <WorkspaceSettings />;
   if (segments[0] === "plan-studio" && segments.length <= 2)
     return (
       <PlanStudio key={segments[1] ?? "compose"} proposalId={segments[1]} />

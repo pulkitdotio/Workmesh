@@ -6,6 +6,7 @@ import { useRouter } from "next/navigation";
 import { useQuery } from "@tanstack/react-query";
 import { PlusIcon } from "@phosphor-icons/react";
 import { api } from "@/frontend/api/client";
+import { ClientError } from "@/frontend/api/errors";
 import {
   canEdit,
   type Document,
@@ -309,7 +310,7 @@ function DocumentView({ documentId }: { documentId: string }) {
   if (editing && canEdit(workspace.role))
     return (
       <DocumentForm
-        key={value.updatedAt}
+        key={value.id}
         document={value}
         onCancel={() => setEditing(false)}
         onDone={() => {
@@ -447,6 +448,14 @@ function DocumentView({ documentId }: { documentId: string }) {
   );
 }
 
+const documentRevision = (document: Document) =>
+  JSON.stringify([
+    document.contentVersion,
+    document.contentHash,
+    document.title,
+    document.projectId,
+  ]);
+
 function DocumentForm({
   document,
   onCancel,
@@ -463,6 +472,10 @@ function DocumentForm({
   const [title, setTitle] = useState(document?.title ?? "");
   const [body, setBody] = useState(document?.body ?? "");
   const [projectId, setProjectId] = useState(document?.projectId ?? "");
+  const [baseline, setBaseline] = useState(
+    document ? documentRevision(document) : undefined,
+  );
+  const changed = !!document && documentRevision(document) !== baseline;
   const projects = usePaged<Project>(
     ["workspace", workspace.id, "knowledge-projects"],
     (cursor, signal) =>
@@ -470,20 +483,33 @@ function DocumentForm({
   );
   const tooLarge = new TextEncoder().encode(body).length > 40000;
   const save = useAction(
-    () =>
-      document
-        ? api.updateDocument(workspace.id, document.id, {
-            title: title.trim(),
-            body,
-            projectId: projectId || null,
-          })
-        : api.createDocument(workspace.id, {
-            title: title.trim(),
-            body,
-            projectId: projectId || null,
-          }),
+    async () => {
+      try {
+        if (document) {
+          const current = (await api.document(workspace.id, document.id)).data;
+          if (documentRevision(current) !== baseline)
+            throw new ClientError(
+              "RECORD_CHANGED",
+              "This document changed. Your draft was kept. Review the current saved version before saving.",
+              409,
+            );
+        }
+        return await (document
+          ? api.updateDocument(workspace.id, document.id, {
+              title: title.trim(),
+              body,
+              projectId: projectId || null,
+            })
+          : api.createDocument(workspace.id, {
+              title: title.trim(),
+              body,
+              projectId: projectId || null,
+            }));
+      } finally {
+        void invalidate();
+      }
+    },
     (result) => {
-      void invalidate();
       notice(
         document
           ? result.data.contentVersion > document.contentVersion
@@ -504,9 +530,48 @@ function DocumentForm({
         className="aw-form"
         onSubmit={(event) => {
           event.preventDefault();
-          if (!tooLarge) void save.run();
+          if (!tooLarge && !changed) void save.run();
         }}
       >
+        {changed && document && (
+          <div className="aw-info aw-warning" role="alert">
+            <p>
+              This document changed while you were editing. Your draft is
+              retained.
+            </p>
+            <details className="aw-details">
+              <summary>Current saved version {document.contentVersion}</summary>
+              <p className="aw-preserve">
+                {document.title}
+                {"\n\n"}
+                {document.body}
+              </p>
+            </details>
+            <div className="aw-inline-actions">
+              <Button
+                variant="secondary"
+                onClick={() => {
+                  setTitle(document.title);
+                  setBody(document.body);
+                  setProjectId(document.projectId ?? "");
+                  setBaseline(documentRevision(document));
+                  save.clearError();
+                }}
+              >
+                Load current values
+              </Button>
+              <Button
+                variant="secondary"
+                onClick={() => {
+                  setBaseline(documentRevision(document));
+                  save.clearError();
+                }}
+              >
+                Keep my draft
+              </Button>
+            </div>
+          </div>
+        )}
         <TextField
           label="Document title"
           value={title}
@@ -603,7 +668,7 @@ function DocumentForm({
           <Button
             type="submit"
             pending={save.pending}
-            disabled={tooLarge || !body.trim() || !title.trim()}
+            disabled={changed || tooLarge || !body.trim() || !title.trim()}
           >
             {document ? "Save document" : "Create document"}
           </Button>

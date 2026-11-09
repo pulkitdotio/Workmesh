@@ -11,12 +11,17 @@ const source: Evidence = {
 };
 const document = {
   id: "one",
+  title: "Current source",
   body: "Review before release. Publish after approval.",
   contentVersion: 2,
   contentHash: "a".repeat(64),
   indexStatus: "indexed",
 } as Document;
 describe("citation presentation boundary", () => {
+  it("rejects a renamed source rather than presenting an obsolete title", () =>
+    expect(
+      currentEvidence(source, { ...document, title: "Renamed source" }),
+    ).toBe(false));
   it("accepts only a matching current indexed document containing the actual quote", () =>
     expect(currentEvidence(source, document)).toBe(true));
   it("rejects another document even when its version and hash match", () =>

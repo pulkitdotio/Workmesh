@@ -11,6 +11,7 @@ export type Evidence = Pick<
 export function currentEvidence(source: Evidence, document: Document) {
   return (
     source.documentId === document.id &&
+    source.title === document.title &&
     source.contentVersion === document.contentVersion &&
     source.contentHash === document.contentHash &&
     document.indexStatus === "indexed" &&

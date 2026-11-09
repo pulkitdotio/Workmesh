@@ -77,9 +77,11 @@ export function ProjectDependencies({ projectId }: { projectId: string }) {
         title="Dependency graph"
         description="Actual prerequisites and dependents in this project."
         action={
-          <Button variant="secondary" onClick={() => setListOnly(!listOnly)}>
-            {listOnly ? "Show graph" : "Use list"}
-          </Button>
+          tasks.items.length > 0 && tasks.items.length <= 150 ? (
+            <Button variant="secondary" onClick={() => setListOnly(!listOnly)}>
+              {listOnly ? "Show graph" : "Use list"}
+            </Button>
+          ) : undefined
         }
       >
         <div className="aw-view-note">

@@ -13,7 +13,7 @@ export default mergeConfig(
   defineConfig({
     test: {
       include: ["src/tests/integration/**/*.test.ts"],
-      exclude: ["src/tests/unit/**"],
+      exclude: ["src/tests/unit/**", "src/tests/frontend/**"],
       fileParallelism: false,
       testTimeout: 15000,
       hookTimeout: 30000,

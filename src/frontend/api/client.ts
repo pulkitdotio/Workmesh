@@ -24,6 +24,7 @@ export function createRequester(options: {
   token: () => Promise<string | null>;
   fetcher?: typeof fetch;
   expired?: () => void;
+  denied?: (path: string) => void;
 }) {
   return async function request<K extends Operation>(
     method: string,
@@ -67,7 +68,9 @@ export function createRequester(options: {
       if (signal?.aborted) throw error;
       throw new ClientError(
         "NETWORK_ERROR",
-        "Connection interrupted. Check the current record before trying this action again.",
+        method === "GET"
+          ? "Connection interrupted. Check your connection and try loading again."
+          : "Connection interrupted. Check the current record before trying this action again.",
       );
     }
     let result: unknown = null;
@@ -79,6 +82,7 @@ export function createRequester(options: {
     }
     if (!response.ok) {
       if (response.status === 401) options.expired?.();
+      if (response.status === 403) options.denied?.(path);
       throw responseError(
         result,
         response.status,
@@ -107,6 +111,15 @@ const request = createRequester({
   expired: () => {
     if (typeof window !== "undefined")
       window.dispatchEvent(new Event("work-os:session-expired"));
+  },
+  denied: (path) => {
+    const workspaceId = /^\/api\/workspaces\/([^/]+)\//.exec(path)?.[1];
+    if (workspaceId && typeof window !== "undefined")
+      window.dispatchEvent(
+        new CustomEvent("work-os:permission-denied", {
+          detail: { workspaceId },
+        }),
+      );
   },
 });
 

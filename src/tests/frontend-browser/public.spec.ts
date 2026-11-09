@@ -1,8 +1,9 @@
 import { expect, test } from "@playwright/test";
 import AxeBuilder from "@axe-core/playwright";
 import { mkdir } from "node:fs/promises";
+import { captureCopy } from "../../../scripts/lib/frontend-copy";
 
-for (const width of [1440, 390]) {
+for (const width of [1440, 390, 320]) {
   test(`public authentication is accessible and functional at ${width}px`, async ({
     page,
   }) => {
@@ -11,6 +12,14 @@ for (const width of [1440, 390]) {
     await expect(
       page.getByRole("heading", { name: "Sign in to AI Work OS" }),
     ).toBeVisible();
+    await expect(
+      page.getByRole("heading", { name: "Sign in to AI Work OS" }),
+    ).toHaveCSS("font-size", "20px");
+    expect(
+      (await page
+        .getByRole("link", { name: "Create an account", exact: true })
+        .boundingBox())!.height,
+    ).toBeGreaterThanOrEqual(44);
     await page
       .getByLabel("Password", { exact: true })
       .fill("synthetic-ui-only");
@@ -44,6 +53,7 @@ for (const width of [1440, 390]) {
       ),
     ).toBe(true);
     await mkdir(".local/phase9b/public", { recursive: true });
+    await captureCopy(page, ".local/phase9b/public", `login-${width}`);
     await page.screenshot({
       path: `.local/phase9b/public/login-${width}.png`,
       fullPage: true,
@@ -72,6 +82,7 @@ for (const width of [1440, 390]) {
     expect(signupRequests).toBe(0);
     await page.getByLabel("Email", { exact: true }).clear();
     await page.getByLabel("Password", { exact: true }).clear();
+    await captureCopy(page, ".local/phase9b/public", `signup-${width}`);
     await page.screenshot({
       path: `.local/phase9b/public/signup-${width}.png`,
       fullPage: true,

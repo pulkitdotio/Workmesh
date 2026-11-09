@@ -1,8 +1,9 @@
 "use client";
 
-import { useState } from "react";
+import { useRef, useState } from "react";
 import { TrashIcon, PlusIcon } from "@phosphor-icons/react";
 import { api } from "@/frontend/api/client";
+import { ClientError } from "@/frontend/api/errors";
 import { canEdit, type Member, type Task } from "@/frontend/api/types";
 import {
   dateInput,
@@ -108,11 +109,13 @@ export function TaskForm({
   task,
   onDone,
   onCancel,
+  onPendingChange,
 }: {
   projectId: string;
   task?: Task;
   onDone: (task: Task) => void;
   onCancel: () => void;
+  onPendingChange?: (pending: boolean) => void;
 }) {
   const { workspace } = useWorkspace();
   const notify = useNotice();
@@ -125,27 +128,42 @@ export function TaskForm({
   );
   const [dueAt, setDueAt] = useState(dateInput(task?.dueAt));
   const [assignee, setAssignee] = useState(task?.assigneeId ?? "");
+  const [baseline, setBaseline] = useState(task?.updatedAt);
+  const changed = !!task && task.updatedAt !== baseline;
   const members = usePaged<Member>(
     ["workspace", workspace.id, "members"],
     (cursor, signal) =>
       api.members(workspace.id, { cursor, limit: 50 }, signal),
   );
   const save = useAction(
-    () => {
-      const body = {
-        title: title.trim(),
-        description: description || null,
-        status,
-        priority,
-        dueAt: dueAt ? new Date(dueAt).toISOString() : null,
-        assigneeId: assignee || null,
-      };
-      return task
-        ? api.updateTask(workspace.id, projectId, task.id, body)
-        : api.createTask(workspace.id, projectId, body);
+    async () => {
+      try {
+        if (task) {
+          const current = (await api.task(workspace.id, projectId, task.id))
+            .data;
+          if (current.updatedAt !== baseline)
+            throw new ClientError(
+              "RECORD_CHANGED",
+              "This task changed. Your draft was kept. Review the current saved values before saving.",
+              409,
+            );
+        }
+        const body = {
+          title: title.trim(),
+          description: description || null,
+          status,
+          priority,
+          dueAt: dueAt ? new Date(dueAt).toISOString() : null,
+          assigneeId: assignee || null,
+        };
+        return await (task
+          ? api.updateTask(workspace.id, projectId, task.id, body)
+          : api.createTask(workspace.id, projectId, body));
+      } finally {
+        void invalidate();
+      }
     },
     (result) => {
-      void invalidate();
       notify(task ? "Task updated" : "Task created");
       onDone(result.data);
     },
@@ -155,9 +173,56 @@ export function TaskForm({
       className="aw-form"
       onSubmit={(event) => {
         event.preventDefault();
-        void save.run();
+        if (!changed) {
+          onPendingChange?.(true);
+          void save.run().finally(() => onPendingChange?.(false));
+        }
       }}
     >
+      {changed && task && (
+        <div className="aw-info aw-warning" role="alert">
+          <p>
+            This task changed while you were editing. Your draft is retained.
+          </p>
+          <details className="aw-details">
+            <summary>Current saved values</summary>
+            <p className="aw-preserve">
+              {task.title}
+              {"\n"}
+              {task.description}
+              {"\n"}
+              {label(task.status)} · {label(task.priority)} ·{" "}
+              {dateInput(task.dueAt) || "No due date"}
+            </p>
+          </details>
+          <div className="aw-inline-actions">
+            <Button
+              variant="secondary"
+              onClick={() => {
+                setTitle(task.title);
+                setDescription(task.description ?? "");
+                setStatus(task.status);
+                setPriority(task.priority);
+                setDueAt(dateInput(task.dueAt));
+                setAssignee(task.assigneeId ?? "");
+                setBaseline(task.updatedAt);
+                save.clearError();
+              }}
+            >
+              Load current values
+            </Button>
+            <Button
+              variant="secondary"
+              onClick={() => {
+                setBaseline(task.updatedAt);
+                save.clearError();
+              }}
+            >
+              Keep my draft
+            </Button>
+          </div>
+        </div>
+      )}
       <TextField
         label="Task title"
         value={title}
@@ -273,7 +338,7 @@ export function TaskForm({
         <Button variant="secondary" disabled={save.pending} onClick={onCancel}>
           Cancel
         </Button>
-        <Button type="submit" pending={save.pending}>
+        <Button type="submit" pending={save.pending} disabled={changed}>
           {task ? "Save task" : "Create task"}
         </Button>
       </div>
@@ -284,6 +349,7 @@ export function TaskForm({
 export function CreateTask({ projectId }: { projectId: string }) {
   const { workspace } = useWorkspace();
   const [open, setOpen] = useState(false);
+  const saving = useRef(false);
   if (!canEdit(workspace.role)) return null;
   return (
     <>
@@ -293,7 +359,9 @@ export function CreateTask({ projectId }: { projectId: string }) {
       </Button>
       <Modal
         open={open}
-        onOpenChange={setOpen}
+        onOpenChange={(value) => {
+          if (!saving.current) setOpen(value);
+        }}
         title="Create task"
         description="Define the work, its owner and when it is due."
       >
@@ -302,6 +370,9 @@ export function CreateTask({ projectId }: { projectId: string }) {
             projectId={projectId}
             onDone={() => setOpen(false)}
             onCancel={() => setOpen(false)}
+            onPendingChange={(value) => {
+              saving.current = value;
+            }}
           />
         )}
       </Modal>

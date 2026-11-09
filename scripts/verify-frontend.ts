@@ -11,6 +11,9 @@ import { z } from "zod";
 import { liveIdentities } from "./lib/live-identities";
 import { verifyWork } from "./lib/frontend-work";
 import { verifyIntelligence } from "./lib/frontend-intelligence";
+import { verifyManagement } from "./lib/frontend-management";
+import { verifyEdges } from "./lib/frontend-edges";
+import { captureCopy } from "./lib/frontend-copy";
 import type {
   Page,
   Project,
@@ -131,10 +134,12 @@ async function main() {
     }
     async function capture(name: string) {
       await expect(p.locator(".aw-loading")).toHaveCount(0);
+      await p.waitForLoadState("networkidle");
       await p.evaluate(() => window.scrollTo({ top: 0, behavior: "instant" }));
       await p.evaluate(() => document.fonts.ready);
       await p.addStyleTag({ content: "nextjs-portal{display:none}" });
       await p.screenshot({ path: `${dir}/${name}.png` });
+      await captureCopy(p, dir, name);
     }
     async function ensureWorkspace(actor: number, name: string) {
       let w = await findWorkspace(actor, name);
@@ -239,35 +244,6 @@ async function main() {
       p.getByRole("button", { name: "Open navigation", exact: true }),
     ).toBeFocused();
     await p.setViewportSize({ width: 1440, height: 1000 });
-    if (!process.argv.includes("--only-intelligence"))
-      await verifyWork({
-        p,
-        base,
-        workspaceId: a.id,
-        projectId: project.id,
-        actorId: identities[0]!.id,
-        request: <T>(path: string, method?: string, body?: unknown) =>
-          request<T>(0, path, method, body),
-        checks,
-        checkpoint: (value) => {
-          checkpoint = value;
-        },
-        dir,
-      });
-    await verifyIntelligence({
-      p,
-      base,
-      workspaceId: a.id,
-      emptyWorkspaceId: a2.id,
-      projectId: project.id,
-      request: <T>(path: string, method?: string, body?: unknown) =>
-        request<T>(0, path, method, body),
-      checks,
-      checkpoint: (value) => {
-        checkpoint = value;
-      },
-      dir,
-    });
     checkpoint = "invitation redemption";
     const members = await request<Page<Member>>(
       0,
@@ -305,6 +281,134 @@ async function main() {
       checks.push(
         "Reused already redeemed marked membership; no duplicate redemption claimed",
       );
+    if (
+      !process.argv.includes("--only-edges") &&
+      !process.argv.includes("--only-intelligence") &&
+      !process.argv.includes("--only-management")
+    )
+      await verifyWork({
+        p,
+        base,
+        workspaceId: a.id,
+        projectId: project.id,
+        actorId: identities[0]!.id,
+        request: <T>(path: string, method?: string, body?: unknown) =>
+          request<T>(0, path, method, body),
+        checks,
+        checkpoint: (value) => {
+          checkpoint = value;
+        },
+        dir,
+      });
+    if (
+      !process.argv.includes("--only-management") &&
+      !process.argv.includes("--only-edges")
+    )
+      await verifyIntelligence({
+        p,
+        base,
+        workspaceId: a.id,
+        emptyWorkspaceId: a2.id,
+        projectId: project.id,
+        request: <T>(path: string, method?: string, body?: unknown) =>
+          request<T>(0, path, method, body),
+        checks,
+        checkpoint: (value) => {
+          checkpoint = value;
+        },
+        dir,
+      });
+    if (!process.argv.includes("--only-edges"))
+      await verifyManagement({
+        p,
+        base,
+        workspaceId: a.id,
+        otherWorkspaceId: a2.id,
+        projectId: project.id,
+        actorA: identities[0]!.id,
+        actorB: identities[1]!.id,
+        request: <T>(path: string, method?: string, body?: unknown) =>
+          request<T>(0, path, method, body),
+        secondRequest: <T>(path: string, method?: string, body?: unknown) =>
+          request<T>(1, path, method, body),
+        denied: async (actor, path, method = "GET", body) => {
+          const response = await fetch(base + path, {
+            method,
+            headers: {
+              Authorization: `Bearer ${identities[actor]!.token}`,
+              "Content-Type": "application/json",
+              "X-AI-Require-Mock": "true",
+            },
+            body: body === undefined ? undefined : JSON.stringify(body),
+            signal: AbortSignal.timeout(30000),
+          });
+          assert.ok([403, 404].includes(response.status));
+          return response.status;
+        },
+        secondPage: async () => {
+          const context = await browser.newContext({
+            viewport: { width: 1440, height: 1000 },
+          });
+          const page = await context.newPage();
+          page.on("pageerror", () => pageErrors++);
+          await context.route(`${base}/api/**`, (route) =>
+            route.continue({
+              headers: {
+                ...route.request().headers(),
+                "x-ai-require-mock": "true",
+              },
+            }),
+          );
+          await login(page, 1);
+          return { page, close: () => context.close() };
+        },
+        checks,
+        checkpoint: (value) => {
+          checkpoint = value;
+        },
+        dir,
+      });
+    await verifyEdges({
+      p,
+      base,
+      workspaceId: a.id,
+      projectId: project.id,
+      request: <T>(path: string, method?: string, body?: unknown) =>
+        request<T>(0, path, method, body),
+      reauthenticate: async (page, destination) => {
+        const user = fixture.users[0]!;
+        await page.getByLabel("Email", { exact: true }).fill(user.email);
+        await page.getByLabel("Password", { exact: true }).fill(user.password);
+        await page
+          .getByRole("button", { name: "Sign in", exact: true })
+          .click();
+        await expect(page).toHaveURL(destination);
+      },
+      touchPage: async () => {
+        const context = await browser.newContext({
+          viewport: { width: 390, height: 844 },
+          isMobile: true,
+          hasTouch: true,
+        });
+        const page = await context.newPage();
+        page.on("pageerror", () => pageErrors++);
+        await context.route(`${base}/api/**`, (route) =>
+          route.continue({
+            headers: {
+              ...route.request().headers(),
+              "x-ai-require-mock": "true",
+            },
+          }),
+        );
+        await login(page, 0);
+        return { page, close: () => context.close() };
+      },
+      checks,
+      checkpoint: (value) => {
+        checkpoint = value;
+      },
+      dir,
+    });
     checkpoint = "logout";
     await p.getByRole("button", { name: /Open account menu/ }).click();
     await p.getByRole("menuitem", { name: "Sign out", exact: true }).click();

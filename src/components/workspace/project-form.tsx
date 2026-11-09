@@ -4,6 +4,7 @@ import { useState } from "react";
 import { useRouter } from "next/navigation";
 import { PlusIcon } from "@phosphor-icons/react";
 import { api } from "@/frontend/api/client";
+import { ClientError } from "@/frontend/api/errors";
 import { canEdit, type Project } from "@/frontend/api/types";
 import { label, useAction, useInvalidateWorkspace } from "@/frontend/hooks";
 import { useWorkspace } from "./shell";
@@ -24,24 +25,39 @@ export function ProjectEditor({
   const [open, setOpen] = useState(!!project);
   const [name, setName] = useState(project?.name ?? "");
   const [description, setDescription] = useState(project?.description ?? "");
+  const [baseline, setBaseline] = useState(project?.updatedAt);
+  const changed = !!project && project.updatedAt !== baseline;
   const [status, setStatus] = useState<Project["status"]>(
     project?.status ?? "planned",
   );
   const save = useAction(
-    () =>
-      project
-        ? api.updateProject(workspace.id, project.id, {
-            name: name.trim(),
-            description: description.trim() || null,
-            status,
-          })
-        : api.createProject(workspace.id, {
-            name: name.trim(),
-            description: description.trim() || null,
-            status,
-          }),
+    async () => {
+      try {
+        if (project) {
+          const current = (await api.project(workspace.id, project.id)).data;
+          if (current.updatedAt !== baseline)
+            throw new ClientError(
+              "RECORD_CHANGED",
+              "This project changed. Your draft was kept. Review the current saved values before saving.",
+              409,
+            );
+        }
+        return await (project
+          ? api.updateProject(workspace.id, project.id, {
+              name: name.trim(),
+              description: description.trim() || null,
+              status,
+            })
+          : api.createProject(workspace.id, {
+              name: name.trim(),
+              description: description.trim() || null,
+              status,
+            }));
+      } finally {
+        void invalidate();
+      }
+    },
     (result) => {
-      void invalidate();
       notify(project ? "Project updated" : "Project created");
       setOpen(false);
       onClose?.();
@@ -72,9 +88,50 @@ export function ProjectEditor({
           className="aw-form"
           onSubmit={(event) => {
             event.preventDefault();
-            void save.run();
+            if (!changed) void save.run();
           }}
         >
+          {changed && project && (
+            <div className="aw-info aw-warning" role="alert">
+              <p>
+                This project changed while you were editing. Your draft is
+                retained.
+              </p>
+              <details className="aw-details">
+                <summary>Current saved values</summary>
+                <p className="aw-preserve">
+                  {project.name}
+                  {"\n"}
+                  {project.description}
+                  {"\n"}
+                  {label(project.status)}
+                </p>
+              </details>
+              <div className="aw-inline-actions">
+                <Button
+                  variant="secondary"
+                  onClick={() => {
+                    setName(project.name);
+                    setDescription(project.description ?? "");
+                    setStatus(project.status);
+                    setBaseline(project.updatedAt);
+                    save.clearError();
+                  }}
+                >
+                  Load current values
+                </Button>
+                <Button
+                  variant="secondary"
+                  onClick={() => {
+                    setBaseline(project.updatedAt);
+                    save.clearError();
+                  }}
+                >
+                  Keep my draft
+                </Button>
+              </div>
+            </div>
+          )}
           <TextField
             label="Project name"
             value={name}
@@ -127,7 +184,11 @@ export function ProjectEditor({
             >
               Cancel
             </Button>
-            <Button type="submit" pending={save.pending}>
+            <Button
+              type="submit"
+              pending={save.pending}
+              disabled={changed || !name.trim()}
+            >
               {project ? "Save project" : "Create project"}
             </Button>
           </div>

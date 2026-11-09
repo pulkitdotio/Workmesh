@@ -1,7 +1,7 @@
 "use client";
 
 import Link from "next/link";
-import { useMemo } from "react";
+import { useEffect, useMemo, useState } from "react";
 import { usePathname, useSearchParams } from "next/navigation";
 import {
   Background,
@@ -14,7 +14,7 @@ import "@xyflow/react/dist/style.css";
 import type { Task, Schema } from "@/frontend/api/types";
 import { graphLayout } from "@/frontend/graph-layout";
 import { label, useNow } from "@/frontend/hooks";
-import { Badge } from "./ui";
+import { Badge, Button } from "./ui";
 
 export default function WorkGraph({
   tasks,
@@ -24,6 +24,16 @@ export default function WorkGraph({
   dependencies: Schema<"Dependency">[];
 }) {
   const pathname = usePathname();
+  const [coarse, setCoarse] = useState(
+    () => window.matchMedia("(pointer: coarse)").matches,
+  );
+  const [touchPan, setTouchPan] = useState(false);
+  useEffect(() => {
+    const media = window.matchMedia("(pointer: coarse)");
+    const change = (event: MediaQueryListEvent) => setCoarse(event.matches);
+    media.addEventListener("change", change);
+    return () => media.removeEventListener("change", change);
+  }, []);
   const now = useNow();
   const params = useSearchParams();
   const path = params.get("path")?.split(",").slice(0, 100) ?? [];
@@ -89,8 +99,21 @@ export default function WorkGraph({
   });
   return (
     <>
+      {coarse && (
+        <div className="aw-graph-touch-tools">
+          <p>Scroll the page normally. Enable panning to move the graph.</p>
+          <Button
+            variant="secondary"
+            aria-pressed={touchPan}
+            onClick={() => setTouchPan(!touchPan)}
+          >
+            {touchPan ? "Stop panning" : "Pan graph"}
+          </Button>
+        </div>
+      )}
       <div
         className="aw-graph-canvas"
+        data-touch-pan={coarse && !touchPan ? "false" : "true"}
         role="region"
         aria-label="Directed task dependency graph"
       >
@@ -102,6 +125,7 @@ export default function WorkGraph({
           minZoom={0.15}
           maxZoom={2}
           nodesDraggable={false}
+          panOnDrag={!coarse || touchPan}
           nodesConnectable={false}
           edgesReconnectable={false}
           zoomOnScroll={false}

@@ -1,53 +1,125 @@
 # Application integration and verification
 
-Phase 9B is in progress. This guide records actual integration boundaries and completed evidence; it is not a claim that unbuilt screens are finished. [Application design](APP_DESIGN.md) covers visual authority. The existing backend handoff remains authoritative for business contracts.
+Phase 9B implements every requested authenticated screen group against the existing backend. [Application design](APP_DESIGN.md) records the selected references and visual system; [progress](PROGRESS.md) records final verification and commits. The backend handoff remains authoritative for business contracts. No deployment is authorized.
 
-## Session and API transport
+## Run locally
 
-One official Supabase browser client uses public URL/publishable configuration, PKCE, SDK-managed persistent session and refresh. Application fetches use **bearer JWTs only** with cookies omitted. The browser's session object supplies transport credentials; it is never trusted as authorization. `/api/me` verifies identity and each existing API independently checks current membership/role/nested scope. No privileged config, custom password store, business Data API access or auth bypass is added.
+Use Node 24 and the committed lockfile. Preserve the existing private environment files. A fresh setup uses placeholder names in `.env.example` and the existing [database guide](DATABASE.md); no privileged key belongs in browser configuration.
 
-Authenticated routes render no confidential server data before the client session/verified identity gate. A server-cookie/Proxy integration is unnecessary for this chosen supported bearer architecture; cookie transport remains available to existing backend clients without being mixed into the app. Auth changes, logout and expired-session rejection clear cached private state. No sensitive mutation is silently retried after a mid-operation session failure.
+```sh
+npm ci
+npm run dev
+```
 
-The API layer is `src/frontend/api/`; DTOs are generated in `src/types/api.d.ts` from `docs/openapi.yaml`. GET reads support AbortSignals; writes await server confirmation. Error codes/request IDs are retained and non-JSON infrastructure responses become safe recovery messages. Generation, reindexing and approval have no automatic retry. Same-origin paths are encoded and no token enters a URL.
+Open `/login` or `/app` for the application. `/` remains the approved public landing. For repeatable zero-cost QA, start the server with `AI_PROVIDER=mock` and `EMBEDDING_PROVIDER=mock` in the process environment. PowerShell example:
 
-## Dependency/tool compatibility
+```powershell
+$env:AI_PROVIDER='mock'
+$env:EMBEDDING_PROVIDER='mock'
+npm.cmd run build
+npm.cmd run start -- --hostname 127.0.0.1 --port 3000
+```
 
-- `@tanstack/react-query` 5.107.1: MIT, one scoped query cache, React18/19 peer range.
-- `radix-ui` 1.8.1: MIT, accessible dialog/menu primitives, React19 peer support.
-- `@xyflow/react` 12.12.1: MIT community graph, React>=17 support; no paid Pro feature.
-- Existing Phosphor icons MIT and self-hosted Inter SIL OFL remain available. No marketing asset or global CSS is replaced.
+Do not run dev and production against the same `.next` directory simultaneously. Builds, health and offline checks need no service credentials; authenticated workflows need the configured Supabase project/database.
 
-OpenAPI TypeScript 7.13.0 generates the committed client types but currently declares TypeScript5 peers; the project uses6.0.3. Its attempted root dev install was refused, without force/legacy overrides. Generation succeeded through an isolated npm tool invocation. Reproduce without adding an incompatible root peer:
+## Routes
+
+`W` below means `/app/w/:workspaceId` and `P` means `W/projects/:projectId`. These are real stable application URLs; controls for focused changes use dialogs/drawers.
+
+| URL                                          | Behavior                                                                           |
+| -------------------------------------------- | ---------------------------------------------------------------------------------- |
+| `/login`, `/signup`                          | Official Supabase email/password forms, visibility toggle and errors               |
+| `/check-email`, `/auth/callback`             | Confirmation instructions, PKCE exchange and recovery                              |
+| `/app`                                       | Paged workspace selection/creation, manual invitation redemption and sign-out      |
+| `W`                                          | Actual bounded project overview and project-scoped recent task/risk evidence       |
+| `W/projects`                                 | Status-filtered, paged projects and create action                                  |
+| `P`                                          | Project details, actual task preview, edit and admin deletion                      |
+| `P/tasks?task=:id`                           | Server-filtered/paged tasks, creation/edit/deletion, deep-linked discussion drawer |
+| `P/board`                                    | Four actual statuses with server-confirmed status controls                         |
+| `P/dependencies`                             | Directed graph, list, task/edge pagination and real edge mutations                 |
+| `P/risks`                                    | Full-project deterministic evidence, downstream paths and explicit health summary  |
+| `W/plan-studio`, `W/plan-studio/:proposalId` | Admin composition/history and focused human review/receipt                         |
+| `W/knowledge`, `/new`, `/documents/:id`      | Document CRUD, project links and explicit indexing lifecycle                       |
+| `W/knowledge/search`, `/ask`                 | Semantic excerpts, grounded answers and fresh source verification                  |
+| `W/team`                                     | Members, role changes/removal and invitation lifecycle                             |
+| `W/activity`                                 | Admin audit history, cursor pagination and disclosed metadata                      |
+| `W/settings`                                 | Metadata, admin rename, member navigation and owner-only deletion                  |
+| `W/account`                                  | Verified identity and sign-out; no unsupported profile form                        |
+
+Unknown paths provide a workspace return action. Unknown/foreign/deactivated workspaces fail closed without private content.
+
+## Session, API and cache boundaries
+
+One official Supabase browser client uses public URL/publishable configuration, PKCE and SDK-managed persistent session/refresh. Application fetches use bearer JWTs with cookies omitted. The SDK session supplies transport credentials; `/api/me` verifies identity and every existing API independently authorizes current membership, role and nested IDs. No privileged config, business Data API access, custom password store or auth bypass is introduced. This supported bearer architecture needs no cookie/Proxy layer or confidential authenticated Server Component payload.
+
+The typed client in `src/frontend/api/` covers all 44 authenticated operations; health is the 45th backend operation. DTOs in `src/types/api.d.ts` derive from `docs/openapi.yaml`. Success envelopes, nullable fields, flat cursor lists, errors/request IDs and exact approve/reject bodies follow that contract. GETs accept abort signals with 30s timeout; writes have 130s bounds. Same-origin encoded paths, omitted cookies and rejected redirects keep credentials out of other destinations. Infrastructure bodies become safe errors. A failed read asks the user to reload; uncertain writes retain reconciliation guidance. No automatic mutation/provider retry or optimistic business success.
+
+One TanStack cache is partitioned by workspace. Switching, actor changes, logout and 401 remove private state. Workspace identity gates every screen; nested 403 triggers current membership revalidation. A role change clears inactive scoped data and remounts private child state, including restricted drafts/token modals. Removal/deactivation hides private children and clears nested caches. UI roles are affordances, never authorization proof. Mutations invalidate relevant workspace reads; header refresh also rechecks verified identity and membership. Pending responses cannot report UI success after their component unmounts.
+
+Validated app return paths retain only UUID task/path query parameters; arbitrary queries and credentials are dropped. Expiry clears old answers, offers explicit sign-in and never replays AI generation or approval.
+
+## Work and evidence
+
+List/board use the actual four task states and server lifecycle rules. No drag ordering is invented. Local date/time inputs become ISO timestamps; clocks refresh per minute/focus. Task details resolve available authorized member display names, use `You` for the verified actor when unnamed, and retain explicit stable fallbacks for missing/departed/unloaded identities. Member lookups are paged, with manual continuation.
+
+Graph layout includes only loaded authorized nodes/edges, labels hidden-endpoint/partial data and offers a linked list above 150 nodes. Community XYFlow is lazy loaded. Mouse pan/zoom/fit and keyboard/task links work. Coarse-pointer default permits page scrolling; an explicit Pan graph/Stop panning switch enables 2D graph manipulation. Mobile project views use a labeled selector. Valid long project names have a three-line mobile presentation and explicit full-name disclosure while retaining the accessible title. Risk counts use the complete server computation; partial task labels fall back to IDs. Health is an explicit snapshot with provider/mode/fallback/grounding provenance.
+
+Owner/Admin Plan Studio stores a pending proposal before any work exists. Tasks, dependencies and milestones precede the decision bar. Approve/reject requires explicit confirmation and submits no editable JSON. The receipt links the returned actual project/task map; Verify approval confirms idempotency. History is cursor/status-filtered, failed records remain visible, and generation is manual/bounded without automatic retries.
+
+Documents are escaped plain text/Markdown, bounded to 20,000 UTF-16 units/40,000 bytes. Create/edit does not auto-index. Manual indexing displays actual state/provider/chunk/version/error/already-current outcomes. Saving invalidates old search evidence. Search and Ask use server endpoints and bounded limits, with no browser upload of a whole workspace. Source drawers wait for a fresh authorized GET, then compare document ID/title/version/hash/index state and literal quotation. Stale/conflicting/deleted evidence is withheld; discard removes old results. No evidence and provider/quota failures remain explicit.
+
+Project/task/document editors retain drafts when a newer record is observed and require Load current values or Keep my draft reconciliation. A preflight GET also checks before writing. This improves conflict recovery; the existing PATCH contract has no atomic If-Match/revision condition, so a race after preflight remains possible. No backend concurrency guarantee is invented.
+
+## Administration
+
+All roles can read members. Admins can change/remove supported roles; the owner invariant remains server-protected. Invitations support actual role/expiry/max-use constraints and active/expired/exhausted/revoked metadata. The raw capability exists only in the creation dialog's React memory, with confirmed clipboard feedback/manual fallback, then clears on close. It is never written to a URL, query cache, trace or screenshot. Redemption is manual; no invitation email is claimed.
+
+Audit history presents actual event/actor/resource/time/escaped metadata with cursor pagination, without unsupported filters. Admin rename persists; owner deletion has typed confirmation and deactivates the workspace through the existing API. No owner transfer, billing, SSO, upgrades or invented preferences.
+
+## Dependencies and licensing
+
+Pinned MIT dependencies: Query 5.107.1, Radix 1.8.1 and community React Flow 12.12.1, compatible with React 19. Existing Phosphor is MIT; self-hosted Inter is SIL OFL. Installation used `--ignore-scripts`; final `npm audit` reported zero vulnerabilities. No paid Pro feature or EasyUI code is used.
+
+Reviewed both free Shadcn Dashboard repositories and MIT licenses on 2026-11-09. Their free source informed patterns; this implementation uses original scoped styling and official primitives. No premium source, reference branding, demo data or template Auth stack was incorporated. [Notices](../THIRD_PARTY_NOTICES.md) retain attribution.
+
+OpenAPI TypeScript 7.13.0 declares TypeScript 5 peers, while this app uses 6.0.3. It stays isolated rather than forcing an incompatible root dependency:
 
 ```sh
 npx --yes --package=openapi-typescript@7.13.0 --package=typescript@5.9.3 openapi-typescript docs/openapi.yaml -o src/types/api.d.ts
 ```
 
-Dependency installation used `--ignore-scripts`; initial runtime install audit reported zero vulnerabilities. Final audit/results will be recorded after the full app is verified.
+## Reproduce QA
 
-## Reference-source licensing
+```sh
+npm run lint
+npm run typecheck
+npm test
+npm run build
+npm run format:check
+npm run api:check
+npm run test:integration:local
+npm run test:landing
+npm run test:frontend
+npm run frontend:verify-live -- --apply
+npm run demo:seed -- --apply
+npm run demo:verify
+npm run api:verify-live
+npm run test:expiry
+npm audit
+```
 
-Reviewed free `shadcndashboard/next-shadcn-dashboard` and `shadcndashboard/shadcndashboard` MIT licenses on 2026-11-09, including current free sidebar/navigation/dialog source. Their source is used to understand component patterns; implementation stays in this repository with original scoped styling and selected official primitives. No paid bundle, proprietary branding, demo business data or template Auth/database stack is included. Preserve package licenses; any incorporated source/notice will be identified here and in `THIRD_PARTY_NOTICES.md`.
+Run browser/live commands against the loopback mock-provider production server. Optionally set `PLAYWRIGHT_CHROMIUM_EXECUTABLE_PATH` to an installed Chromium executable. Live commands require existing project-bound, marked synthetic users and privately loaded fixtures; they refuse unacknowledged writes and foreign hosts. The restrictive `X-AI-Require-Mock` header prevents accidental real-provider requests. No admin key, forged identity, quota reset, production reset or unrelated cleanup is used. Actual API setup, UI actions, fault injection and reused fixtures are distinguished in result text. Only marked temporary tasks/projects/documents/workspaces are deleted; audit/history and useful canonical fixtures remain.
 
-## Verification ledger
+`scripts/verify-frontend.ts` plus `scripts/lib/frontend-{work,intelligence,management,edges,graph-browser}.ts` exercise the complete browser→API→database path. They verify real sign-in/refresh/switch/logout, work CRUD/discussion/status/filter/graph/cycle/risk paths, explicit plan decisions/idempotency, document/index/search/current citations/stale recovery, roles/tenant denials, one-time invitations, audit/settings/deletion, actual pagination, retained drafts, real 401 recovery and no replay. A separate pending mock preview intentionally remains pending for review, with no resources. On repeat runs, already-approved/rejected/redeemed fixtures are explicitly identified rather than falsely counted as fresh actions.
 
-AI/Knowledge: Plan Studio history is admin-scoped; focused review is a separate stable URL. Provider/schema/plan state comes from stored records. Approval/rejection sends exact empty bodies, never edited JSON; repeated approval explicitly verifies the same created-resource map. Generation is manual, bounded and never retried automatically. Resource links use returned IDs.
+The network-recovery test deliberately aborts one browser GET, then verifies an actual retry. Expiry recovery continues a visibly pending request using an unchanged, provenance-checked, naturally expired test token and observes the real backend 401; this is not a claim that the provider started before expiry. Normal sign-in then returns to an empty question with exactly one original request and no replay.
 
-Document forms accept plain text/Markdown as escaped text, enforce20,000 UTF-16 units/40,000 bytes, preserve supported project links and expose actual content/index metadata. Saving does not auto-index. Reindexing is explicit and shows actual pending/indexing/indexed/failed/provider/already-current outcomes. Search/Ask uses current APIs and bounded limits (Ask at most5 sources). Source drawers wait for a fresh authorized GET before showing an old excerpt; ID, version, hash, indexed state and literal quotation must match. Failure withholds the excerpt; dismiss/discard removes old results. No upload/PDF/HTML execution or guessed storage URL.
+Screenshots, visible-copy text and non-secret ID references stay ignored under `.local/phase9b/`; no browser traces/storageState are saved. Visible-copy capture excludes scripts, input values and storage. Taste's actual copy checker runs on these rendered captures; application compatibility overrides its static-export/marketing choreography gates, so no unsupported full Taste gate pass is claimed.
 
-`scripts/lib/frontend-intelligence.ts` verifies actual mock proposal generation/human decisions/idempotency, Unicode bounds, manual indexing, real semantic/grounded evidence, inert literal markup, concurrent-edit stale recovery, new version/reindex, no evidence across tenants and deletion. Local fixture artifacts store only workspace/proposal/document IDs, never auth or invitation tokens. Repeats distinguish existing reviewed records from fresh creation. `--only-intelligence` narrows debugging without replaying work-management provider calls; final acceptance uses the full walkthrough.
+## Evidence and limits
 
-Work management: client list/board use the actual four states and server lifecycle constraints. No drag ordering is invented. Task due fields translate local date/time to ISO; display clocks refresh per minute/focus. Graph layout only includes loaded authorized nodes/edges, marks hidden endpoint connections, and switches to a linked list above150 nodes. XYFlow CSS is confined to its class namespace and loaded with the graph; app-specific overrides remain scoped. Risk counts come from the full server computation, while task labels can be partial and fall back to explicit task IDs. The risk path opens real task deep links. Health summary is an explicit snapshot, with provider/mode/fallback/grounding information and no automatic replay.
+Final test counts, timestamps and commits are in [PROGRESS.md](PROGRESS.md). Public auth covers 1440/390/320px and axe; authenticated checks cover 1440×900, 1280×800, 1024×768, 768×1024, 390×844, 360×800 and 320px stress. A 720-CSS-pixel viewport at 2x scale emulates 200% desktop reflow. Synthesized Chromium touch exercises the actual graph gesture. These are Chromium emulation, not physical Safari/iOS/Android or screen-reader certification.
 
-`scripts/lib/frontend-work.ts` extends the actual opt-in browser walkthrough through projects, task forms/discussion/filters, graph/cycle checks, health/risk evidence, ordered board transitions and deletion. Setup, API assertions and actual UI actions are named separately. The final successful fixture remains in an intentionally useful blocked/in-progress/todo state; only explicitly named temporary deletion fixtures are removed. Quota ledgers are not reset. Screenshots capture actual settled content and reset scroll to the top; there is no fabricated task/metric state.
+The full landing is frozen at `94db194bf37c582a7525ba0120377f16f3e22c08`. Original source/asset SHA 256 guards and five-width entire-page/hero/hover RGBA comparisons run without refreshing goldens. A further five tests navigate from styled login to home through the client router and require zero whole-page changed pixels, guarding CSS persistence. On clean clones, provide original `LANDING_BASELINE_DIR`/`HERO_BASELINE_DIR` PNGs with matching OS/browser/DPR; absent local goldens are explicitly skipped, never invented.
 
-Authentication/shell checkpoint: actual official SDK forms, confirmation/callback recovery, verified protected entry, workspace creation/selection/token redemption, account identity and logout are implemented. The owner-directed neutral Shadcn Modern correction is in `APP_DESIGN.md`. Public auth browser tests cover desktop/mobile, keyboard password visibility, native invalid-form prevention, safe return paths and callback recovery. Actual email delivery is not claimed; marked synthetic addresses cannot receive mail. No unsupported OAuth/reset screen.
-
-Run `npm run frontend:verify-live -- --apply` against the local mock-provider server with `PLAYWRIGHT_CHROMIUM_EXECUTABLE_PATH` if needed. It validates existing project-bound marked users, creates/reuses uniquely named test workspaces, creates a project through UI, verifies tenant switching, redeems an API-issued invitation through a second browser, and checks logout. No auth traces/storageState are saved. Raw capabilities stay in memory. Repeat runs distinguish already-redeemed membership from a fresh redemption. Results/screenshots are ignored under `.local/phase9b/live-frontend/`. Private fixture/environment files are neither modified nor printed.
-
-- Baseline: clean `main`, origin correct, commit `94db194bf37c582a7525ba0120377f16f3e22c08`.
-- Ignored `.local/phase9b/baseline/`: whole landing/hero at 1440×900,1280×800,768×1024,390×844,360×800; original hashes, browser version and DPR1.
-- Ignored `.local/phase9b/research/`: actual gallery/demos/docs, dark/light/mobile/screens and DOM observations. An initial guessed form demo URL returned404; it is not counted as successful form research.
-- Foundation lint/typecheck/build/format/OpenAPI checks pass. **518 offline tests /29 files** include19 new API/session/permission-boundary cases and all499 backend units. **21 production-browser tests pass**, with entire approved marketing-page source/asset guards and0-pixel full-page differences at all five baseline sizes. A JSON-fixture ESM import incompatibility in the new test was corrected with explicit file loading; approved images were not refreshed. Authenticated screen checks remain pending until their milestones are built.
-
-Real E2E uses only existing project-bound marked synthetic Auth users, loaded privately in process. Do not log passwords/JWTs or write authenticated browser traces. Screenshots must not retain one-time invitation tokens. Mock generation/embeddings and the restrictive mock-only request header prevent consuming Gemini quota. SQL tests retain their separate guarded local database; no production reset or unrelated cleanup.
+Known boundaries: actual email confirmation delivery was not tested with synthetic non-deliverable addresses; no real Gemini/embedding calls were made for frontend QA; no physical-device/assistive-technology certification, deployed hosting, arbitrary persisted plan editing, PDF uploads, background indexing, profile editing, OAuth/password reset, owner transfer, billing or drag-order persistence is claimed. Backend migrations, domain services, API schemas and tenant security remain unchanged. The integration-test config only excludes frontend units from its PostgreSQL selection; all 238 real SQL cases still run separately.

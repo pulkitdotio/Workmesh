@@ -5,6 +5,7 @@ import {
   type Page as BrowserPage,
 } from "@playwright/test";
 import AxeBuilder from "@axe-core/playwright";
+import { captureCopy } from "./frontend-copy";
 import { z } from "zod";
 import type {
   Page,
@@ -19,6 +20,7 @@ const fixtureSchema = z.object({
   workspaceId: z.uuid(),
   approveId: z.uuid().optional(),
   rejectId: z.uuid().optional(),
+  previewId: z.uuid().optional(),
   documentId: z.uuid().optional(),
 });
 const expect = baseExpect.configure({ timeout: 15000 });
@@ -62,12 +64,14 @@ export async function verifyIntelligence({
   }
   async function capture(name: string) {
     await expect(p.locator(".aw-loading")).toHaveCount(0);
+    await p.waitForLoadState("networkidle");
     await p.evaluate(() => {
       window.scrollTo({ top: 0, behavior: "instant" });
       return window.document.fonts.ready;
     });
     await p.addStyleTag({ content: "nextjs-portal{display:none}" });
     await p.screenshot({ path: `${dir}/${name}.png` });
+    await captureCopy(p, dir, name);
   }
   async function audit() {
     const result = await new AxeBuilder({ page: p })
@@ -79,7 +83,7 @@ export async function verifyIntelligence({
     );
   }
   checkpoint("plan generation and review");
-  async function proposal(which: "approveId" | "rejectId") {
+  async function proposal(which: "approveId" | "rejectId" | "previewId") {
     const id = fixtures[which];
     if (id)
       return (
@@ -94,7 +98,9 @@ export async function verifyIntelligence({
       .fill(
         which === "approveId"
           ? "Phase 9B synthetic browser approval plan. Define requirements, implement the workspace flow, check dependencies, and review the release. This is a marked test proposal."
-          : "Phase 9B synthetic browser rejection plan. Propose a small review project for a human to reject without materializing resources.",
+          : which === "rejectId"
+            ? "Phase 9B synthetic browser rejection plan. Propose a small review project for a human to reject without materializing resources."
+            : "Phase 9B synthetic pending review preview. Define requirements, implementation and QA tasks with dependencies. Leave the proposal pending for human inspection; create no work automatically.",
       );
     let approvalCalls = 0;
     const observe = (req: import("@playwright/test").Request) => {
@@ -207,6 +213,40 @@ export async function verifyIntelligence({
   checks.push("Rejected proposal remains in history without created resources");
   await p.goto(root + "/plan-studio");
   await capture("plan-studio-desktop");
+  const preview = await proposal("previewId");
+  assert.equal(preview.status, "pending");
+  assert.equal(preview.createdResourceMap, null);
+  await p.goto(root + `/plan-studio/${preview.id}`);
+  await expect(
+    p.getByRole("button", { name: "Approve plan", exact: true }),
+  ).toBeVisible();
+  assert.equal(
+    await p
+      .locator(".aw-decision-bar")
+      .evaluate((element) =>
+        [...element.ownerDocument.querySelectorAll("h2")].some(
+          (heading) =>
+            heading.textContent === "Proposed dependencies" &&
+            !!(
+              heading.compareDocumentPosition(element) &
+              Node.DOCUMENT_POSITION_FOLLOWING
+            ),
+        ),
+      ),
+    true,
+  );
+  await capture("plan-review-pending-desktop");
+  await p.screenshot({
+    path: dir + "/plan-review-pending-full.png",
+    fullPage: true,
+  });
+  await p.setViewportSize({ width: 390, height: 844 });
+  await capture("plan-review-pending-mobile");
+  await audit();
+  await p.setViewportSize({ width: 1440, height: 1000 });
+  checks.push(
+    "A separately marked pending mock preview has no resource map; its human decision follows task/dependency evidence on desktop and mobile",
+  );
   checkpoint("document creation and manual indexing");
   let document: Document;
   if (fixtures.documentId)

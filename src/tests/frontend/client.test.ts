@@ -111,6 +111,38 @@ describe("browser API boundary", () => {
     expect(expired).toHaveBeenCalledOnce();
   });
 
+  it("refreshes permissions on 403 without replaying the denied mutation or expiring a valid session", async () => {
+    const denied = vi.fn();
+    const expired = vi.fn();
+    const fetcher = vi.fn<typeof fetch>().mockResolvedValue(
+      json(
+        {
+          error: {
+            code: "FORBIDDEN",
+            message: "This role cannot perform this action.",
+          },
+        },
+        403,
+      ),
+    );
+    const call = createRequester({
+      token: async () => "synthetic-test-token",
+      fetcher,
+      denied,
+      expired,
+    });
+    await expect(
+      call<"post__api_workspaces_workspaceId_ai_plan_proposals">(
+        "POST",
+        "/api/workspaces/id/ai/plan-proposals",
+        { brief: "Synthetic plan", targetProjectId: null },
+      ),
+    ).rejects.toMatchObject({ status: 403 });
+    expect(fetcher).toHaveBeenCalledOnce();
+    expect(denied).toHaveBeenCalledWith("/api/workspaces/id/ai/plan-proposals");
+    expect(expired).not.toHaveBeenCalled();
+  });
+
   it("handles platform HTML errors without displaying their contents", async () => {
     const fetcher = vi.fn<typeof fetch>().mockResolvedValue(
       new Response("<html>private upstream diagnostic</html>", {
@@ -140,7 +172,27 @@ describe("browser API boundary", () => {
       call<"post__api_workspaces">("POST", "/api/workspaces", {
         name: "Synthetic team",
       }),
-    ).rejects.toMatchObject({ code: "NETWORK_ERROR" });
+    ).rejects.toMatchObject({
+      code: "NETWORK_ERROR",
+      message:
+        "Connection interrupted. Check the current record before trying this action again.",
+    });
+    expect(fetcher).toHaveBeenCalledOnce();
+  });
+
+  it("explains a failed read without suggesting a write occurred", async () => {
+    const fetcher = vi
+      .fn<typeof fetch>()
+      .mockRejectedValue(new TypeError("network unavailable"));
+    const call = createRequester({
+      token: async () => "synthetic-test-token",
+      fetcher,
+    });
+    await expect(call<"get__api_me">("GET", "/api/me")).rejects.toMatchObject({
+      code: "NETWORK_ERROR",
+      message:
+        "Connection interrupted. Check your connection and try loading again.",
+    });
     expect(fetcher).toHaveBeenCalledOnce();
   });
 
@@ -168,6 +220,27 @@ describe("UI permissions supplement server authorization", () => {
 });
 
 describe("authentication recovery", () => {
+  it("preserves validated task and risk-path identifiers while dropping credentials and arbitrary queries", () => {
+    const id = "123e4567-e89b-42d3-a456-426614174000";
+    const path = "/app/w/workspace/projects/project/dependencies";
+    expect(
+      safeReturnTo(
+        `${path}?task=${id}&token=must-not-forward&question=private`,
+      ),
+    ).toBe(`${path}?task=${id}`);
+    expect(
+      new URL(
+        safeReturnTo(`${path}?path=${id},${id}`),
+        "https://local.invalid",
+      ).searchParams.get("path"),
+    ).toBe(`${id},${id}`);
+  });
+  it("drops malformed or repeated resource identifiers", () => {
+    expect(
+      safeReturnTo("/app?task=not-a-uuid&path=https://foreign.invalid"),
+    ).toBe("/app");
+    expect(safeReturnTo("/app?task=a&task=b")).toBe("/app");
+  });
   it.each([
     "https://foreign.invalid",
     "//foreign.invalid",

@@ -8,6 +8,7 @@ import {
   type ReactNode,
   useId,
   useRef,
+  useState,
 } from "react";
 import {
   ArrowLeftIcon,
@@ -151,15 +152,40 @@ export function PageHeading({
   title,
   description,
   action,
+  compactMobile = false,
 }: {
   title: string;
   description?: string;
   action?: ReactNode;
+  compactMobile?: boolean;
 }) {
+  const [expanded, setExpanded] = useState(false);
+  const titleId = useId();
+  const compact = compactMobile && title.length > 70;
   return (
     <div className="aw-page-heading">
       <div>
-        <h1>{title}</h1>
+        <h1
+          id={titleId}
+          className={
+            compact
+              ? `aw-mobile-title ${expanded ? "aw-title-expanded" : ""}`
+              : undefined
+          }
+        >
+          {title}
+        </h1>
+        {compact && (
+          <Button
+            variant="ghost"
+            className="aw-title-toggle"
+            aria-expanded={expanded}
+            aria-controls={titleId}
+            onClick={() => setExpanded((value) => !value)}
+          >
+            {expanded ? "Show less" : "Show full name"}
+          </Button>
+        )}
         {description && <p>{description}</p>}
       </div>
       {action && <div className="aw-page-actions">{action}</div>}
@@ -384,6 +410,9 @@ export function Modal({
               } else if (previousFocus.current?.isConnected) {
                 event.preventDefault();
                 previousFocus.current.focus();
+              } else if (document.getElementById("workspace-main")) {
+                event.preventDefault();
+                document.getElementById("workspace-main")?.focus();
               }
             }}
             className={`aw-dialog ${drawer ? "aw-drawer" : ""} ${drawer && side === "left" ? "aw-drawer-left" : ""} ${className}`}

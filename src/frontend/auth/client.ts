@@ -45,8 +45,24 @@ export function safeReturnTo(value: string | null | undefined) {
       !(url.pathname === "/app" || url.pathname.startsWith("/app/"))
     )
       return "/app";
-    // Destinations carry route context only, never Auth codes, tokens or arbitrary queries.
-    return url.pathname;
+    // Keep only validated public resource identifiers. Never forward Auth codes,
+    // invitation tokens, questions or arbitrary query strings.
+    const uuid =
+      /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
+    const params = new URLSearchParams();
+    const task = url.searchParams.get("task");
+    if (url.searchParams.getAll("task").length === 1 && task && uuid.test(task))
+      params.set("task", task);
+    const path = url.searchParams.get("path");
+    const ids = path?.split(",") ?? [];
+    if (
+      url.searchParams.getAll("path").length === 1 &&
+      ids.length > 0 &&
+      ids.length <= 100 &&
+      ids.every((id) => uuid.test(id))
+    )
+      params.set("path", ids.join(","));
+    return url.pathname + (params.size ? `?${params}` : "");
   } catch {
     return "/app";
   }
