@@ -86,6 +86,20 @@ export function dateTime(value: string | null | undefined) {
       }).format(date);
 }
 
+export function useNow() {
+  const [now, setNow] = useState(() => Date.now());
+  useEffect(() => {
+    const update = () => setNow(Date.now());
+    const timer = setInterval(update, 60000);
+    window.addEventListener("focus", update);
+    return () => {
+      clearInterval(timer);
+      window.removeEventListener("focus", update);
+    };
+  }, []);
+  return now;
+}
+
 export function shortDate(value: string | null | undefined) {
   if (!value) return "No due date";
   return new Intl.DateTimeFormat(undefined, {
@@ -104,4 +118,13 @@ export function dateInput(value: string | null | undefined) {
 
 export const shortId = (value: string) => value.slice(0, 8);
 export const label = (value: string) =>
-  value.replaceAll("_", " ").replace(/\b\w/g, (char) => char.toUpperCase());
+  (
+    ({ todo: "To do", manual_blocked: "Manually blocked" }) as Record<
+      string,
+      string
+    >
+  )[value] ??
+  value
+    .replaceAll("_", " ")
+    .toLowerCase()
+    .replace(/^\w/, (char) => char.toUpperCase());

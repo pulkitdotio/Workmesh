@@ -5,6 +5,7 @@ import AxeBuilder from "@axe-core/playwright";
 import nextEnv from "@next/env";
 import { z } from "zod";
 import { liveIdentities } from "./lib/live-identities";
+import { verifyWork } from "./lib/frontend-work";
 import type {
   Page,
   Project,
@@ -122,6 +123,7 @@ async function main() {
     }
     async function capture(name: string) {
       await expect(p.locator(".aw-loading")).toHaveCount(0);
+      await p.evaluate(() => window.scrollTo({ top: 0, behavior: "instant" }));
       await p.evaluate(() => document.fonts.ready);
       await p.addStyleTag({ content: "nextjs-portal{display:none}" });
       await p.screenshot({ path: `${dir}/${name}.png` });
@@ -229,6 +231,20 @@ async function main() {
       p.getByRole("button", { name: "Open navigation", exact: true }),
     ).toBeFocused();
     await p.setViewportSize({ width: 1440, height: 1000 });
+    await verifyWork({
+      p,
+      base,
+      workspaceId: a.id,
+      projectId: project.id,
+      actorId: identities[0]!.id,
+      request: <T>(path: string, method?: string, body?: unknown) =>
+        request<T>(0, path, method, body),
+      checks,
+      checkpoint: (value) => {
+        checkpoint = value;
+      },
+      dir,
+    });
     checkpoint = "invitation redemption";
     const members = await request<Page<Member>>(
       0,
@@ -284,7 +300,7 @@ async function main() {
           pageErrors,
           realAuth: true,
           realDatabase: true,
-          ai: "No AI invoked",
+          ai: "Mock-only requests; no Gemini generation or embedding calls",
           workspaceA: a.id,
           workspaceA2: a2.id,
           projectId: project.id,
@@ -295,7 +311,12 @@ async function main() {
     );
     console.log(
       JSON.stringify(
-        { checks, pageErrors, ai: "No AI invoked", result: "PASS" },
+        {
+          checks,
+          pageErrors,
+          ai: "Mock-only requests; no Gemini generation or embedding calls",
+          result: "PASS",
+        },
         null,
         2,
       ),

@@ -11,10 +11,10 @@ import {
 } from "react";
 import { usePathname, useRouter } from "next/navigation";
 import { DropdownMenu } from "radix-ui";
-import { useQuery } from "@tanstack/react-query";
+import { useQuery, useQueryClient } from "@tanstack/react-query";
 import {
   ArrowLeftIcon,
-  CaretDownIcon,
+  ArrowClockwiseIcon,
   CaretUpDownIcon,
   CheckIcon,
   FolderIcon,
@@ -72,6 +72,7 @@ function WorkspaceShell({
   workspaceId: string;
   children: ReactNode;
 }) {
+  const cache = useQueryClient();
   const identity = useIdentity();
   const pathname = usePathname();
   const router = useRouter();
@@ -299,7 +300,9 @@ function WorkspaceShell({
         workspace,
         base,
         refreshWorkspace: () => {
-          void query.refetch();
+          void cache.invalidateQueries({
+            queryKey: ["workspace", workspaceId],
+          });
           void identity.refresh();
         },
       }}
@@ -349,64 +352,21 @@ function WorkspaceShell({
                 <span>{label(selected)}</span>
               </nav>
             </div>
-            <div className="aw-header-end aw-mobile-account">
-              <DropdownMenu.Root>
-                <DropdownMenu.Trigger asChild>
-                  <IconButton
-                    className="aw-account-trigger"
-                    aria-label="Open account menu"
-                  >
-                    <span className="aw-avatar" aria-hidden="true">
-                      {(
-                        identity.user.profile.displayName ||
-                        identity.email ||
-                        "A"
-                      )
-                        .slice(0, 1)
-                        .toUpperCase()}
-                    </span>
-                    <CaretDownIcon size={12} aria-hidden="true" />
-                  </IconButton>
-                </DropdownMenu.Trigger>
-                <DropdownMenu.Portal>
-                  <div className="aw-scope">
-                    <DropdownMenu.Content
-                      className="aw-menu"
-                      align="end"
-                      sideOffset={8}
-                    >
-                      <DropdownMenu.Label className="aw-menu-label">
-                        {identity.email ||
-                          identity.user.profile.displayName ||
-                          "Your account"}
-                      </DropdownMenu.Label>
-                      <DropdownMenu.Item asChild>
-                        <Link className="aw-menu-item" href={`${base}/account`}>
-                          <UserCircleIcon size={18} aria-hidden="true" />
-                          Account
-                        </Link>
-                      </DropdownMenu.Item>
-                      <DropdownMenu.Item asChild>
-                        <Link className="aw-menu-item" href="/app">
-                          <SquaresFourIcon size={18} aria-hidden="true" />
-                          All workspaces
-                        </Link>
-                      </DropdownMenu.Item>
-                      <DropdownMenu.Separator className="aw-menu-separator" />
-                      <DropdownMenu.Item
-                        className="aw-menu-item"
-                        disabled={logout.pending}
-                        onSelect={() => {
-                          void logout.run();
-                        }}
-                      >
-                        <SignOutIcon size={18} aria-hidden="true" />
-                        {logout.pending ? "Signing out" : "Sign out"}
-                      </DropdownMenu.Item>
-                    </DropdownMenu.Content>
-                  </div>
-                </DropdownMenu.Portal>
-              </DropdownMenu.Root>
+            <div className="aw-header-end">
+              <IconButton
+                aria-label="Refresh workspace"
+                title="Refresh workspace"
+                disabled={query.isFetching}
+                onClick={() => {
+                  void cache.invalidateQueries({
+                    queryKey: ["workspace", workspaceId],
+                  });
+                  void identity.refresh();
+                }}
+              >
+                <ArrowClockwiseIcon size={18} aria-hidden="true" />
+              </IconButton>
+              <div className="aw-mobile-account">{account(true)}</div>
             </div>
           </header>
           {Boolean(logout.error) && (

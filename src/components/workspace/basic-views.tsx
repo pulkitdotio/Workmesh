@@ -1,6 +1,7 @@
 "use client";
 
 import Link from "next/link";
+import { useState } from "react";
 import { useQuery } from "@tanstack/react-query";
 import { api } from "@/frontend/api/client";
 import type { Project, Task } from "@/frontend/api/types";
@@ -10,7 +11,6 @@ import { useWorkspace } from "./shell";
 import { ProjectEditor } from "./project-form";
 import { canEdit } from "@/frontend/api/types";
 import {
-  BackLink,
   Badge,
   EmptyState,
   ErrorNotice,
@@ -19,14 +19,21 @@ import {
   Loading,
   PageHeading,
   Panel,
+  Field,
 } from "./ui";
 
-export function ProjectRows({ preview = false }: { preview?: boolean }) {
+export function ProjectRows({
+  preview = false,
+  status,
+}: {
+  preview?: boolean;
+  status?: Project["status"];
+}) {
   const { workspace, base } = useWorkspace();
   const projects = usePaged<Project>(
-    ["workspace", workspace.id, "projects", "all"],
+    ["workspace", workspace.id, "projects", status ?? "all"],
     (cursor, signal) =>
-      api.projects(workspace.id, { cursor, limit: 20 }, signal),
+      api.projects(workspace.id, { cursor, limit: 20, status }, signal),
   );
   return (
     <Panel
@@ -55,9 +62,15 @@ export function ProjectRows({ preview = false }: { preview?: boolean }) {
         </div>
       ) : !projects.items.length ? (
         <EmptyState
-          title="No projects yet"
-          description="Organize tasks and dependencies in a shared project."
-          action={canEdit(workspace.role) ? <ProjectEditor /> : undefined}
+          title={status ? "No projects with this status" : "No projects yet"}
+          description={
+            status
+              ? "Choose another status to see more projects."
+              : "Organize tasks and dependencies in a shared project."
+          }
+          action={
+            !status && canEdit(workspace.role) ? <ProjectEditor /> : undefined
+          }
         />
       ) : (
         <>
@@ -209,6 +222,10 @@ export function WorkspaceOverview() {
 
 function FocusWork({ project }: { project: Project }) {
   const { workspace, base } = useWorkspace();
+  const risks = useQuery({
+    queryKey: ["workspace", workspace.id, "risks", project.id],
+    queryFn: ({ signal }) => api.risks(workspace.id, project.id, signal),
+  });
   const tasks = usePaged<Task>(
     ["workspace", workspace.id, "overview-tasks", project.id],
     (cursor, signal) =>
@@ -216,6 +233,30 @@ function FocusWork({ project }: { project: Project }) {
   );
   return (
     <Panel title="Recent work" description={project.name}>
+      {risks.isError ? (
+        <ErrorNotice
+          compact
+          error={risks.error}
+          retry={() => {
+            void risks.refetch();
+          }}
+        />
+      ) : (
+        risks.data && (
+          <div className="aw-attention-row">
+            <span>
+              {risks.data.data.overdueTaskIds.length} overdue ·{" "}
+              {risks.data.data.blockedTasks.length} blocked by prerequisites
+            </span>
+            <Link
+              className="aw-link"
+              href={`${base}/projects/${project.id}/risks`}
+            >
+              Inspect risks
+            </Link>
+          </div>
+        )
+      )}
       {tasks.isPending ? (
         <Loading label="Loading recent work" />
       ) : tasks.isError ? (
@@ -262,6 +303,7 @@ function FocusWork({ project }: { project: Project }) {
 }
 
 export function ProjectIndex() {
+  const [status, setStatus] = useState<Project["status"] | "">("");
   return (
     <>
       <PageHeading
@@ -269,80 +311,30 @@ export function ProjectIndex() {
         description="Open a project to inspect its work."
         action={<ProjectEditor />}
       />
-      <ProjectRows />
-    </>
-  );
-}
-
-export function ProjectRead({ projectId }: { projectId: string }) {
-  const { workspace, base } = useWorkspace();
-  const project = useQuery({
-    queryKey: ["workspace", workspace.id, "project", projectId],
-    queryFn: ({ signal }) => api.project(workspace.id, projectId, signal),
-  });
-  const tasks = usePaged<Task>(
-    ["workspace", workspace.id, "tasks", projectId, "all"],
-    (cursor, signal) =>
-      api.tasks(workspace.id, projectId, { cursor, limit: 20 }, signal),
-    !!project.data,
-  );
-  if (project.isPending) return <Loading label="Loading project" />;
-  if (project.isError || !project.data)
-    return (
-      <ErrorNotice
-        error={project.error}
-        retry={() => {
-          void project.refetch();
-        }}
-      />
-    );
-  return (
-    <>
-      <BackLink href={`${base}/projects`}>All projects</BackLink>
-      <PageHeading
-        title={project.data.data.name}
-        description={project.data.data.description ?? undefined}
-      />
-      <div className="aw-stack">
-        <div>
-          <Badge value={project.data.data.status} />
-        </div>
-        <Panel title="Tasks">
-          {tasks.isPending ? (
-            <Loading label="Loading tasks" />
-          ) : tasks.isError ? (
-            <ErrorNotice error={tasks.error} />
-          ) : !tasks.items.length ? (
-            <EmptyState
-              title="No tasks yet"
-              description="Tasks and dependencies will appear here as your team adds work."
-            />
-          ) : (
-            <ul className="aw-list">
-              {tasks.items.map((task) => (
-                <li key={task.id}>
-                  <div className="aw-list-row">
-                    <div>
-                      <h3>{task.title}</h3>
-                      {task.description && <p>{task.description}</p>}
-                    </div>
-                    <Badge value={task.status} />
-                  </div>
-                </li>
-              ))}
-            </ul>
+      <div className="aw-filter-row">
+        <Field label="Project status">
+          {(id) => (
+            <select
+              id={id}
+              className="aw-select"
+              value={status}
+              onChange={(event) =>
+                setStatus(event.target.value as Project["status"] | "")
+              }
+            >
+              <option value="">All statuses</option>
+              {(["planned", "active", "on_hold", "completed"] as const).map(
+                (value) => (
+                  <option key={value} value={value}>
+                    {value.replaceAll("_", " ")}
+                  </option>
+                ),
+              )}
+            </select>
           )}
-          <LoadMore
-            count={tasks.items.length}
-            noun="tasks"
-            hasNextPage={tasks.hasNextPage}
-            pending={tasks.isFetchingNextPage}
-            onLoad={() => {
-              void tasks.fetchNextPage();
-            }}
-          />
-        </Panel>
+        </Field>
       </div>
+      <ProjectRows status={status || undefined} />
     </>
   );
 }

@@ -7,6 +7,7 @@ import {
   type InputHTMLAttributes,
   type ReactNode,
   useId,
+  useRef,
 } from "react";
 import {
   ArrowLeftIcon,
@@ -363,20 +364,28 @@ export function Modal({
   onCloseFocus?: () => void;
   className?: string;
 }) {
+  const previousFocus = useRef<HTMLElement | null>(null);
   return (
     <Dialog.Root open={open} onOpenChange={onOpenChange}>
       <Dialog.Portal>
         <div className="aw-scope">
           <Dialog.Overlay className="aw-overlay" />
           <Dialog.Content
-            onCloseAutoFocus={
-              onCloseFocus
-                ? (event) => {
-                    event.preventDefault();
-                    onCloseFocus();
-                  }
-                : undefined
-            }
+            onOpenAutoFocus={() => {
+              previousFocus.current =
+                document.activeElement instanceof HTMLElement
+                  ? document.activeElement
+                  : null;
+            }}
+            onCloseAutoFocus={(event) => {
+              if (onCloseFocus) {
+                event.preventDefault();
+                onCloseFocus();
+              } else if (previousFocus.current?.isConnected) {
+                event.preventDefault();
+                previousFocus.current.focus();
+              }
+            }}
             className={`aw-dialog ${drawer ? "aw-drawer" : ""} ${drawer && side === "left" ? "aw-drawer-left" : ""} ${className}`}
           >
             <div className="aw-dialog-heading">
@@ -416,7 +425,9 @@ export function LoadMore({
   return (
     <div className="aw-pagination">
       <p>
-        {count} {noun} loaded{!hasNextPage ? " · End of list" : ""}
+        {count}{" "}
+        {count === 1 ? noun.replace(/ies$/, "y").replace(/s$/, "") : noun}{" "}
+        loaded{!hasNextPage ? " · End of list" : ""}
       </p>
       {hasNextPage && (
         <Button variant="secondary" pending={pending} onClick={onLoad}>

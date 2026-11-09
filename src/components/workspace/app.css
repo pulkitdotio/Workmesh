@@ -1448,6 +1448,267 @@
     padding-inline: 10px;
   }
 }
+.aw-scope .aw-preserve {
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+.aw-scope .aw-filter-row {
+  display: flex;
+  gap: 16px;
+  margin-bottom: 20px;
+}
+.aw-scope .aw-attention-row {
+  display: grid;
+  gap: 10px;
+  padding-bottom: 20px;
+  margin-bottom: 20px;
+  border-bottom: 1px solid var(--aw-line);
+  color: var(--aw-muted);
+}
+.aw-scope .aw-filter-row .aw-field {
+  min-width: 200px;
+}
+.aw-scope .aw-project-meta {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 12px 20px;
+  color: var(--aw-muted);
+  margin: -12px 0 20px;
+}
+.aw-scope .aw-status-summary {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 0 24px;
+}
+.aw-scope .aw-status-summary > div {
+  display: flex;
+  justify-content: space-between;
+  padding: 16px 0;
+  border-bottom: 1px solid var(--aw-line);
+}
+.aw-scope .aw-status-summary dt {
+  color: var(--aw-muted);
+}
+.aw-scope .aw-status-summary dd {
+  margin: 0;
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+}
+.aw-scope .aw-row-title {
+  color: var(--aw-text);
+  font-weight: 500;
+  text-decoration: none;
+  overflow-wrap: anywhere;
+}
+.aw-scope .aw-due-label {
+  display: block;
+  margin-top: 4px;
+  font-size: 0.8125rem;
+}
+.aw-scope .aw-danger-zone {
+  display: grid;
+  justify-items: start;
+  gap: 16px;
+  margin-top: 40px;
+  padding-top: 24px;
+  border-top: 1px solid #5d3838;
+}
+.aw-scope .aw-danger-zone > p {
+  color: var(--aw-muted);
+  max-width: 72ch;
+}
+.aw-scope .aw-comments {
+  list-style: none;
+  padding: 0;
+  margin: 0;
+}
+.aw-scope .aw-comments > li {
+  padding: 16px 0;
+  border-bottom: 1px solid var(--aw-line);
+}
+.aw-scope .aw-comment-meta {
+  display: flex;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 8px;
+  color: var(--aw-muted);
+  font-size: 0.8125rem;
+  margin-bottom: 10px;
+}
+.aw-scope .aw-view-note {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 12px;
+  color: var(--aw-muted);
+  margin-bottom: 20px;
+}
+.aw-scope .aw-board {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 16px;
+  align-items: start;
+}
+.aw-scope .aw-board-column {
+  border: 1px solid var(--aw-line);
+  border-radius: 12px;
+  padding: 12px;
+  background: #111111;
+  min-width: 0;
+}
+.aw-scope .aw-board-column > h2 {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 16px;
+  color: var(--aw-muted);
+  font-size: 0.875rem;
+}
+.aw-scope .aw-board-task {
+  padding: 16px 0;
+  border-top: 1px solid var(--aw-line);
+}
+.aw-scope .aw-board-task > a {
+  display: flex;
+  align-items: center;
+  min-height: 44px;
+}
+.aw-scope .aw-board-empty {
+  color: var(--aw-muted);
+  padding: 32px 8px;
+  text-align: center;
+}
+.aw-scope .aw-board-move {
+  margin-top: 20px;
+  display: grid;
+  gap: 12px;
+}
+.aw-scope .aw-board-move label {
+  font-size: 0.8125rem;
+  max-width: 100%;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.aw-scope .aw-board-move .aw-select {
+  font-size: 0.875rem;
+}
+.aw-scope .aw-dependency-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 16px;
+}
+.aw-scope .aw-dependency-path {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 12px;
+  min-width: 0;
+}
+.aw-scope .aw-dependency-path > span {
+  color: var(--aw-muted);
+}
+.aw-scope .aw-graph-canvas {
+  height: 520px;
+  width: 100%;
+  border: 1px solid var(--aw-line);
+  border-radius: 12px;
+  overflow: hidden;
+}
+.aw-scope .aw-graph-canvas .react-flow {
+  background: #0a0a0a;
+}
+.aw-scope .aw-graph-canvas .react-flow__node.aw-graph-task {
+  background: #171717;
+  border: 1px solid #626262;
+  border-radius: 12px;
+  padding: 16px;
+  color: #fafafa;
+  text-align: left;
+  font-family: inherit;
+  font-size: 0.875rem;
+}
+.aw-scope .aw-graph-canvas .react-flow__node.aw-graph-highlight {
+  border-color: #e8c987;
+  background: #292318;
+}
+.aw-scope .aw-graph-task a {
+  display: -webkit-box;
+  -webkit-line-clamp: 3;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+  font-weight: 500;
+  text-decoration: underline;
+  text-underline-offset: 4px;
+  min-height: 24px;
+}
+.aw-scope .aw-graph-meta {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin-top: 12px;
+}
+.aw-scope .aw-graph-canvas .react-flow__controls {
+  border: 1px solid #404040;
+  box-shadow: none;
+}
+.aw-scope .aw-graph-canvas .react-flow__controls-button {
+  height: 44px;
+  width: 44px;
+  background: #202020;
+  color: #fafafa;
+  border-color: #404040;
+}
+.aw-scope .aw-graph-canvas .react-flow__attribution {
+  background: #171717;
+  color: #d4d4d4;
+}
+.aw-scope .aw-risk-summary {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 16px 32px;
+  padding: 20px 0;
+  border-block: 1px solid var(--aw-line);
+  color: var(--aw-muted);
+}
+.aw-scope .aw-risk-summary strong {
+  color: var(--aw-text);
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+}
+.aw-scope .aw-evidence-links {
+  padding-left: 20px;
+  margin-top: 8px;
+  display: grid;
+  gap: 12px;
+}
+.aw-scope .aw-path-list {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px 24px;
+  padding-left: 20px;
+  margin: 16px 0 0;
+}
+@media (max-width: 1250px) {
+  .aw-scope .aw-board {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+@media (max-width: 600px) {
+  .aw-scope .aw-board {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .aw-scope .aw-project-meta {
+    margin-top: 0;
+  }
+  .aw-scope .aw-graph-canvas {
+    height: 420px;
+  }
+}
 @media (prefers-reduced-motion: reduce) {
   .aw-scope *,
   .aw-scope *::before,

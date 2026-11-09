@@ -1,12 +1,8 @@
 "use client";
 import { WorkspaceBoundary, useWorkspace } from "./shell";
-import {
-  AccountView,
-  ProjectIndex,
-  ProjectRead,
-  WorkspaceOverview,
-} from "./basic-views";
+import { AccountView, ProjectIndex, WorkspaceOverview } from "./basic-views";
 import { LinkButton, PageHeading } from "./ui";
+import { ProjectWorkspace } from "./work-management";
 
 export function WorkspaceApplication({
   workspaceId,
@@ -28,8 +24,14 @@ function CurrentScreen({ segments }: { segments: string[] }) {
     return <AccountView />;
   if (segments[0] === "projects" && segments.length === 1)
     return <ProjectIndex />;
-  if (segments[0] === "projects" && segments[1] && segments.length === 2)
-    return <ProjectRead projectId={segments[1]} />;
+  if (segments[0] === "projects" && segments[1] && segments.length <= 3)
+    return (
+      <ProjectWorkspace
+        key={segments[1]}
+        projectId={segments[1]}
+        view={segments[2] ?? "overview"}
+      />
+    );
   return (
     <div className="aw-stack">
       <PageHeading
