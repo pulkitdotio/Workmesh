@@ -32,6 +32,7 @@ export function AuthScreen({ mode }: { mode: "login" | "signup" }) {
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
   const [visible, setVisible] = useState(false);
+  const [redirecting, setRedirecting] = useState(false);
   const [checking, setChecking] = useState(!expired);
   useEffect(() => {
     let active = true;
@@ -80,7 +81,14 @@ export function AuthScreen({ mode }: { mode: "login" | "signup" }) {
     },
     (result) => {
       setPassword("");
-      router.replace(result === "confirm" ? "/check-email" : destination);
+      if (result === "confirm") {
+        router.replace("/check-email");
+      } else {
+        // Cross the verified auth boundary with fresh layout/session state.
+        // A cached or interrupted client transition must not require a refresh.
+        setRedirecting(true);
+        window.location.replace(destination);
+      }
     },
   );
 
@@ -165,16 +173,18 @@ export function AuthScreen({ mode }: { mode: "login" | "signup" }) {
         <ErrorNotice error={submit.error} compact />
         <Button
           type="submit"
-          pending={submit.pending}
+          pending={submit.pending || redirecting}
           className="aw-button-block"
         >
-          {submit.pending
-            ? mode === "login"
-              ? "Signing in"
-              : "Creating account"
-            : mode === "login"
-              ? "Sign in"
-              : "Create account"}
+          {redirecting
+            ? "Opening workspace…"
+            : submit.pending
+              ? mode === "login"
+                ? "Signing in"
+                : "Creating account"
+              : mode === "login"
+                ? "Sign in"
+                : "Create account"}
           <ArrowRightIcon size={18} aria-hidden="true" />
         </Button>
       </form>
