@@ -24,11 +24,11 @@ Multi-tenant workspaces contain projects, tasks, assignments, comments, dependen
 
 ## Capabilities and Constraints
 
-The public landing page uses fixed, labeled synthetic examples. Authentication UI and the authenticated application are not implemented in this milestone. No payments, customers/testimonials, autonomous execution, predictive risk percentages, chat/video, PDF ingestion, automatic background indexing, unlimited usage or compliance certification is claimed. Budget is ₹0; no live Gemini calls, database mutations or hosting in this redesign.
+The approved public landing page uses fixed, labeled synthetic examples and is frozen. Phase 9B authorizes the complete authenticated application against the existing backend; that implementation is in progress until its actual browser/API verification completes. No payments, customers/testimonials, autonomous execution, predictive risk percentages, chat/video, PDF ingestion, automatic background indexing, unlimited usage or compliance certification is claimed. Budget is ₹0; use mock AI/embeddings for repeatable frontend verification, with no deployment or billing changes.
 
 ## Brand Commitments
 
-AI Work OS. Plain, accurate product language. The existing hero, header, brand, Inter font metrics, controls and mountain asset are approved and frozen. The owner supplies a black post-hero direction and Polar/Linear/EasyUI reference screenshots in design.md; that brief remains untouched and authoritative.
+AI Work OS. Plain, accurate product language. The entire marketing page, its typography, controls, responsive behavior and assets are approved and frozen. Root design.md governs that preserved marketing surface. The operational app has separate Shadcn Dashboard references and an app-specific specification in docs/APP_DESIGN.md; do not copy the marketing preview into the working dashboard.
 
 ## Evidence on Hand
 

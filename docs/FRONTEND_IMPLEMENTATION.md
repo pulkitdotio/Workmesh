@@ -1,0 +1,39 @@
+# Application integration and verification
+
+Phase 9B is in progress. This guide records actual integration boundaries and completed evidence; it is not a claim that unbuilt screens are finished. [Application design](APP_DESIGN.md) covers visual authority. The existing backend handoff remains authoritative for business contracts.
+
+## Session and API transport
+
+One official Supabase browser client uses public URL/publishable configuration, PKCE, SDK-managed persistent session and refresh. Application fetches use **bearer JWTs only** with cookies omitted. The browser's session object supplies transport credentials; it is never trusted as authorization. `/api/me` verifies identity and each existing API independently checks current membership/role/nested scope. No privileged config, custom password store, business Data API access or auth bypass is added.
+
+Authenticated routes render no confidential server data before the client session/verified identity gate. A server-cookie/Proxy integration is unnecessary for this chosen supported bearer architecture; cookie transport remains available to existing backend clients without being mixed into the app. Auth changes, logout and expired-session rejection clear cached private state. No sensitive mutation is silently retried after a mid-operation session failure.
+
+The API layer is `src/frontend/api/`; DTOs are generated in `src/types/api.d.ts` from `docs/openapi.yaml`. GET reads support AbortSignals; writes await server confirmation. Error codes/request IDs are retained and non-JSON infrastructure responses become safe recovery messages. Generation, reindexing and approval have no automatic retry. Same-origin paths are encoded and no token enters a URL.
+
+## Dependency/tool compatibility
+
+- `@tanstack/react-query` 5.107.1: MIT, one scoped query cache, React18/19 peer range.
+- `radix-ui` 1.8.1: MIT, accessible dialog/menu primitives, React19 peer support.
+- `@xyflow/react` 12.12.1: MIT community graph, React>=17 support; no paid Pro feature.
+- Existing Phosphor icons MIT and self-hosted Inter SIL OFL remain available. No marketing asset or global CSS is replaced.
+
+OpenAPI TypeScript 7.13.0 generates the committed client types but currently declares TypeScript5 peers; the project uses6.0.3. Its attempted root dev install was refused, without force/legacy overrides. Generation succeeded through an isolated npm tool invocation. Reproduce without adding an incompatible root peer:
+
+```sh
+npx --yes --package=openapi-typescript@7.13.0 --package=typescript@5.9.3 openapi-typescript docs/openapi.yaml -o src/types/api.d.ts
+```
+
+Dependency installation used `--ignore-scripts`; initial runtime install audit reported zero vulnerabilities. Final audit/results will be recorded after the full app is verified.
+
+## Reference-source licensing
+
+Reviewed free `shadcndashboard/next-shadcn-dashboard` and `shadcndashboard/shadcndashboard` MIT licenses on 2026-11-09, including current free sidebar/navigation/dialog source. Their source is used to understand component patterns; implementation stays in this repository with original scoped styling and selected official primitives. No paid bundle, proprietary branding, demo business data or template Auth/database stack is included. Preserve package licenses; any incorporated source/notice will be identified here and in `THIRD_PARTY_NOTICES.md`.
+
+## Verification ledger
+
+- Baseline: clean `main`, origin correct, commit `94db194bf37c582a7525ba0120377f16f3e22c08`.
+- Ignored `.local/phase9b/baseline/`: whole landing/hero at 1440×900,1280×800,768×1024,390×844,360×800; original hashes, browser version and DPR1.
+- Ignored `.local/phase9b/research/`: actual gallery/demos/docs, dark/light/mobile/screens and DOM observations. An initial guessed form demo URL returned404; it is not counted as successful form research.
+- Foundation lint/typecheck/build/format/OpenAPI checks pass. **518 offline tests /29 files** include19 new API/session/permission-boundary cases and all499 backend units. **21 production-browser tests pass**, with entire approved marketing-page source/asset guards and0-pixel full-page differences at all five baseline sizes. A JSON-fixture ESM import incompatibility in the new test was corrected with explicit file loading; approved images were not refreshed. Authenticated screen checks remain pending until their milestones are built.
+
+Real E2E uses only existing project-bound marked synthetic Auth users, loaded privately in process. Do not log passwords/JWTs or write authenticated browser traces. Screenshots must not retain one-time invitation tokens. Mock generation/embeddings and the restrictive mock-only request header prevent consuming Gemini quota. SQL tests retain their separate guarded local database; no production reset or unrelated cleanup.

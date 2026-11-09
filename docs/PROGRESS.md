@@ -1,5 +1,14 @@
 ﻿# Progress
 
+## Phase 9B: complete authenticated frontend — in progress
+
+The owner authorizes all authenticated frontend groups in this comprehensive run, using Shadcn Dashboard as visual authority. The full landing is frozen. No deployment or paid service is authorized. [App design/research](APP_DESIGN.md), [integration/QA guide](FRONTEND_IMPLEMENTATION.md). Continue all internal milestones; this is not a phase-completion claim.
+
+- **A — foundation verified:** actual gallery, SaaS + AI/Modern, dark/light/mobile, tables, account forms, auth and Kanban browser research; real sidebar/filter interactions; inspected both free MIT repositories/source. Taste2.5.1 and Impeccable4.8.1 loaded, context ran once in Operate scope, surface contract persisted separately from marketing.
+- Added pinned React19-compatible Query/Radix/community React Flow dependencies (initial audit0); generated DTOs from the actual45-operation OpenAPI and a typed44-operation authenticated client. Chose coherent official Supabase bearer-session transport; no business API/schema/marketing change. The incompatible TypeScript5-only generator stays isolated from the TypeScript6 project.
+- Foundation checks: lint/typecheck/build/format/OpenAPI pass; **518 offline tests /29 files** (499 existing plus19 new client/session/permission-boundary cases). **21 production-browser tests pass**, including new whole-page source/asset guards and exact full-landing pixel comparisons at five widths, alongside original hero/navigation/accessibility checks. Approved screenshots stay ignored under `.local/phase9b/baseline/`.
+- Remaining B–E: actual authentication/onboarding/shell; work management/graphs/risks; planning/documents/search/Q&A; team/activity/settings and complete real browser/API/SQL/role/mobile verification. No UI milestone or complete frontend PASS is claimed yet. Milestone commit/push evidence is recorded in subsequent checkpoints.
+
 ## Phase 9A-R: dark landing redesign below the frozen hero
 
 Status: **PHASE 9A-R PASS** (2026-11-09). The owner's root [design.md](../design.md) is preserved verbatim. [Research/design](FRONTEND_DESIGN.md), [independent critique](FRONTEND_REDESIGN_CRITIQUE.md), [visual QA](../design-qa.md), [derived tokens](DESIGN.md). Phase 9A below is historical; its lower-page visual design was rejected and is superseded here.
