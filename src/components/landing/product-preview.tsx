@@ -1,10 +1,12 @@
 import {
+  ArrowRightIcon,
   CaretRightIcon,
   CircleHalfIcon,
   CircleIcon,
-  FolderSimpleIcon,
   FileTextIcon,
-  ArrowRightIcon,
+  FolderSimpleIcon,
+  ListChecksIcon,
+  StackIcon,
 } from "@phosphor-icons/react/ssr";
 import { previewTasks } from "./fixtures";
 
@@ -18,69 +20,74 @@ export function ProductPreview() {
     >
       <div className="landing-container">
         <div className="product-lead">
-          <h2 id="product-heading">A shared view of what comes next.</h2>
+          <h2 id="product-heading">
+            Your project,
+            <br />
+            in working order.
+          </h2>
           <p>
-            Projects, tasks, and the dependencies between them.
-            <br className="desktop-break" /> Clear enough for the whole team to
-            follow.
+            Keep the brief, the work, and what’s blocking it in one shared
+            workspace. Everyone can see the next move.
           </p>
         </div>
         <figure
           className="work-scene"
-          aria-label="Synthetic onboarding project preview"
+          aria-label="Illustrative preview: synthetic onboarding project, snapshot November 15"
         >
-          <div className="work-topline">
-            <div>
-              Product team
-              <CaretRightIcon size={14} aria-hidden="true" />
-              <span>Onboarding launch</span>
-            </div>
-            <span className="preview-disclosure">Illustrative preview</span>
+          <div className="scene-topline">
+            <span className="scene-breadcrumb">
+              Product team <CaretRightIcon size={14} aria-hidden="true" />{" "}
+              Projects
+            </span>
+            <span className="scene-disclosure">
+              Illustrative preview · Nov 15
+            </span>
           </div>
           <div className="work-layout">
             <aside
               className="work-sidebar"
-              aria-label="Example workspace sidebar"
+              aria-label="Example workspace context"
             >
-              <div className="team-identity">
-                <span>P</span>Product team
-              </div>
+              <span className="team-identity">
+                <span>P</span> Product team
+              </span>
               <div className="workspace-entry selected">
-                <FolderSimpleIcon size={17} aria-hidden="true" />
-                Projects
+                <FolderSimpleIcon size={17} aria-hidden="true" /> Projects
               </div>
               <div className="workspace-entry">
-                <FileTextIcon size={17} aria-hidden="true" />
-                Documents
+                <FileTextIcon size={17} aria-hidden="true" /> Knowledge
               </div>
-              <div className="project-location">Onboarding launch</div>
-              <div className="workspace-scope">
-                Team workspace
-                <br />
-                <span>Shared project context</span>
+              <div className="sidebar-project">
+                <span /> Onboarding launch
+              </div>
+              <div className="sidebar-foot">
+                <StackIcon size={16} aria-hidden="true" /> Team workspace
               </div>
             </aside>
             <div className="work-main">
               <div className="work-project-title">
                 <h3>Onboarding launch</h3>
-                <span className="project-state">
-                  <CircleHalfIcon size={16} aria-hidden="true" />
-                  Active
+                <span className="scene-status">
+                  <CircleHalfIcon size={15} aria-hidden="true" /> Active
                 </span>
               </div>
               <p className="project-purpose">
                 From sign-in to a team’s first project.
               </p>
+              <div className="work-view-label">
+                <ListChecksIcon size={17} aria-hidden="true" /> Tasks{" "}
+                <span>4 work items</span>
+              </div>
               <table className="work-table">
                 <caption className="sr-only">
-                  Four synthetic tasks in the onboarding project
+                  Four synthetic tasks with current status, owner and due date
                 </caption>
                 <thead>
                   <tr>
                     <th scope="col">Task</th>
                     <th scope="col">Status</th>
-                    <th scope="col">Priority</th>
-                    <th scope="col">Due</th>
+                    <th scope="col">Owner</th>
+                    <th scope="col">Due date</th>
                   </tr>
                 </thead>
                 <tbody>
@@ -99,76 +106,43 @@ export function ProductPreview() {
                         <span>{task.title}</span>
                       </td>
                       <td>{task.status}</td>
-                      <td>{task.priority}</td>
+                      <td>
+                        <span className="task-owner">{task.assignee}</span>
+                      </td>
                       <td className={index === 0 ? "overdue-date" : undefined}>
                         {task.date}
                         {index === 0 && (
-                          <span
-                            className="collapsed-overdue"
-                            aria-hidden="true"
-                          >
-                            {" · Overdue"}
-                          </span>
-                        )}
-                        {index === 0 && (
-                          <span className="sr-only">
-                            , overdue in this example
-                          </span>
+                          <span className="overdue-note">Overdue</span>
                         )}
                       </td>
                     </tr>
                   ))}
                 </tbody>
               </table>
-              <div className="work-chain">
-                <span>Depends on the work before it</span>
-                <p>
-                  Backend API <ArrowRightIcon size={14} aria-hidden="true" />{" "}
-                  Frontend Integration{" "}
-                  <ArrowRightIcon size={14} aria-hidden="true" /> QA{" "}
-                  <ArrowRightIcon size={14} aria-hidden="true" /> Launch
-                </p>
+              <div className="work-context">
+                <div>
+                  <span className="scene-label">Selected task · ONB-01</span>
+                  <h4>Backend API</h4>
+                  <p>Connect authentication and session validation.</p>
+                </div>
+                <div className="work-next">
+                  <span className="scene-label">Next dependency</span>
+                  <p>
+                    <ArrowRightIcon size={18} aria-hidden="true" /> Frontend
+                    Integration
+                  </p>
+                  <span>Waiting for Backend API to finish</span>
+                </div>
               </div>
             </div>
-            <aside
-              className="task-context"
-              aria-label="Example selected task context"
-            >
-              <div className="context-label">
-                Selected task <span>ONB-01</span>
-              </div>
-              <h4>Backend API</h4>
-              <p>Connect authentication and session validation.</p>
-              <dl>
-                <div>
-                  <dt>Status</dt>
-                  <dd>In progress</dd>
-                </div>
-                <div>
-                  <dt>Priority</dt>
-                  <dd>High</dd>
-                </div>
-                <div>
-                  <dt>Assignee</dt>
-                  <dd>RK</dd>
-                </div>
-                <div>
-                  <dt>Due date</dt>
-                  <dd className="overdue-date">Nov 14 · Overdue</dd>
-                </div>
-              </dl>
-              <div className="context-dependent">
-                <span>Work that depends on this</span>
-                <p>Frontend Integration</p>
-                <small>QA and Launch follow downstream.</small>
-              </div>
-            </aside>
           </div>
-          <figcaption>
-            One illustrative project, shown throughout this page. Sample
-            snapshot: November 15.
-          </figcaption>
         </figure>
+        <div className="product-footline">
+          <p>A shared place for projects, tasks and team knowledge.</p>
+          <a href="#how-it-works">
+            Start with a plan <ArrowRightIcon size={17} aria-hidden="true" />
+          </a>
+        </div>
       </div>
     </section>
   );

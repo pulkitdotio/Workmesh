@@ -10,13 +10,13 @@ for (const [width, height] of [
   [390, 844],
   [360, 800],
 ] as const) {
-  test(`app styling preserves landing outside auth CTAs after client navigation at ${width}px`, async ({
+  test(`app styling preserves the Phase 9D landing after client navigation at ${width}px`, async ({
     page,
   }) => {
-    const file = `${process.env.LANDING_BASELINE_DIR ?? ".local/phase9b/baseline"}/full-${width}.png`;
+    const file = `${process.env.LANDING_BASELINE_DIR ?? ".local/phase9d/approved"}/full-${width}.png`;
     test.skip(
       !existsSync(file),
-      "Supply the original approved LANDING_BASELINE_DIR; never refresh it from changed UI.",
+      "Supply the reviewed Phase 9D LANDING_BASELINE_DIR; hero has an independent pre-edit comparison.",
     );
     await page.setViewportSize({ width, height });
     await page.goto("/login");
@@ -33,11 +33,7 @@ for (const [width, height] of [
       `.local/phase9b/landing-transition/full-${width}.png`,
       current,
     );
-    expect(
-      await pixelDifference(page, await readFile(file), current, {
-        ignoreAuthActions: true,
-      }),
-    ).toEqual({
+    expect(await pixelDifference(page, await readFile(file), current)).toEqual({
       sameSize: true,
       changedPixels: 0,
     });

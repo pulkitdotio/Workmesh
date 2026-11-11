@@ -35,6 +35,7 @@ anatomy_image.jpeg
 # Installed developer hook contains a machine-specific skill path.
 .codex/hooks.json
 .impeccable/hook.cache.json
+.taste-skill/
 *.pem
 *.key
 *.dump

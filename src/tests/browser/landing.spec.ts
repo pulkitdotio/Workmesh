@@ -7,9 +7,13 @@ const viewports = [
   { width: 1672, height: 941 },
   { width: 1440, height: 900 },
   { width: 1280, height: 800 },
+  { width: 1024, height: 768 },
   { width: 768, height: 1024 },
   { width: 390, height: 844 },
   { width: 360, height: 800 },
+  { width: 320, height: 800 },
+  // CSS reflow equivalent to 200% zoom from 1440×900.
+  { width: 720, height: 450 },
 ];
 
 for (const viewport of viewports) {
@@ -38,7 +42,25 @@ for (const viewport of viewports) {
     await expect(
       page.getByText("No tasks created until an owner or admin approves."),
     ).toBeVisible();
-    await expect(page.getByText("Illustrative preview")).toBeVisible();
+    await expect(page.getByText("Illustrative preview · Nov 15")).toBeVisible();
+    await expect(page.locator(".review-sequence li")).toHaveText([
+      "1Brief",
+      "2Proposal",
+      "3Review",
+      "4Approval",
+    ]);
+    await expect(page.locator(".review-scene button")).toHaveCount(0);
+    await expect(page.locator("#planning-heading")).toHaveText(
+      "A plan worth reviewing. A decision that stays yours.",
+    );
+    await expect(page.locator("#closing-heading")).toHaveText(
+      "Give your next project a place to move forward.",
+    );
+    await expect(page.locator(".dependency-path > li")).toHaveCount(4);
+    await expect(page.locator(".landing-dark").first()).toHaveCSS(
+      "background-color",
+      "rgb(9, 9, 9)",
+    );
     await expect(page.locator(".hero-landscape")).toHaveCSS(
       "background-image",
       /mountains\.svg/,
@@ -179,4 +201,39 @@ test("reduced motion and keyboard focus remain visible", async ({ page }) => {
   await primary.hover();
   await expect(primary).toHaveCSS("transform", "none");
   await expect(primary).toHaveCSS("transition-duration", "0s");
+});
+
+test("lower-page keyboard navigation reveals every focused link immediately", async ({
+  page,
+}) => {
+  await page.emulateMedia({ reducedMotion: "no-preference" });
+  for (const width of [1440, 390, 320]) {
+    await page.setViewportSize({ width, height: 900 });
+    await page.goto("/");
+    await page.locator(".hero-actions .button").last().focus();
+    const links = page.locator(".landing-dark a:visible");
+    for (const link of await links.all()) {
+      await page.keyboard.press("Tab");
+      await expect(link).toBeFocused();
+      // Native focus scrolling commits on the next rendering frame. Bound this
+      // to 150ms so inherited long smooth scrolling cannot satisfy the check.
+      await expect
+        .poll(
+          () =>
+            link.evaluate((el) => {
+              const box = el.getBoundingClientRect();
+              // Browser scroll offsets round to whole pixels; rects are fractional.
+              return box.top >= -1 && box.bottom <= innerHeight + 1;
+            }),
+          {
+            timeout: 150,
+            intervals: [16, 16, 32, 64],
+            message: `${width}px: ${await link.textContent()}`,
+          },
+        )
+        .toBe(true);
+      await expect(link).toHaveCSS("outline-style", "solid");
+      await expect(page.locator("html")).toHaveCSS("scroll-behavior", "auto");
+    }
+  }
 });

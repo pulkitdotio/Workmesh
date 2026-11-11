@@ -6,12 +6,12 @@
   "public/fonts/InterVariable-latin.woff2": "01ee53a2d0ae40bb27365d76f4c92914e4d38c119c4656ad6b74d95f1ab82c3f",
   "public/fonts/InstrumentSans-latin.woff2": "264837567eb9af32ead900776cf913121268df49706a3dd450a171a0ad9dac68",
   "src/components/landing/dark-surface.tsx": "da19e20b8e4cc143cff2923f1a4a4a871a9a0d9701b762f32c225eb50765a9a9",
-  "src/components/landing/dark.css": "0fe146bac704b844315dd3bb0daafc1b2a90d177f6b1978a88f5734d3ccd1949",
-  "src/components/landing/features.tsx": "2ed9e2a5dc1b7ad76927abb65e7be1ad10ef0e4636f2a2b8d759adb05afbf3dd",
+  "src/components/landing/dark.css": "6ad1f39d93b821a1a5dba33d09f2030a65e3eb0c5a35866c9fbe72f1de1b524b",
+  "src/components/landing/features.tsx": "1c27c40d01098679bda618c0499a1a5a5b7cb63036d118259ec2e718f0d92fe8",
   "src/components/landing/fixtures.ts": "3c131c5f52eda46942ecec91bea489bf9be43791f842387131e94ec2efb1e55b",
-  "src/components/landing/footer.tsx": "90fcb23305928513b32cd88d61796c184f3bcafbcc7b68f0bba9076584061058",
+  "src/components/landing/footer.tsx": "ba6a01cc9056974fe5f39f120c710f9f2b8625a01249df22973b0ae2f3e10458",
   "src/components/landing/header.tsx": "1f2136b5d35d926900f76778184d1c1d75f5e1122849632005f103c1c0fcbd19",
   "src/components/landing/hero.tsx": "b52e49b3d4d586d25e8a7ed2d2f0b4840521884b87d0e91db62478ec3241db83",
-  "src/components/landing/product-preview.tsx": "cc180d5e4b56c2c309a54a4fc6c7dbe39aa1f247180e93b8f662d6415033c62b",
+  "src/components/landing/product-preview.tsx": "ea44aa5b59a51a58581be1e6eb8de9a628a3be8bfcd43f8a91d0aea8c58a1bc9",
   "src/components/landing/shared.tsx": "2e2993efe14a7b5b905553c4e4d4b3989f682f0a3579d6b6fd2503be302ccaa8"
 }
