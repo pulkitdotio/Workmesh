@@ -337,7 +337,7 @@ function TaskList({ projectId }: { projectId: string }) {
                 setFilters({ ...filters, status: event.target.value })
               }
             >
-              <option value="">All statuses</option>
+              <option value="">Any status</option>
               {taskStates.map((status) => (
                 <option value={status} key={status}>
                   {label(status)}

@@ -319,7 +319,7 @@ export function ProjectIndex() {
                 setStatus(event.target.value as Project["status"] | "")
               }
             >
-              <option value="">All statuses</option>
+              <option value="">Any status</option>
               {(["planned", "active", "on_hold", "completed"] as const).map(
                 (value) => (
                   <option key={value} value={value}>

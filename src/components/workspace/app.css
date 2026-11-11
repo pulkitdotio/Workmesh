@@ -295,6 +295,27 @@
   line-height: 1.5;
   padding: 10px 12px;
 }
+/* Phosphor CaretDown geometry; native select semantics and popup are retained. */
+.aw-scope .aw-select {
+  appearance: none;
+  padding-inline-end: 48px;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 256 256'%3E%3Cpath d='m208 96-80 80-80-80' fill='none' stroke='%23a3a3a3' stroke-width='16' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E");
+  background-repeat: no-repeat;
+  background-size: 16px 16px;
+  background-position: right 16px center;
+  text-overflow: ellipsis;
+}
+.aw-scope .aw-select:dir(rtl),
+.aw-scope .aw-select[dir="rtl"] {
+  background-position: left 16px center;
+}
+@media (forced-colors: active) {
+  .aw-scope .aw-select {
+    appearance: auto;
+    background-image: none;
+    padding-inline-end: 12px;
+  }
+}
 .aw-scope .aw-input::placeholder,
 .aw-scope .aw-textarea::placeholder {
   color: #a3a3a3;
@@ -1010,7 +1031,7 @@
 }
 .aw-scope .aw-workspace-field .aw-select {
   font-size: 0.875rem;
-  background: #171717;
+  background-color: #171717;
 }
 .aw-scope .aw-workspace-role {
   display: flex;

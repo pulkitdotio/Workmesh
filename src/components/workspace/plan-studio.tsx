@@ -163,7 +163,7 @@ function StudioContent() {
                     value={status}
                     onChange={(event) => setStatus(event.target.value)}
                   >
-                    <option value="">All statuses</option>
+                    <option value="">Any status</option>
                     {["pending", "approved", "rejected", "failed"].map(
                       (value) => (
                         <option key={value} value={value}>
