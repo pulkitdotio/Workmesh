@@ -1,4 +1,12 @@
-# Phase 9A-R — landing page below the frozen hero
+# Landing design record
+
+## Phase 9D — current lower-page reinvention
+
+The owner's 2026-11-12 request supersedes the old lower-page freeze. The current hero remains fully frozen, including Sign up / Log in. The lower page now uses neutral black/graphite, a wide task workspace, full-width proposal review, an unframed dependency path and an answer/source document spread. Existing authentication destinations form the close. [Direction, independent reviews, skills, screenshots, regression evidence and limitations](LANDING_REDESIGN_V2.md).
+
+Instrument Sans remains scoped below the hero. All four lower components and their scoped stylesheet were rebuilt; old compositions/styles were removed. The global CSS, root layout, Hero, LandingHeader, shared primitives, fonts and terrain remain byte-identical. The only app changes are the three `Any status` labels and shared native-select arrow treatment.
+
+## Historical Phase 9A-R — landing page below the frozen hero
 
 Phase 9B adds the complete authenticated application separately. Its visual authority, implementation and QA are in [APP_DESIGN.md](APP_DESIGN.md) and [FRONTEND_IMPLEMENTATION.md](FRONTEND_IMPLEMENTATION.md). This historical marketing record remains specific to the frozen public page.
 
