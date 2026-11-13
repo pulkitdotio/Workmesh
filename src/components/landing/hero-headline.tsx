@@ -7,7 +7,7 @@ export function HeroHeadline() {
   useEffect(() => {
     const openingTimer = window.setTimeout(
       () => setOpeningComplete(true),
-      window.matchMedia("(prefers-reduced-motion: reduce)").matches ? 0 : 2350,
+      window.matchMedia("(prefers-reduced-motion: reduce)").matches ? 0 : 2075,
     );
     return () => {
       window.clearTimeout(openingTimer);

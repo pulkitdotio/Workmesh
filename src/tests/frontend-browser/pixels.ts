@@ -1,5 +1,14 @@
 import type { Page } from "@playwright/test";
 
+// Motion has a separate frame-stability regression. Static goldens use a fresh
+// text raster, avoiding Chromium's load-dependent animated glyph texture cache.
+export async function freezeHeadlineForScreenshot(page: Page) {
+  await page.addStyleTag({
+    content:
+      ".hero-word { animation: none !important; will-change: auto !important; }",
+  });
+}
+
 // Owner-requested auth CTAs replace the original hero action pair. Preserve the
 // original goldens and compare every pixel outside that pair and its hover shadow.
 // Bounds were measured before editing; fonts, CSS, header and terrain stay frozen.

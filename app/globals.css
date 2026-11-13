@@ -352,12 +352,14 @@
         backwards;
     }
     .hero h1 .hero-word {
+      /* Keep the six filtered words on a consistent rendering layer. */
+      will-change: transform, filter;
       animation: hero-word-enter 1.1s cubic-bezier(0.22, 1, 0.36, 1) both;
     }
     .hero-subtitle,
     .hero-actions {
-      /* Last word: 750ms delay + 1100ms entrance. */
-      animation: hero-actions-enter 0.5s ease 1.85s backwards;
+      /* Last word reaches its resting pose at 750ms + 75% of 1100ms. */
+      animation: hero-actions-enter 0.5s ease 1.575s backwards;
     }
     /* Release the opening layers once all three entrances have finished. */
     body:has(#hero-heading[data-opening-complete]) .landing-header,
@@ -412,12 +414,13 @@
     from {
       opacity: 0;
       filter: blur(10px);
-      transform: translateY(0.45em);
+      transform: translate3d(0, 0.45em, 0);
     }
+    75%,
     to {
       opacity: 1;
-      filter: none;
-      transform: none;
+      filter: blur(0);
+      transform: translate3d(0, 0, 0);
     }
   }
   .hero-subtitle {

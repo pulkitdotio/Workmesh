@@ -2,7 +2,10 @@ import { expect, test } from "@playwright/test";
 import { readFile, mkdir, writeFile } from "node:fs/promises";
 import { existsSync, readFileSync } from "node:fs";
 import { createHash } from "node:crypto";
-import { pixelDifference } from "../frontend-browser/pixels";
+import {
+  pixelDifference,
+  freezeHeadlineForScreenshot,
+} from "../frontend-browser/pixels";
 const frozen: Record<string, string> = JSON.parse(
   readFileSync("src/tests/browser/landing-source-digests.json", "utf8"),
 );
@@ -21,7 +24,7 @@ test("reviewed Phase 9D marketing sources and protected hero assets match their 
 // Only full-page expectations change for the authorized footer refinement.
 // Historical hero images and the current hero's pre-edit captures stay intact.
 const baseline =
-  process.env.LANDING_BASELINE_DIR ?? ".local/hero-stable/baseline";
+  process.env.LANDING_BASELINE_DIR ?? ".local/hero-smooth/baseline";
 for (const [width, height] of [
   [1440, 900],
   [1280, 800],
@@ -45,6 +48,7 @@ for (const [width, height] of [
       "data-opening-complete",
       "true",
     );
+    await freezeHeadlineForScreenshot(page);
     await page
       .locator("footer")
       .evaluate((el) => el.scrollIntoView({ behavior: "instant" }));

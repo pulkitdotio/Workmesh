@@ -1,7 +1,7 @@
 import { test, expect } from "@playwright/test";
 import { existsSync } from "node:fs";
 import { mkdir, readFile, writeFile } from "node:fs/promises";
-import { pixelDifference } from "./pixels";
+import { pixelDifference, freezeHeadlineForScreenshot } from "./pixels";
 
 for (const [width, height] of [
   [1440, 900],
@@ -13,7 +13,7 @@ for (const [width, height] of [
   test(`app styling preserves the seascape landing after client navigation at ${width}px`, async ({
     page,
   }) => {
-    const file = `${process.env.LANDING_BASELINE_DIR ?? ".local/hero-stable/baseline"}/full-${width}.png`;
+    const file = `${process.env.LANDING_BASELINE_DIR ?? ".local/hero-smooth/baseline"}/full-${width}.png`;
     test.skip(
       !existsSync(file),
       "Supply the reviewed footer LANDING_BASELINE_DIR; hero has an independent pre-edit comparison.",
@@ -31,6 +31,7 @@ for (const [width, height] of [
       "data-opening-complete",
       "true",
     );
+    await freezeHeadlineForScreenshot(page);
     await page
       .locator("footer")
       .evaluate((el) => el.scrollIntoView({ behavior: "instant" }));

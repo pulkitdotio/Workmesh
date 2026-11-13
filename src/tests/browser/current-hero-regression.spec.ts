@@ -1,13 +1,16 @@
 import { expect, test } from "@playwright/test";
 import { existsSync } from "node:fs";
 import { readFile, mkdir, writeFile } from "node:fs/promises";
-import { pixelDifference } from "../frontend-browser/pixels";
+import {
+  pixelDifference,
+  freezeHeadlineForScreenshot,
+} from "../frontend-browser/pixels";
 
 // Reviewed persistent-word headline after the owner-requested shift fix.
-// Original Phase 9D captures remain in .local/hero-stable/baseline; unchanged hero
+// Original Phase 9D captures remain in .local/hero-smooth/baseline; unchanged hero
 // regions are separately checked against those originals during capture.
 const baseline =
-  process.env.CURRENT_HERO_BASELINE_DIR ?? ".local/hero-stable/baseline";
+  process.env.CURRENT_HERO_BASELINE_DIR ?? ".local/hero-smooth/baseline";
 for (const [width, height] of [
   [1440, 900],
   [1280, 800],
@@ -32,6 +35,7 @@ for (const [width, height] of [
       "data-opening-complete",
       "true",
     );
+    await freezeHeadlineForScreenshot(page);
     await page.mouse.move(0, 0);
     await mkdir(".local/phase9d/hero-regression", { recursive: true });
     async function compare(name: string) {

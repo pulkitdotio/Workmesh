@@ -1,5 +1,11 @@
 ﻿# Progress
 
+## 2026-11-13 — remove word finishing jitter and fade gap
+
+- Measured the prior finishing tail: a word still moved 0.084px at 75% and 0.0043px at 90%, with fractional blur. Retained the same rise/blur/stagger/easing, but reach the final pose by 75% and hold it; use consistent 3D translation/zero-blur endpoints and narrowly scoped layer hints on the six words. No node replacement or per-frame React work. Subtitle/buttons now begin at the last word's visible finish: **1575ms**, 275ms earlier; cleanup follows at 2075ms. No navbar, pill, scene, text or typography redesign.
+- Focused Chromium 1440/390px checks pass: all six words have identical geometry/filter/transform through 75–120% samples, H1 end/cleanup screenshots are identical, fades are hidden at 1574ms and visibly underway at 1600ms, and reduced motion is immediate. Build, affected-code lint/typecheck, changed-file formatting and **four targeted browser regressions** pass. Actual animated-frame stability is checked separately from cross-run static goldens: only static screenshots disable the headline animation/layer hint to normalize Chromium's load-dependent glyph textures; actual-motion tests keep them active and compare frames directly. Reviewed captures are in `.local/hero-smooth/`; historical captures stay intact. This verifies browser behavior, not physical-device frame rates.
+- This correction starts from `007a980` and is committed/pushed as one commit, identified in the completion response. Only animation code, its source/screenshot expectations and this brief record change. Owner config/pnpm files, footer, app/backend, environment and dependencies remain untouched. No full suites, database/API tests, paid calls or deployment; stop for owner review.
+
 ## 2026-11-13 — stable headline and synchronized hero sequence
 
 - Removed the H1's post-entrance text-node replacement; the same six word spans remain throughout. The finished blur resolves to `none`. Desktop/mobile browser checks confirm identical H1 pixels at the end, later, and after cleanup, with zero child-node replacements. Announcement pill now uses the navbar's 120ms delay, 900ms duration, −28px/96% entrance and curve, without the navbar's horizontal centering transform. Subtitle and buttons share the 1850ms delay and 500ms fade; reduced motion shows all content immediately.

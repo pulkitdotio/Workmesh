@@ -3,7 +3,10 @@ import { readFile, mkdir } from "node:fs/promises";
 import { existsSync } from "node:fs";
 import { createHash } from "node:crypto";
 import path from "node:path";
-import { pixelDifference } from "../frontend-browser/pixels";
+import {
+  pixelDifference,
+  freezeHeadlineForScreenshot,
+} from "../frontend-browser/pixels";
 
 // Approved at b8fb460, except the owner's 2026-11-10 auth CTA replacement.
 // Original screenshots are retained; only the measured action region is excluded.
@@ -11,11 +14,11 @@ import { pixelDifference } from "../frontend-browser/pixels";
 // stable word spans. All historical goldens remain in their original folders.
 const frozenFiles: Record<string, string> = {
   "src/components/landing/hero-headline.tsx":
-    "48b7ffb0d0c13082df89d430bd9b822fd2ca8caf26b9ad680ec0d964a510957c",
+    "a9c56b1cd178d3f173cefad34648d452a80c897c74f52864a64fed2d51584e9c",
   // Phase 9A-R removed obsolete lower-page CSS only; all 81 shared/frozen rules
   // were independently compared to b8fb460 before this new file digest was set.
   "app/globals.css":
-    "7402f3556a2739df44691de7e168150e80f8bb50797ba4b2b31043e4ce84fc2d",
+    "14c01feb19168d841848932861a9bcc475a2ad1e4d3b2a3e1bf11580ef5961a7",
   "app/layout.tsx":
     "35d23bcf9f2a53e9a14d779472f92301410264be0910ade896ca146a2257c6d5",
   "src/components/landing/hero.tsx":
@@ -30,7 +33,7 @@ const frozenFiles: Record<string, string> = {
     "01ee53a2d0ae40bb27365d76f4c92914e4d38c119c4656ad6b74d95f1ab82c3f",
 };
 const baselineDir =
-  process.env.HERO_BASELINE_DIR ?? ".local/hero-stable/baseline";
+  process.env.HERO_BASELINE_DIR ?? ".local/hero-smooth/baseline";
 const afterDir = ".local/phase9ar/hero-regression";
 
 test("approved hero source, brand, font and terrain are unchanged", async () => {
@@ -89,6 +92,7 @@ for (const [width, height] of [
       "data-opening-complete",
       "true",
     );
+    await freezeHeadlineForScreenshot(page);
     await page.mouse.move(0, 0);
     await comparePixels(page, `hero-${width}`, await page.screenshot());
     await page.locator(".hero-actions .button").first().hover();

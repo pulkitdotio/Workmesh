@@ -1,7 +1,7 @@
 {
   "app/page.tsx": "e726253c40ba4d706bd52032995419a730f20c2fb541c8b6c286d203f10c4082",
   "app/layout.tsx": "35d23bcf9f2a53e9a14d779472f92301410264be0910ade896ca146a2257c6d5",
-  "app/globals.css": "7402f3556a2739df44691de7e168150e80f8bb50797ba4b2b31043e4ce84fc2d",
+  "app/globals.css": "14c01feb19168d841848932861a9bcc475a2ad1e4d3b2a3e1bf11580ef5961a7",
   "public/mountains.svg": "ba86c28688b3b94646ba20b11233f5b4b8f67b6b3d512b309716a8d844039e7a",
   "public/fonts/InterVariable-latin.woff2": "01ee53a2d0ae40bb27365d76f4c92914e4d38c119c4656ad6b74d95f1ab82c3f",
   "public/fonts/InstrumentSans-latin.woff2": "264837567eb9af32ead900776cf913121268df49706a3dd450a171a0ad9dac68",
@@ -17,5 +17,5 @@
   "src/components/landing/footer.css": "99640592dfa6f688f398f5bb5b9875403fa6fd40236db3722701007ce20723a4",
   "public/fonts/STIXTwoText-latin.woff2": "204888e44da6eecf702a33dc8324b367fb7548f1f6750a64d5860ea859715f83",
   "public/images/footer-seascape.webp": "ea195a90bc21fce841dee25b65f1d76560b98debc8132bf7db6710620f19dc92",
-  "src/components/landing/hero-headline.tsx": "48b7ffb0d0c13082df89d430bd9b822fd2ca8caf26b9ad680ec0d964a510957c"
+  "src/components/landing/hero-headline.tsx": "a9c56b1cd178d3f173cefad34648d452a80c897c74f52864a64fed2d51584e9c"
 }
