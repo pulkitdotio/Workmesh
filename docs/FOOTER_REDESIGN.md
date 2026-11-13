@@ -1,5 +1,61 @@
 # Precision seascape footer redesign
 
+## 2026-11-13 — final whitespace correction and first The Fading effect
+
+**Status: PASS for the final scoped correction.** The owner's annotated screenshot identifies the remaining empty regions beneath the brand/Product and Workspace columns. This correction changes only footer composition/spacing, fade height and navigation hover. The previously approved typography, copy, colors, URLs, original image bytes and the rest of the product are preserved.
+
+### Recomposition and measured height
+
+The brand gains a 48px internal top offset and the navigation's offset increases from 3px to 35px, placing them closer to their respective cloud contours. The newly unnecessary upper frame padding then drops from 48px to 16px. The brand's net position is 16px lower, while navigation retains its comfortable original screen position after its internal repositioning and the upper-space removal. The lower illustration allowance drops from the previous 280–380px rule to `max(216px, calc(22vw - 152px))`; the responsive term preserves clearance on very wide screens. There is no fixed footer height or minimum-height shortcut.
+
+Actual Chromium CSS-pixel measurements, fonts and lazy image ready:
+
+| Viewport   | Fade before → after | Footer before → after | Combined before → after | Height removed |
+| ---------- | ------------------: | --------------------: | ----------------------: | -------------: |
+| 1672 × 941 |           160 → 128 |             676 → 512 |               836 → 640 |   196px /23.4% |
+| 1440 × 900 |         144 → 115.2 |           641.6 → 512 |           785.6 → 627.2 | 158.4px /20.2% |
+| 390 × 844  |            100 → 84 |         665.1 → 593.1 |           765.1 → 677.1 |    88px /11.5% |
+
+The total document height is **5748 → 5590px** at 1440px, **5839 → 5643px** at 1672px and **6677 → 6589px** at 390px. The unchanged hero/middle account for the remaining page. The smaller mobile reduction is intentional: stacked content and usable links determine its necessary height.
+
+The marked gaps were measured against the _rendered cloud contour_, not the invisible rectangular image box:
+
+| Sample                 |                              Brand/copyright to cloud | Product last label to cloud | Workspace last label to cloud |
+| ---------------------- | ----------------------------------------------------: | --------------------------: | ----------------------------: |
+| 1672px, before → after |                                        216.7 → 36.7px |                  184 → 20px |                    196 → 32px |
+| 1440px, before → after |                                        217.3 → 72.3px |                  176 → 47px |                    172 → 43px |
+| 390px, before → after  | Navigation occupies the space below the stacked brand |               66.9 → 22.9px |                100.9 → 62.9px |
+
+Measurement method: browser-measured last-content rectangles and actual full-page raster captures; text visibility is temporarily hidden without changing layout to sample the decorative cloud layer. The first three consecutive rows with at least 6% pixels below gray 220 in the column window define a repeatable visible-ink contour. These are threshold-based visual distances, not semantic image bounds. Before-position measurements use the exact committed prior CSS, checked against the genuine pre-edit height captures. The first tighter pass left only 4px at the widest Product column, so 16px of clearance was restored before final verification.
+
+On phones, upper padding is 24px, lower allowance 136px, and the undistorted scene is 800px wide rather than 900px; the existing 78% horizontal anchor stays. The source's `sizes` attribute follows that composition. Desktop retains the original width rule and aspect ratio. Existing bottom offsets are unchanged, so shortening the footer raises the cloud/horizon/boat together while preserving a complete mast, sail, rigging and hull with more than 20px below it. No source image was edited, generated or recompressed. Cloud, ocean and boat remain recognizable, with no text overlap in the required captures. The 160px paper-edge blend remains below the text.
+
+The same neutral grayscale stops connect `#090909` to `#FAF9F8`. Only fade height changes to `clamp(96px, 8vw, 128px)`, or 84px on phones. Its smooth white endpoint and the middle sections' black remain intact. All eight captured viewport font-role records (family, size and line height) are identical before/after.
+
+### First The Fading example
+
+The [requested article](https://dev.to/afif/100-underline-overlay-animation-the-ultimate-css-collection-4p40) was opened in an actual browser; **The Fading** and its embedded **Pen QWGPQxp** were identified. The embed/raw CodePen source was blocked in this environment. The owner then supplied the first example's exact `.fading-1` CSS. That supplied source was rendered separately in Chromium and compared with the footer at rest, hover and exit; no alternative effect was invented.
+
+The replacement is one background: `linear-gradient(90deg, transparent, currentColor, transparent) bottom / var(--d, 0) 3px no-repeat`. Hover sets `--d: 100%`. It expands/contracts from the center because the original `bottom` shorthand resolves to `50% 100%`. The source's **500ms / ease** timing is preserved; only `background-size` transitions, replacing the source's unbounded `transition: 0.5s`. Its black center is adapted to the existing footer ink through `currentColor`. No position/scale animation, pseudo-element line, double underline, JavaScript or animation package is involved.
+
+The old Portfolio pseudo-elements, geometry, stagger and curves are removed. Only the six footer navigation labels receive the new background, within the same real anchors and ≥44 × 44px targets. Keyboard focus shows the full gradient immediately, preserving the 2px focus outline and 5px offset. Reduced-motion hover/focus is immediate with no transition; touch navigation works without hover. Code review accepts the explicitly selected 500ms background-size paint effect for these small occasional links; no composite-only or measured frame-rate claim is made.
+
+`THIRD_PARTY_NOTICES.md` replaces the current Codrops implementation attribution with **Temani Afif**, links the article and [public Pen](https://codepen.io/t_afif/pen/QWGPQxp), and retains the full MIT permission/disclaimer. [CodePen's official policy](https://blog.codepen.io/documentation/licensing/) assigns MIT to public Pens. Historical design records below still describe the earlier effect; no old effect CSS remains in the product.
+
+### Final verification and limits
+
+- `npm.cmd run lint`, `typecheck`, `test` (**537 tests /32 files**) and `build`: PASS.
+- `npm.cmd run test:landing`: **36 PASS**, including unchanged hero idle/hover/disclosure guards, nine-size axe A/AA checks with zero violations, seven required boat/target/ending-bound checks, and revised exact Fading hover/out/focus/reduced-motion/touch tests. The final ending now has tighter explicit regression budgets, so the rejected previous height cannot silently return.
+- `npm.cmd run test:frontend`: **12 PASS**, including five exact full-page auth/app-to-home comparisons. Authentication/application source is unchanged.
+- Changed-file formatting and exact footer detector: PASS (`[]` /exit 0). Whole-repo `format:check` still flags only the original owner-modified `next.config.ts` and untracked `pnpm-lock.yaml`; they and `pnpm-workspace.yaml` are preserved/excluded.
+- All seven required viewports plus 1024px were captured before/after. Brand, navigation and art were visually reviewed at desktop/tablet/phone sizes; no overflow, distortion, awkward boat/horizon crop or text/cloud overlap was observed. No unrelated design workflow or new font was used.
+- 49 protected-region comparisons: hero, product, planning and dependency captures are identical. Knowledge interiors are also identical; 1440px and 360px element captures differ only in their last fractional clip row sampling the new adjacent fade (181 and 45 pixels respectively). No hero golden, protected source digest or unrelated assertion was replaced. Footer-only full-page expectations move to `.local/footer-final/verified/`; all older images remain intact.
+- The screenshot inputs remain outside product assets. The original seascape, font binaries, global CSS, page composition, hero/header, mountains, dark stylesheet/product source, app/auth/backend/database and artwork provenance are unchanged. No external AI call, paid service, new dependency, database command, migration or deployment occurred. `.env.local` remains ignored and unstaged.
+
+Current review artifacts remain ignored under `.local/footer-final/`: `{before,after}/footer-{1672,1440,1280,768,390,360,320}.png`, matching `transition-*` and `full-*` captures, `gaps.json`, `boundary-evidence.json`, `interaction/{rest,hover,focus,reduced-motion}.png`, and the exact owner-source `fading-owner-source.css`, `fading-source-states.json`, `fading-source-{idle,hover}.png`. Browser evidence is Chromium 156.0.8078.4, including viewport/touch/reflow emulation; physical devices, Safari, native zoom and screen-reader operation remain untested. Native artwork resolution remains finite. The live CodePen was not claimed accessible.
+
+Changed files are `src/components/landing/{footer.css,footer.tsx}`, `src/tests/browser/{footer-refinement.spec.ts,landing-freeze.spec.ts,landing-source-digests.json}`, `src/tests/frontend-browser/landing-transition.spec.ts`, `THIRD_PARTY_NOTICES.md`, and `docs/{FOOTER_REDESIGN.md,FRONTEND_DESIGN.md,PROGRESS.md}`. Commit/push identities are in Git history, the progress record and completion response. **Stop after this correction. Next step: owner visual review.**
+
 ## 2026-11-13 — compact footer and Portfolio hover refinement
 
 **Status: PASS for the requested refinement, with the explicitly permitted pre-existing repository-formatting exception.** The owner approved the artistic direction and requested only a shorter ending, smaller complementary typography and Codrops' seventh Portfolio hover. This entry supersedes the original sizing/interaction decisions below; the original artwork and its provenance are unchanged. No hero, product section, page composition, authentication/app, backend, database, dependency or font asset changed.

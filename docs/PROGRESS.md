@@ -1,5 +1,17 @@
 ﻿# Progress
 
+## 2026-11-13 — final footer gap correction and first The Fading hover — PASS
+
+Completed only the annotated screenshot's remaining spacing correction and replacement of Portfolio with the exact first The Fading effect. [Composition, actual height/cloud-gap measurements, source validation, licensing, screenshots and verification](FOOTER_REDESIGN.md#2026-11-13--final-whitespace-correction-and-first-the-fading-effect).
+
+- **Height:** at 1440px, fade **144 → 115.2px**, footer **641.6 → 512px**, combined **785.6 → 627.2px** (−158.4px /20.2%). At 1672px, combined **836 → 640px** (−23.4%). At 390px, fade **100 → 84px**, footer **665.1 → 593.1px**, combined **765.1 → 677.1px** (−88px /11.5%). Document heights reduce by the same amounts, subject to pixel rounding.
+- **Marked gaps:** at 1672px, browser/raster contour measurements fall from **216.7/184/196px** to **36.7/20/32px** beneath Brand/Product/Workspace. Internal content positioning precedes upper-frame removal; a responsive illustration allowance and a proportional 800px phone composition retain the complete boat/clouds. Fonts, copy, colors, URLs and image bytes are unchanged.
+- **Hover:** article opened in Chromium and The Fading's Pen identified. The blocked embed was resolved by the owner's exact CSS; its centered transparent–ink–transparent 3px background, 0→100% width and **500ms ease** are verified against a separate source render. Portfolio code is removed. Keyboard/reduced-motion feedback is immediate, focus outline and touch targets persist, and Temani Afif/MIT attribution replaces the current Codrops notice.
+- **Checks:** lint, explicit typecheck, build, **537 offline tests /32 files**, **36 landing tests**, **12 frontend tests**, modified-file formatting and footer detector (`[]`) pass. Zero axe A/AA violations. Hero/source goldens are intact. All four middle interiors match; two Knowledge captures differ only in the final clip row adjoining the changed fade. Only footer-specific expectations change.
+- **Limits:** the known whole-repo format failures remain `next.config.ts` and untracked `pnpm-lock.yaml`; these and `pnpm-workspace.yaml` are untouched/excluded. Chromium viewport/touch/reflow emulation was checked; physical devices, Safari, native zoom and screen readers remain untested. No live CodePen accessibility, frame-rate benchmark or independent-agent review is claimed.
+- **Git:** implementation **`399266309aefd60b13dee5ccbacf78cbf41689a8`** pushed to `origin/main`, exact remote SHA verified. Handoff documentation follows separately, with its SHA in Git history and the completion response. Staged exact-scope/credential-pattern/source/art/font/provenance guards pass; `.env.local` stays ignored and unstaged. QA remains ignored under `.local/footer-final/`.
+- No hero/header/middle, app/auth, backend/API, database, migration, dependency, illustration-asset or other product change; no paid service, Gemini call or deployment. **Stop after this correction. Next request: owner visual review.**
+
 ## 2026-11-13 — compact footer, typography and Portfolio hover refinement — PASS
 
 Completed only the owner's three requested refinements: a shorter final section/fade, smaller complementary serif/sans typography and the exact Codrops seventh **Portfolio / `link--dia`** interaction. [Measurements, source comparison, motion review, licensing, screenshots and checks](FOOTER_REDESIGN.md#2026-11-13--compact-footer-and-portfolio-hover-refinement).
