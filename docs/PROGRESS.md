@@ -1,5 +1,17 @@
 ﻿# Progress
 
+## 2026-11-13 — balanced footer spacing and gradual fade — PASS
+
+Completed only the owner's follow-up vertical-spacing and gradient correction. [Measured balance, cloud gaps, screenshots and regression evidence](FOOTER_REDESIGN.md#2026-11-13--balanced-spacing-and-restored-gradual-fade). Earlier footer entries below are historical.
+
+- **Height/position:** desktop footer **512 → 592px**, complete content grid **32px upward**; phone footer **593.1 → 625.1px**, content **12px upward**. Horizontal metrics and all font-role records remain identical. The corrected height sits between the prior roomy and compressed captures.
+- **Cloud gaps:** Brand/Product/Workspace at 1440px are **72.3/47/43 → 184.3/159/155px**; at 1672px, **36.7/20/32 → 148.7/132/144px**. Phone Product/Workspace at 390px are **22.9/62.9 → 66.9/106.9px**. These use the same browser/raster contour method as the preceding correction. Full boat bounds and more than 20px below the hull remain visible.
+- **Fade:** at 1440px **115.2 → 187.2px**; at 1672px **128 → 217.4px**; at 768px **96 → 180px**; phones **84 → 128px**. Existing neutral stops and `#090909`/`#FAF9F8` endpoints remain unchanged. Complete endings are **779.2 /809.4 /772 /753.1px** at 1440/1672/768/390px respectively.
+- **Checks:** lint, explicit typecheck, production build, **537 offline tests /32 files**, **36 landing tests**, **12 frontend tests**, changed-file formatting and diff whitespace checks pass. Nine-size landing axe audits report zero A/AA violations. Existing Fading hover/exit/focus/reduced-motion/touch checks and all hero guards pass. Of 49 protected-region comparisons, only two Knowledge captures' final fractional rows adjoining the changed fade differ; all interiors match.
+- **Scope/limits:** only six production CSS declarations change, with footer-specific test budgets/baselines and three documentation records. Artwork/font hashes, footer markup, copy/URLs, horizontal layout, palette, Fading effect and provenance are preserved. All five requested viewports plus 1280/1024/320px were captured; physical devices, Safari, native zoom and screen readers remain untested. No API/backend, database, migration, dependency, paid service, live Gemini request or deployment work.
+- **Git:** implementation **`fd412a1e795cde3522ff93ec9cdf34377537b68f`** pushed to `origin/main`; exact remote SHA verified. Handoff documentation follows separately, with its SHA in Git history and the completion response. Exact-scope/credential-pattern/protected-source guards pass and `.env.local` stays ignored and unstaged. QA remains ignored under `.local/footer-balance/`.
+- **Owner changes/stop:** existing `next.config.ts`, `pnpm-lock.yaml` and `pnpm-workspace.yaml` remain untouched and excluded. Whole-repo formatting flags only the first two; all changed files pass. **Stop after this correction. Next action: owner visual review; no next phase started.**
+
 ## 2026-11-13 — final footer gap correction and first The Fading hover — PASS
 
 Completed only the annotated screenshot's remaining spacing correction and replacement of Portfolio with the exact first The Fading effect. [Composition, actual height/cloud-gap measurements, source validation, licensing, screenshots and verification](FOOTER_REDESIGN.md#2026-11-13--final-whitespace-correction-and-first-the-fading-effect).

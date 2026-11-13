@@ -1,5 +1,55 @@
 # Precision seascape footer redesign
 
+## 2026-11-13 — balanced spacing and restored gradual fade
+
+**Status: PASS for the requested spacing and gradient correction.** The owner approved the existing design but found the last version too compressed. Only six declarations in `src/components/landing/footer.css` change: desktop/phone illustration allowance, desktop/phone content offset and desktop/phone transition height. Typography, horizontal columns, artwork dimensions/anchor/bottom offsets, copy, destinations, colors and the first The Fading effect are unchanged. The earlier entries below are historical.
+
+### Measured balance
+
+The desktop illustration allowance increases by **80px**, to `max(296px, calc(22vw - 72px))`. The content grid moves **32px upward** relative to the footer, keeping every brand and navigation element together. Relative positioning preserves the flow height and all horizontal metrics. Phones use **32px** more illustration allowance (168px) and a **12px** upward content offset, retaining room above the wordmark and focus outlines. No fixed footer height or new minimum-height rule is introduced.
+
+Actual Chromium CSS-pixel measurements, with fonts and image decoded:
+
+| Viewport   | Footer before → after | Content shift | Fade before → after | Complete ending before → after |
+| ---------- | --------------------: | ------------: | ------------------: | -----------------------------: |
+| 1672 × 941 |           512 → 592px |         −32px |       128 → 217.4px |                  640 → 809.4px |
+| 1440 × 900 |           512 → 592px |         −32px |     115.2 → 187.2px |                627.2 → 779.2px |
+| 768 × 1024 |           512 → 592px |         −32px |          96 → 180px |                    608 → 772px |
+| 390 × 844  |       593.1 → 625.1px |         −12px |          84 → 128px |                677.1 → 753.1px |
+| 360 × 800  |       593.1 → 625.1px |         −12px |          84 → 128px |                677.1 → 753.1px |
+
+The available prior roomy, compressed and corrected captures were compared visually. At 1440px, those footer heights are **641.6 /512 /592px**; at 1672px, **676 /512 /592px**; at 390px, **665.1 /593.1 /625.1px**. The original first implementation was taller still (816.2px at 1440px). The corrected footer sits between the earlier versions. All five requested complete endings fit their reference viewport heights; the additional 1024px capture/reflow checks remain scrollable where necessary.
+
+Distances below the last text to the rendered cloud contour use the same threshold-based method as the preceding correction:
+
+| Viewport |          Brand/copyright before → after | Product (“Knowledge”) before → after | Workspace before → after |
+| -------- | --------------------------------------: | -----------------------------------: | -----------------------: |
+| 1672px   |                          36.7 → 148.7px |                           20 → 132px |               32 → 144px |
+| 1440px   |                          72.3 → 184.3px |                           47 → 159px |               43 → 155px |
+| 768px    |                         171.1 → 283.1px |                           58 → 170px |              122 → 234px |
+| 390px    | Navigation sits below the stacked brand |                        22.9 → 66.9px |           62.9 → 106.9px |
+| 360px    | Navigation sits below the stacked brand |                        22.9 → 66.9px |           61.9 → 105.9px |
+
+These are repeatable raster-contour distances, not invisible image-box bounds: temporarily hide text without altering layout, then detect three consecutive rows with at least 6% pixels below gray 220 within each column window. The before layout uses the exact committed compressed CSS from `26f82a6`, with the newly introduced content offset reset to zero; its measured heights match the genuine pre-edit captures. Small fractional-pixel raster rounding can affect distances by about one pixel.
+
+### Transition and preserved design
+
+The transition is now `clamp(180px, 13vw, 220px)` on desktop/tablet and **128px** below 700px. The existing nine neutral stops, actual middle-section black `#090909`, and footer endpoint `#FAF9F8` remain unchanged. Extending their distance restores the gradual fade without changing the palette or introducing effects. Full transition captures were inspected for continuity at both endpoints; no hard seam, noticeable banding or text/art overlap was observed.
+
+Browser geometry confirms identical before/after font families, sizes and line heights at eight widths, identical content X positions/widths and identical artwork dimensions. The protected source image and font hashes, `footer.tsx`, original artwork provenance, gradient stops, paper blend and exact Fading CSS are unchanged. The full boat bounds remain visible, with more than 20px below the hull. Clouds and water occupy the lower portion in the required desktop/tablet/phone captures.
+
+### Verification and artifacts
+
+- Lint, explicit typecheck, production build and **537 offline tests /32 files**: PASS.
+- **36 landing browser tests**: PASS, including current and historical hero guards, source digests, nine-size axe A/AA audits with zero violations, full boat/target/overflow checks and the unchanged Fading hover/exit/focus/reduced-motion/touch assertions. Height budgets now reject both the compressed and earlier roomy footer sizes.
+- **12 frontend browser tests**: PASS, including five exact app/auth-to-home full-page comparisons. No authenticated source or behavior changed.
+- Changed-file formatting and `git diff --check`: PASS. Whole-repo formatting still flags only the original owner-modified `next.config.ts` and untracked `pnpm-lock.yaml`; both and `pnpm-workspace.yaml` remain untouched and excluded.
+- **49 protected-region comparisons**: hero idle/hover/menu, product, planning and dependencies match exactly. Knowledge interiors also match; only the final fractional clip row adjoining the changed fade differs at 1440px (181 pixels) and 360px (45 pixels). No hero golden or protected digest is replaced; only the authorized footer CSS digest and footer full-page expectations change.
+
+Local review artifacts are ignored under `.local/footer-balance/`: `{before,after}/footer-{1672,1440,1280,1024,768,390,360,320}.png`, matching `transition-*` and `full-*` captures, `gaps.json`, `boundary-evidence.json`, `pixel-comparison.json`, reviewed `verified/full-*` images and `interaction/{rest,hover,focus,reduced-motion}.png`. Earlier screenshots remain under `.local/footer-refinement/` and `.local/footer-final/`. Evidence uses Chromium **156.0.8078.4**, including viewport/touch/reflow emulation; physical devices, Safari, native zoom and screen readers remain untested.
+
+Changed files: `src/components/landing/footer.css`, `src/tests/browser/{footer-refinement.spec.ts,landing-freeze.spec.ts,landing-source-digests.json}`, `src/tests/frontend-browser/landing-transition.spec.ts` and `docs/{FOOTER_REDESIGN.md,FRONTEND_DESIGN.md,PROGRESS.md}`. No new dependency, component, font, animation, image edit, API/backend change, migration, paid service, Gemini call or deployment. `.env.local` remains ignored and unstaged. Commit/push evidence is recorded in Git history, `PROGRESS.md` and the completion response. **Stop after this correction; next action is owner visual review.**
+
 ## 2026-11-13 — final whitespace correction and first The Fading effect
 
 **Status: PASS for the final scoped correction.** The owner's annotated screenshot identifies the remaining empty regions beneath the brand/Product and Workspace columns. This correction changes only footer composition/spacing, fade height and navigation hover. The previously approved typography, copy, colors, URLs, original image bytes and the rest of the product are preserved.
