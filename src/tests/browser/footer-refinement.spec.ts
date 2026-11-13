@@ -1,6 +1,6 @@
 import { expect, test, type Locator } from "@playwright/test";
 import { mkdir } from "node:fs/promises";
-const captures = ".local/footer-final/interaction";
+const captures = ".local/footer-balance/interaction";
 async function fadingState(label: Locator) {
   return label.evaluate((el) => {
     const s = getComputedStyle(el);
@@ -26,7 +26,7 @@ async function settled(label: Locator) {
     )
     .toBe(false);
 }
-test("compact footer keeps the complete sailboat and usable links at required widths", async ({
+test("balanced footer keeps the complete sailboat and usable links at required widths", async ({
   page,
 }) => {
   for (const [width, height] of [
@@ -63,6 +63,9 @@ test("compact footer keeps the complete sailboat and usable links at required wi
           bottom: image.top + (image.height * 832) / 941 - f.top,
         },
         height: f.height,
+        transition: document
+          .querySelector(".footer-transition")!
+          .getBoundingClientRect().height,
         targets: [...el.querySelectorAll("a")].map((a) => ({
           width: a.getBoundingClientRect().width,
           height: a.getBoundingClientRect().height,
@@ -74,10 +77,12 @@ test("compact footer keeps the complete sailboat and usable links at required wi
       geometry.total,
       `${width}px ending fits one reference viewport`,
     ).toBeLessThanOrEqual(height);
-    expect(
-      geometry.total,
-      `${width}px final compact ending budget`,
-    ).toBeLessThanOrEqual(width >= 1280 ? 660 : width >= 700 ? 650 : 700);
+    // The owner rejected both the earlier oversized and compressed endings.
+    // Keep a bounded middle ground while preserving every boat/tap/overflow check.
+    expect(geometry.height).toBeGreaterThanOrEqual(width > 700 ? 580 : 610);
+    expect(geometry.height).toBeLessThanOrEqual(width > 700 ? 620 : 650);
+    expect(geometry.transition).toBeGreaterThanOrEqual(width > 700 ? 180 : 120);
+    expect(geometry.transition).toBeLessThanOrEqual(width > 700 ? 220 : 140);
     expect(geometry.boat.left).toBeGreaterThanOrEqual(0);
     expect(geometry.boat.right).toBeLessThanOrEqual(width);
     expect(geometry.boat.top).toBeGreaterThanOrEqual(0);
