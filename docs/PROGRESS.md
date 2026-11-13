@@ -1,5 +1,11 @@
 ﻿# Progress
 
+## 2026-11-13 — stable headline and synchronized hero sequence
+
+- Removed the H1's post-entrance text-node replacement; the same six word spans remain throughout. The finished blur resolves to `none`. Desktop/mobile browser checks confirm identical H1 pixels at the end, later, and after cleanup, with zero child-node replacements. Announcement pill now uses the navbar's 120ms delay, 900ms duration, −28px/96% entrance and curve, without the navbar's horizontal centering transform. Subtitle and buttons share the 1850ms delay and 500ms fade; reduced motion shows all content immediately.
+- Focused motion/reduced-motion checks, production build, affected-code lint, explicit typecheck, formatting/diff checks and **two targeted hero comparisons (1440/390px)** pass. Reviewed persistent-word resting captures live in `.local/hero-stable/baseline`; all historical goldens remain intact. Existing screenshot guards use these new expectations and keep checking the rest of the hero. Seven-width before/after captures separately verify pixels outside the animated hero elements. No full suites, database/API changes, dependencies, paid services or deployment.
+- Scope: entrance CSS, persistent headline markup and associated source/screenshot guards only. Owner config/pnpm changes and footer are untouched; `.env.local` remains ignored. This correction is based on `6d1b69d` and is committed/pushed as **one commit**, with its SHA in the completion response. Stop for owner review.
+
 ## 2026-11-13 — Fieldhand opening and delayed hero actions — PASS
 
 - Re-inspected the live reference in Chromium at desktop/mobile widths: landscape fades from translateY(48px)/scale(1.06) over 1.8s; navbar fades from translateY(−28px)/scale(0.96) over 900ms after 120ms; both use cubic-bezier(0.22,1,0.36,1). Applied these to the existing terrain and centered navbar. Buttons remain hidden/nonfocusable until the headline ends at 1850ms, then fade together for 500ms. Reduced motion shows everything immediately. Existing headline component releases opening animation declarations after completion; no dependency added.

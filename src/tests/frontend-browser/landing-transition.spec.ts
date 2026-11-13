@@ -13,7 +13,7 @@ for (const [width, height] of [
   test(`app styling preserves the seascape landing after client navigation at ${width}px`, async ({
     page,
   }) => {
-    const file = `${process.env.LANDING_BASELINE_DIR ?? ".local/footer-balance/verified"}/full-${width}.png`;
+    const file = `${process.env.LANDING_BASELINE_DIR ?? ".local/hero-stable/baseline"}/full-${width}.png`;
     test.skip(
       !existsSync(file),
       "Supply the reviewed footer LANDING_BASELINE_DIR; hero has an independent pre-edit comparison.",
@@ -26,7 +26,7 @@ for (const [width, height] of [
     await page.getByRole("link", { name: "Back to home", exact: true }).click();
     await expect(page).toHaveURL("http://127.0.0.1:3000/");
     await page.evaluate(() => document.fonts.ready);
-    await expect(page.locator("h1 .hero-word")).toHaveCount(0);
+    await expect(page.locator("h1 .hero-word")).toHaveCount(6);
     await expect(page.locator("#hero-heading")).toHaveAttribute(
       "data-opening-complete",
       "true",

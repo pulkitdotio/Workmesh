@@ -21,7 +21,7 @@ test("reviewed Phase 9D marketing sources and protected hero assets match their 
 // Only full-page expectations change for the authorized footer refinement.
 // Historical hero images and the current hero's pre-edit captures stay intact.
 const baseline =
-  process.env.LANDING_BASELINE_DIR ?? ".local/footer-balance/verified";
+  process.env.LANDING_BASELINE_DIR ?? ".local/hero-stable/baseline";
 for (const [width, height] of [
   [1440, 900],
   [1280, 800],
@@ -40,7 +40,7 @@ for (const [width, height] of [
     await page.setViewportSize({ width, height });
     await page.goto("/");
     await page.evaluate(() => document.fonts.ready);
-    await expect(page.locator("h1 .hero-word")).toHaveCount(0);
+    await expect(page.locator("h1 .hero-word")).toHaveCount(6);
     await expect(page.locator("#hero-heading")).toHaveAttribute(
       "data-opening-complete",
       "true",

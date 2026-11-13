@@ -7,14 +7,15 @@ import { pixelDifference } from "../frontend-browser/pixels";
 
 // Approved at b8fb460, except the owner's 2026-11-10 auth CTA replacement.
 // Original screenshots are retained; only the measured action region is excluded.
-// Owner-authorized Fieldhand entrance; resting screenshot goldens stay intact.
+// Owner-authorized persistent-word entrance: reviewed resting captures now use
+// stable word spans. All historical goldens remain in their original folders.
 const frozenFiles: Record<string, string> = {
   "src/components/landing/hero-headline.tsx":
-    "4b5bd60f09ceb6d108595bcdcb1f6ef4ad57e9ac0a6def0889f9f607f0ce2f03",
+    "48b7ffb0d0c13082df89d430bd9b822fd2ca8caf26b9ad680ec0d964a510957c",
   // Phase 9A-R removed obsolete lower-page CSS only; all 81 shared/frozen rules
   // were independently compared to b8fb460 before this new file digest was set.
   "app/globals.css":
-    "dade2573ecc2b379ef142ee881fd72b035088d00e0ae1af13fe1fcb965482ae1",
+    "7402f3556a2739df44691de7e168150e80f8bb50797ba4b2b31043e4ce84fc2d",
   "app/layout.tsx":
     "35d23bcf9f2a53e9a14d779472f92301410264be0910ade896ca146a2257c6d5",
   "src/components/landing/hero.tsx":
@@ -28,7 +29,8 @@ const frozenFiles: Record<string, string> = {
   "public/fonts/InterVariable-latin.woff2":
     "01ee53a2d0ae40bb27365d76f4c92914e4d38c119c4656ad6b74d95f1ab82c3f",
 };
-const baselineDir = process.env.HERO_BASELINE_DIR ?? ".local/phase9ar/baseline";
+const baselineDir =
+  process.env.HERO_BASELINE_DIR ?? ".local/hero-stable/baseline";
 const afterDir = ".local/phase9ar/hero-regression";
 
 test("approved hero source, brand, font and terrain are unchanged", async () => {
@@ -82,7 +84,7 @@ for (const [width, height] of [
     await page.setViewportSize({ width, height });
     await page.goto("/");
     await page.evaluate(() => document.fonts.ready);
-    await expect(page.locator("h1 .hero-word")).toHaveCount(0);
+    await expect(page.locator("h1 .hero-word")).toHaveCount(6);
     await expect(page.locator("#hero-heading")).toHaveAttribute(
       "data-opening-complete",
       "true",

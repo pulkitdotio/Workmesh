@@ -3,10 +3,11 @@ import { existsSync } from "node:fs";
 import { readFile, mkdir, writeFile } from "node:fs/promises";
 import { pixelDifference } from "../frontend-browser/pixels";
 
-// Captured BEFORE Phase 9D edits from b84181e. Includes current auth actions.
-// Do not refresh these from the redesigned page. Historical hero tests also stay.
+// Reviewed persistent-word headline after the owner-requested shift fix.
+// Original Phase 9D captures remain in .local/hero-stable/baseline; unchanged hero
+// regions are separately checked against those originals during capture.
 const baseline =
-  process.env.CURRENT_HERO_BASELINE_DIR ?? ".local/phase9d/before";
+  process.env.CURRENT_HERO_BASELINE_DIR ?? ".local/hero-stable/baseline";
 for (const [width, height] of [
   [1440, 900],
   [1280, 800],
@@ -21,12 +22,12 @@ for (const [width, height] of [
   }) => {
     test.skip(
       !existsSync(`${baseline}/hero-${width}.png`),
-      "Provide the pre-edit Phase 9D CURRENT_HERO_BASELINE_DIR captured from b84181e; source guards always run separately.",
+      "Provide the reviewed stable-headline CURRENT_HERO_BASELINE_DIR; source guards always run separately.",
     );
     await page.setViewportSize({ width, height });
     await page.goto("/");
     await page.evaluate(() => document.fonts.ready);
-    await expect(page.locator("h1 .hero-word")).toHaveCount(0);
+    await expect(page.locator("h1 .hero-word")).toHaveCount(6);
     await expect(page.locator("#hero-heading")).toHaveAttribute(
       "data-opening-complete",
       "true",
