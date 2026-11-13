@@ -4,18 +4,27 @@ import { useEffect, useState } from "react";
 
 export function HeroHeadline() {
   const [settled, setSettled] = useState(false);
+  const [openingComplete, setOpeningComplete] = useState(false);
   useEffect(() => {
     // Also covers an entrance that finished before React hydrated.
     const timer = window.setTimeout(
       () => setSettled(true),
       window.matchMedia("(prefers-reduced-motion: reduce)").matches ? 0 : 1850,
     );
-    return () => window.clearTimeout(timer);
+    const openingTimer = window.setTimeout(
+      () => setOpeningComplete(true),
+      window.matchMedia("(prefers-reduced-motion: reduce)").matches ? 0 : 2350,
+    );
+    return () => {
+      window.clearTimeout(timer);
+      window.clearTimeout(openingTimer);
+    };
   }, []);
 
   return (
     <h1
       id="hero-heading"
+      data-opening-complete={openingComplete || undefined}
       onAnimationEnd={(event) => {
         if (
           event.target instanceof HTMLElement &&

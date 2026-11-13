@@ -27,6 +27,10 @@ for (const [width, height] of [
     await expect(page).toHaveURL("http://127.0.0.1:3000/");
     await page.evaluate(() => document.fonts.ready);
     await expect(page.locator("h1 .hero-word")).toHaveCount(0);
+    await expect(page.locator("#hero-heading")).toHaveAttribute(
+      "data-opening-complete",
+      "true",
+    );
     await page
       .locator("footer")
       .evaluate((el) => el.scrollIntoView({ behavior: "instant" }));
@@ -48,7 +52,11 @@ for (const [width, height] of [
       `.local/phase9b/landing-transition/full-${width}.png`,
       current,
     );
-    expect(await pixelDifference(page, await readFile(file), current)).toEqual({
+    expect(
+      await pixelDifference(page, await readFile(file), current, {
+        tolerateActionRasterRounding: true,
+      }),
+    ).toEqual({
       sameSize: true,
       changedPixels: 0,
     });

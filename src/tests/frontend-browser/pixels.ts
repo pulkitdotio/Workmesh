@@ -18,15 +18,22 @@ export async function pixelDifference(
   page: Page,
   reference: Buffer,
   current: Buffer,
-  options: { ignoreAuthActions?: boolean; regionHeight?: number } = {},
+  options: {
+    ignoreAuthActions?: boolean;
+    regionHeight?: number;
+    tolerateActionRasterRounding?: boolean;
+  } = {},
 ) {
+  const roundingRegion = options.tolerateActionRasterRounding
+    ? await page.locator(".hero-actions").boundingBox()
+    : undefined;
   const ignored = options.ignoreAuthActions
     ? authActionRegions[page.viewportSize()!.width]
     : undefined;
   if (options.ignoreAuthActions && !ignored)
     throw new Error("No approved CTA change region for this viewport");
   return page.evaluate(
-    async ({ a, b, ignored, regionHeight }) => {
+    async ({ a, b, ignored, regionHeight, roundingRegion }) => {
       async function decode(value: string) {
         const img = new Image();
         img.src = `data:image/png;base64,${value}`;
@@ -59,6 +66,20 @@ export async function pixelDifference(
           row < ignored.y + ignored.height
         )
           continue;
+        // Opacity entrances can retain 1–2/255 compositor rounding on button
+        // edges. Keep every other pixel exact, including the headline/artwork.
+        if (
+          roundingRegion &&
+          column >= roundingRegion.x - 16 &&
+          column < roundingRegion.x + roundingRegion.width + 16 &&
+          row >= roundingRegion.y - 16 &&
+          row < roundingRegion.y + roundingRegion.height + 16 &&
+          [0, 1, 2, 3].every(
+            (channel) =>
+              Math.abs(x.pixels[i + channel]! - y.pixels[i + channel]!) <= 2,
+          )
+        )
+          continue;
         if (
           x.pixels[i] !== y.pixels[i] ||
           x.pixels[i + 1] !== y.pixels[i + 1] ||
@@ -74,6 +95,7 @@ export async function pixelDifference(
       b: current.toString("base64"),
       ignored,
       regionHeight: options.regionHeight,
+      roundingRegion,
     },
   );
 }

@@ -339,8 +339,56 @@
   }
   /* Fieldhand's word entrance; the approved resting typography stays intact. */
   @media (prefers-reduced-motion: no-preference) {
+    .landing-header {
+      animation: landing-nav-enter 0.9s cubic-bezier(0.22, 1, 0.36, 1) 120ms
+        backwards;
+    }
+    .hero-landscape {
+      animation: hero-landscape-enter 1.8s cubic-bezier(0.22, 1, 0.36, 1)
+        backwards;
+    }
     .hero h1 .hero-word {
       animation: hero-word-enter 1.1s cubic-bezier(0.22, 1, 0.36, 1) both;
+    }
+    .hero-actions {
+      /* Last word: 750ms delay + 1100ms entrance. */
+      animation: hero-actions-enter 0.5s ease 1.85s backwards;
+    }
+    /* Release the opening layers once all three entrances have finished. */
+    body:has(#hero-heading[data-opening-complete]) .landing-header,
+    .hero:has(#hero-heading[data-opening-complete]) .hero-landscape,
+    .hero:has(#hero-heading[data-opening-complete]) .hero-actions {
+      animation: none;
+    }
+  }
+  @keyframes landing-nav-enter {
+    from {
+      opacity: 0;
+      transform: translate(-50%, -28px) scale(0.96);
+    }
+    to {
+      opacity: 1;
+      transform: translateX(-50%);
+    }
+  }
+  @keyframes hero-landscape-enter {
+    from {
+      opacity: 0;
+      transform: translateY(48px) scale(1.06);
+    }
+    to {
+      opacity: 1;
+      transform: none;
+    }
+  }
+  @keyframes hero-actions-enter {
+    from {
+      opacity: 0;
+      visibility: hidden;
+    }
+    to {
+      opacity: 1;
+      visibility: visible;
     }
   }
   @keyframes hero-word-enter {

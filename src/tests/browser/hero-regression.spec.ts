@@ -10,11 +10,11 @@ import { pixelDifference } from "../frontend-browser/pixels";
 // Owner-authorized Fieldhand entrance; resting screenshot goldens stay intact.
 const frozenFiles: Record<string, string> = {
   "src/components/landing/hero-headline.tsx":
-    "deb03514ce55cd42d39c0e75a602257e217c61f614ed1b69101da207a6f9f9c8",
+    "4b5bd60f09ceb6d108595bcdcb1f6ef4ad57e9ac0a6def0889f9f607f0ce2f03",
   // Phase 9A-R removed obsolete lower-page CSS only; all 81 shared/frozen rules
   // were independently compared to b8fb460 before this new file digest was set.
   "app/globals.css":
-    "d4b302868732fe8364a8a95561906041d2560a1156045f072970a6a812821a84",
+    "dade2573ecc2b379ef142ee881fd72b035088d00e0ae1af13fe1fcb965482ae1",
   "app/layout.tsx":
     "35d23bcf9f2a53e9a14d779472f92301410264be0910ade896ca146a2257c6d5",
   "src/components/landing/hero.tsx":
@@ -83,6 +83,10 @@ for (const [width, height] of [
     await page.goto("/");
     await page.evaluate(() => document.fonts.ready);
     await expect(page.locator("h1 .hero-word")).toHaveCount(0);
+    await expect(page.locator("#hero-heading")).toHaveAttribute(
+      "data-opening-complete",
+      "true",
+    );
     await page.mouse.move(0, 0);
     await comparePixels(page, `hero-${width}`, await page.screenshot());
     await page.locator(".hero-actions .button").first().hover();

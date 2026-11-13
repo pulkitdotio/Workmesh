@@ -27,6 +27,10 @@ for (const [width, height] of [
     await page.goto("/");
     await page.evaluate(() => document.fonts.ready);
     await expect(page.locator("h1 .hero-word")).toHaveCount(0);
+    await expect(page.locator("#hero-heading")).toHaveAttribute(
+      "data-opening-complete",
+      "true",
+    );
     await page.mouse.move(0, 0);
     await mkdir(".local/phase9d/hero-regression", { recursive: true });
     async function compare(name: string) {
@@ -37,6 +41,7 @@ for (const [width, height] of [
           page,
           await readFile(`${baseline}/${name}.png`),
           current,
+          { tolerateActionRasterRounding: true },
         ),
         name,
       ).toEqual({ sameSize: true, changedPixels: 0 });

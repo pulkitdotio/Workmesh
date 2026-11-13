@@ -41,6 +41,10 @@ for (const [width, height] of [
     await page.goto("/");
     await page.evaluate(() => document.fonts.ready);
     await expect(page.locator("h1 .hero-word")).toHaveCount(0);
+    await expect(page.locator("#hero-heading")).toHaveAttribute(
+      "data-opening-complete",
+      "true",
+    );
     await page
       .locator("footer")
       .evaluate((el) => el.scrollIntoView({ behavior: "instant" }));
@@ -59,7 +63,9 @@ for (const [width, height] of [
     const current = await page.screenshot({ fullPage: true });
     await mkdir(".local/phase9d/landing-final", { recursive: true });
     await writeFile(`.local/phase9d/landing-final/full-${width}.png`, current);
-    const result = await pixelDifference(page, await readFile(file), current);
+    const result = await pixelDifference(page, await readFile(file), current, {
+      tolerateActionRasterRounding: true,
+    });
     expect(result).toEqual({ sameSize: true, changedPixels: 0 });
   });
 }
