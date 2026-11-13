@@ -53,9 +53,35 @@ for (const viewport of viewports) {
     await expect(page.locator("#planning-heading")).toHaveText(
       "A plan worth reviewing. A decision that stays yours.",
     );
-    await expect(page.locator("#closing-heading")).toHaveText(
-      "Give your next project a place to move forward.",
+    const footer = page.getByRole("contentinfo");
+    await expect(footer.locator(".brand")).toHaveText("AI Work OS");
+    await expect(
+      footer.getByRole("navigation", { name: "Footer navigation" }),
+    ).toBeVisible();
+    await expect(footer.getByRole("link")).toHaveCount(7);
+    await expect(
+      footer.getByRole("link", { name: "Sign up", exact: true }),
+    ).toHaveAttribute("href", "/signup");
+    await expect(
+      footer.getByRole("link", { name: "Log in", exact: true }),
+    ).toHaveAttribute("href", "/login");
+    await expect(footer.locator(".seascape-footer-artwork")).toHaveAttribute(
+      "aria-hidden",
+      "true",
     );
+    await expect(footer.locator("img")).toHaveAttribute("alt", "");
+    await footer.scrollIntoViewIfNeeded();
+    await expect
+      .poll(() =>
+        footer
+          .locator("img")
+          .evaluate(
+            (image: HTMLImageElement) =>
+              image.complete && image.naturalWidth > 0,
+          ),
+      )
+      .toBe(true);
+    await page.evaluate(() => window.scrollTo({ top: 0, behavior: "instant" }));
     await expect(page.locator(".dependency-path > li")).toHaveCount(4);
     await expect(page.locator(".landing-dark").first()).toHaveCSS(
       "background-color",
@@ -211,7 +237,9 @@ test("lower-page keyboard navigation reveals every focused link immediately", as
     await page.setViewportSize({ width, height: 900 });
     await page.goto("/");
     await page.locator(".hero-actions .button").last().focus();
-    const links = page.locator(".landing-dark a:visible");
+    const links = page.locator(
+      ".landing-dark a:visible, .seascape-footer a:visible",
+    );
     for (const link of await links.all()) {
       await page.keyboard.press("Tab");
       await expect(link).toBeFocused();

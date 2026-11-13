@@ -18,7 +18,10 @@ test("reviewed Phase 9D marketing sources and protected hero assets match their 
   }
 });
 
-const baseline = process.env.LANDING_BASELINE_DIR ?? ".local/phase9d/approved";
+// Only full-page expectations change for the authorized footer redesign.
+// Historical hero images and the current hero's pre-edit captures stay intact.
+const baseline =
+  process.env.LANDING_BASELINE_DIR ?? ".local/footer-redesign/approved";
 for (const [width, height] of [
   [1440, 900],
   [1280, 800],
@@ -26,17 +29,31 @@ for (const [width, height] of [
   [390, 844],
   [360, 800],
 ] as const) {
-  test(`reviewed Phase 9D landing is pixel-identical at ${width} × ${height}`, async ({
+  test(`reviewed seascape landing is pixel-identical at ${width} × ${height}`, async ({
     page,
   }) => {
     const file = `${baseline}/full-${width}.png`;
     test.skip(
       !existsSync(file),
-      "Phase 9D reviewed baselines are local. Supply LANDING_BASELINE_DIR; current hero is separately compared against pre-edit captures.",
+      "Reviewed footer baselines are local. Supply LANDING_BASELINE_DIR; current hero is separately compared against pre-edit captures.",
     );
     await page.setViewportSize({ width, height });
     await page.goto("/");
     await page.evaluate(() => document.fonts.ready);
+    await page
+      .locator("footer")
+      .evaluate((el) => el.scrollIntoView({ behavior: "instant" }));
+    await expect
+      .poll(() =>
+        page
+          .locator("footer img")
+          .evaluate(
+            (image: HTMLImageElement) =>
+              image.complete && image.naturalWidth > 0,
+          ),
+      )
+      .toBe(true);
+    await page.evaluate(() => window.scrollTo({ top: 0, behavior: "instant" }));
     await page.mouse.move(0, 0);
     const current = await page.screenshot({ fullPage: true });
     await mkdir(".local/phase9d/landing-final", { recursive: true });

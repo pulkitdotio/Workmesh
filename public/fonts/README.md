@@ -1,5 +1,11 @@
 # Self-hosted fonts
 
+## STIX Two Text — illustrated footer only
+
+STIX Two Text by The STIX Fonts Project Authors / Tiro Typeworks, under the included [SIL OFL](STIXTwoText-OFL.txt). Retrieved 2026-11-13 from the [Google Fonts distribution](https://github.com/google/fonts/tree/main/ofl/stixtwotext), upstream [STIX Fonts](https://github.com/stipub/stixfonts).
+
+The official Latin variable WOFF2 subset is **28,544 bytes**, weights 400–700. `next/font/local` scopes its variable to `.seascape-footer`, with `display: swap` and no font preload. No runtime font-service request occurs. Inter, Instrument Sans, their binaries, and their existing loaders are unchanged. The matching Times fallback is only a fallback; the shipping serif is STIX Two Text.
+
 ## Inter — approved hero
 
 Inter Variable by The Inter Project Authors, self-hosted under the included [SIL Open Font License](OFL.txt).

@@ -10,13 +10,13 @@ for (const [width, height] of [
   [390, 844],
   [360, 800],
 ] as const) {
-  test(`app styling preserves the Phase 9D landing after client navigation at ${width}px`, async ({
+  test(`app styling preserves the seascape landing after client navigation at ${width}px`, async ({
     page,
   }) => {
-    const file = `${process.env.LANDING_BASELINE_DIR ?? ".local/phase9d/approved"}/full-${width}.png`;
+    const file = `${process.env.LANDING_BASELINE_DIR ?? ".local/footer-redesign/approved"}/full-${width}.png`;
     test.skip(
       !existsSync(file),
-      "Supply the reviewed Phase 9D LANDING_BASELINE_DIR; hero has an independent pre-edit comparison.",
+      "Supply the reviewed footer LANDING_BASELINE_DIR; hero has an independent pre-edit comparison.",
     );
     await page.setViewportSize({ width, height });
     await page.goto("/login");
@@ -26,6 +26,20 @@ for (const [width, height] of [
     await page.getByRole("link", { name: "Back to home", exact: true }).click();
     await expect(page).toHaveURL("http://127.0.0.1:3000/");
     await page.evaluate(() => document.fonts.ready);
+    await page
+      .locator("footer")
+      .evaluate((el) => el.scrollIntoView({ behavior: "instant" }));
+    await expect
+      .poll(() =>
+        page
+          .locator("footer img")
+          .evaluate(
+            (image: HTMLImageElement) =>
+              image.complete && image.naturalWidth > 0,
+          ),
+      )
+      .toBe(true);
+    await page.evaluate(() => window.scrollTo({ top: 0, behavior: "instant" }));
     await page.mouse.move(0, 0);
     const current = await page.screenshot({ fullPage: true });
     await mkdir(".local/phase9b/landing-transition", { recursive: true });

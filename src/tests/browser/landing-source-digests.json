@@ -1,17 +1,20 @@
 {
-  "app/page.tsx": "11d1abd8f23710f6190172b02c3e81abd5ded1e02bc6f1125695e32d8fe443c7",
+  "app/page.tsx": "e726253c40ba4d706bd52032995419a730f20c2fb541c8b6c286d203f10c4082",
   "app/layout.tsx": "35d23bcf9f2a53e9a14d779472f92301410264be0910ade896ca146a2257c6d5",
   "app/globals.css": "02ef0d0126e0e11c8e0af4c806916f7d1b0d9dccee609142f64c27a0fc2564a2",
   "public/mountains.svg": "ba86c28688b3b94646ba20b11233f5b4b8f67b6b3d512b309716a8d844039e7a",
   "public/fonts/InterVariable-latin.woff2": "01ee53a2d0ae40bb27365d76f4c92914e4d38c119c4656ad6b74d95f1ab82c3f",
   "public/fonts/InstrumentSans-latin.woff2": "264837567eb9af32ead900776cf913121268df49706a3dd450a171a0ad9dac68",
   "src/components/landing/dark-surface.tsx": "da19e20b8e4cc143cff2923f1a4a4a871a9a0d9701b762f32c225eb50765a9a9",
-  "src/components/landing/dark.css": "6ad1f39d93b821a1a5dba33d09f2030a65e3eb0c5a35866c9fbe72f1de1b524b",
+  "src/components/landing/dark.css": "7de338283fa3710a4082514b07b4e9cece2dbdd22a7484e6d9ac8d2b6674f84e",
   "src/components/landing/features.tsx": "1c27c40d01098679bda618c0499a1a5a5b7cb63036d118259ec2e718f0d92fe8",
   "src/components/landing/fixtures.ts": "3c131c5f52eda46942ecec91bea489bf9be43791f842387131e94ec2efb1e55b",
-  "src/components/landing/footer.tsx": "ba6a01cc9056974fe5f39f120c710f9f2b8625a01249df22973b0ae2f3e10458",
+  "src/components/landing/footer.tsx": "78f5705c6d42459c66654ec35d851fb471143cbd8a210de775f65a5ee72e23df",
   "src/components/landing/header.tsx": "1f2136b5d35d926900f76778184d1c1d75f5e1122849632005f103c1c0fcbd19",
   "src/components/landing/hero.tsx": "b52e49b3d4d586d25e8a7ed2d2f0b4840521884b87d0e91db62478ec3241db83",
   "src/components/landing/product-preview.tsx": "ea44aa5b59a51a58581be1e6eb8de9a628a3be8bfcd43f8a91d0aea8c58a1bc9",
-  "src/components/landing/shared.tsx": "2e2993efe14a7b5b905553c4e4d4b3989f682f0a3579d6b6fd2503be302ccaa8"
+  "src/components/landing/shared.tsx": "2e2993efe14a7b5b905553c4e4d4b3989f682f0a3579d6b6fd2503be302ccaa8",
+  "src/components/landing/footer.css": "53e9c554ddad24b53197f2005cf4a69f8b67608a26556ff754968c239e2b3cf3",
+  "public/fonts/STIXTwoText-latin.woff2": "204888e44da6eecf702a33dc8324b367fb7548f1f6750a64d5860ea859715f83",
+  "public/images/footer-seascape.webp": "ea195a90bc21fce841dee25b65f1d76560b98debc8132bf7db6710620f19dc92"
 }

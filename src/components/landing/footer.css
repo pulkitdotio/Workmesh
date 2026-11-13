@@ -1,0 +1,216 @@
+/* The footer returns to the hero's neutral paper white. All type stays local. */
+.footer-transition {
+  height: clamp(180px, 18vw, 280px);
+  background: linear-gradient(
+    to bottom,
+    #090909 0%,
+    #0d0d0d 8%,
+    #202020 20%,
+    #484848 34%,
+    #7d7d7c 49%,
+    #b2b2b1 64%,
+    #d9d8d7 78%,
+    #f0efee 90%,
+    #faf9f8 100%
+  );
+}
+
+html:has(.seascape-footer :focus-visible) {
+  scroll-behavior: auto;
+}
+
+.seascape-footer {
+  position: relative;
+  isolation: isolate;
+  overflow: hidden;
+  min-height: max(780px, 56.28vw);
+  padding-bottom: max(360px, 33vw);
+  background: #faf9f8;
+  color: #181817;
+  color-scheme: light;
+  font-family: var(--font-footer-editorial), "Times New Roman", serif;
+  font-size: 1.5rem;
+  line-height: 1.35;
+}
+
+.seascape-footer ::selection {
+  background: #d8d8d1;
+  color: #111;
+}
+
+.seascape-footer a {
+  touch-action: manipulation;
+  -webkit-tap-highlight-color: #1818171a;
+  text-decoration-thickness: 1px;
+  text-underline-offset: 5px;
+}
+
+.seascape-footer a:focus-visible {
+  outline: 2px solid #181817;
+  outline-offset: 5px;
+}
+
+.seascape-footer a:active {
+  text-decoration: underline;
+}
+
+.seascape-footer-content {
+  position: relative;
+  z-index: 1;
+  display: grid;
+  grid-template-columns: 0.75fr 1.25fr;
+  gap: 8%;
+  width: 91%;
+  margin-inline: auto;
+  padding-top: clamp(64px, 4.5vw, 88px);
+}
+
+.seascape-footer-brand > a {
+  display: inline-block;
+}
+
+.seascape-footer .brand {
+  gap: 16px;
+  font-family: inherit;
+  font-size: clamp(3rem, 3.85vw, 4.5rem);
+  font-weight: 400;
+  letter-spacing: -0.035em;
+  line-height: 1.1;
+  white-space: nowrap;
+}
+
+.seascape-footer .brand-mark {
+  width: 0.85em;
+  height: 0.85em;
+  flex-shrink: 0;
+}
+
+.seascape-footer-statement {
+  margin-top: 24px;
+  font-size: clamp(1.625rem, 2vw, 2.25rem);
+  line-height: 1.25;
+  letter-spacing: -0.015em;
+}
+
+.seascape-footer-copyright {
+  margin-top: 72px;
+  font-size: clamp(1.125rem, 1.3vw, 1.375rem);
+}
+
+.seascape-footer-nav {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  column-gap: 48px;
+  padding-top: 3px;
+}
+
+.seascape-footer-nav h2 {
+  margin-bottom: 12px;
+  font-size: clamp(1.625rem, 1.8vw, 2rem);
+  font-weight: 650;
+  line-height: 1.2;
+  letter-spacing: -0.02em;
+}
+
+.seascape-footer-nav h2::after {
+  content: "";
+  display: block;
+  width: 32px;
+  height: 2px;
+  margin-top: 16px;
+  background: #989895;
+}
+
+.seascape-footer-nav ul {
+  list-style: none;
+  padding: 0;
+}
+
+.seascape-footer-nav a {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+}
+
+.seascape-footer-artwork {
+  position: absolute;
+  z-index: 0;
+  bottom: 0;
+  left: 78%;
+  width: max(100%, 900px);
+  transform: translateX(-78%);
+  pointer-events: none;
+  user-select: none;
+  mix-blend-mode: multiply;
+  mask-image: linear-gradient(to bottom, transparent, #000 32%);
+}
+
+.seascape-footer-artwork img {
+  display: block;
+  width: 100%;
+  height: auto;
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .seascape-footer a:hover {
+    text-decoration: underline;
+  }
+}
+
+@media (max-width: 1100px) {
+  .seascape-footer-content {
+    grid-template-columns: 1fr 1.05fr;
+    gap: 6%;
+  }
+  .seascape-footer-nav {
+    column-gap: 32px;
+  }
+}
+
+@media (max-width: 900px) {
+  .seascape-footer {
+    min-height: 1080px;
+    font-size: 1.375rem;
+  }
+  .seascape-footer-content {
+    grid-template-columns: 1fr;
+    gap: 48px;
+    width: calc(100% - 80px);
+  }
+  .seascape-footer-copyright {
+    margin-top: 32px;
+  }
+  .seascape-footer-nav {
+    max-width: 620px;
+  }
+}
+
+@media (max-width: 540px) {
+  .footer-transition {
+    height: 180px;
+  }
+  .seascape-footer {
+    min-height: 1000px;
+    font-size: 1.25rem;
+  }
+  .seascape-footer-content {
+    width: calc(100% - 48px);
+    padding-top: 48px;
+    gap: 44px;
+  }
+  .seascape-footer .brand {
+    gap: 12px;
+    font-size: clamp(2.625rem, 10.8vw, 3rem);
+  }
+  .seascape-footer-statement {
+    font-size: 1.625rem;
+    margin-top: 20px;
+  }
+  .seascape-footer-nav {
+    grid-template-columns: 1.1fr 1fr;
+    column-gap: 24px;
+  }
+  .seascape-footer-nav h2 {
+    font-size: 1.5rem;
+  }
+}
