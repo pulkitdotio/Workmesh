@@ -1,5 +1,11 @@
 # Landing design record
 
+## 2026-11-13 — illustrated seascape footer
+
+The owner's Driftline seascape reference replaces only the final closing CTA/footer and its immediate transition. The footer now returns to the hero's neutral `#FAF9F8`, with a local STIX Two Text editorial treatment, original monochrome cloud/ocean/sailboat artwork, truthful Product/Workspace links, and a smooth grayscale transition from `#090909`. The hero, four product sections and authenticated app are preserved. [Full design, artwork provenance, browser comparisons, tests, scope and verification exceptions](FOOTER_REDESIGN.md).
+
+The footer is implemented for owner review; the all-checks status remains INCOMPLETE because the existing owner-file formatting failures and Taste whole-page gate are not clean. No deployment or backend change belongs to this milestone. Historical records below remain intact.
+
 ## Phase 9D — current lower-page reinvention
 
 The owner's 2026-11-12 request supersedes the old lower-page freeze. The current hero remains fully frozen, including Sign up / Log in. The lower page now uses neutral black/graphite, a wide task workspace, full-width proposal review, an unframed dependency path and an answer/source document spread. Existing authentication destinations form the close. [Direction, independent reviews, skills, screenshots, regression evidence and limitations](LANDING_REDESIGN_V2.md).

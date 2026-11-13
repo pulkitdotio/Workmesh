@@ -2,7 +2,7 @@
 
 Created 2026-11-13 using the built-in `image_gen.imagegen` tool, generation mode, opaque background. No CLI, API key, paid API fallback, Gemini call, or image-editing API was used. No reference screenshot was submitted as an edit target or copied into the product.
 
-Output: `public/images/footer-seascape.webp`, 1672 × 941, 116,294 bytes. The original tool output remains at `C:/Users/pulki/.codex/generated_images/01a1d4cb-f9eb-7673-b2f1-1fff6eecb83e/exec-ef1c1c1b-866b-4ed1-bdcc-8c8a8d462711.png`. Only WebP compression was applied with the existing Sharp dependency. The HTML owns every wordmark, navigation label and copyright character.
+Output: `public/images/footer-seascape.webp`, 1672 × 941, 116,294 bytes. The original tool output remains at `$CODEX_HOME/generated_images/01a1d4cb-f9eb-7673-b2f1-1fff6eecb83e/exec-ef1c1c1b-866b-4ed1-bdcc-8c8a8d462711.png`. Only WebP compression was applied with the existing Sharp dependency. The HTML owns every wordmark, navigation label and copyright character.
 
 The exact generation prompt follows:
 
