@@ -331,8 +331,29 @@
     line-height: 0.98;
     letter-spacing: -0.05em;
   }
-  .hero h1 span {
+  .hero h1 > span {
     display: block;
+  }
+  .hero h1 .hero-word {
+    display: inline-block;
+  }
+  /* Fieldhand's word entrance; the approved resting typography stays intact. */
+  @media (prefers-reduced-motion: no-preference) {
+    .hero h1 .hero-word {
+      animation: hero-word-enter 1.1s cubic-bezier(0.22, 1, 0.36, 1) both;
+    }
+  }
+  @keyframes hero-word-enter {
+    from {
+      opacity: 0;
+      filter: blur(10px);
+      transform: translateY(0.45em);
+    }
+    to {
+      opacity: 1;
+      filter: blur(0);
+      transform: none;
+    }
   }
   .hero-subtitle {
     color: #6b6b68;

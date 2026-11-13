@@ -26,6 +26,7 @@ for (const [width, height] of [
     await page.getByRole("link", { name: "Back to home", exact: true }).click();
     await expect(page).toHaveURL("http://127.0.0.1:3000/");
     await page.evaluate(() => document.fonts.ready);
+    await expect(page.locator("h1 .hero-word")).toHaveCount(0);
     await page
       .locator("footer")
       .evaluate((el) => el.scrollIntoView({ behavior: "instant" }));

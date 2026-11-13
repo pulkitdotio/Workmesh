@@ -1,4 +1,5 @@
 import { SparkleIcon } from "@phosphor-icons/react/ssr";
+import { HeroHeadline } from "./hero-headline";
 import { ActionLink } from "./shared";
 
 export function Hero() {
@@ -9,10 +10,7 @@ export function Hero() {
           <SparkleIcon weight="fill" size={16} aria-hidden="true" />
           AI-powered team workspace
         </p>
-        <h1 id="hero-heading">
-          <span>Turn ideas into </span>
-          <span>execution with AI.</span>
-        </h1>
+        <HeroHeadline />
         <p className="hero-subtitle">
           Plan work, uncover risks, and find answers in one workspace.
         </p>

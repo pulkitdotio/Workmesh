@@ -40,6 +40,7 @@ for (const [width, height] of [
     await page.setViewportSize({ width, height });
     await page.goto("/");
     await page.evaluate(() => document.fonts.ready);
+    await expect(page.locator("h1 .hero-word")).toHaveCount(0);
     await page
       .locator("footer")
       .evaluate((el) => el.scrollIntoView({ behavior: "instant" }));

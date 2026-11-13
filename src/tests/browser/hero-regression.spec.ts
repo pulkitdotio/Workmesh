@@ -7,15 +7,18 @@ import { pixelDifference } from "../frontend-browser/pixels";
 
 // Approved at b8fb460, except the owner's 2026-11-10 auth CTA replacement.
 // Original screenshots are retained; only the measured action region is excluded.
+// Owner-authorized Fieldhand entrance; resting screenshot goldens stay intact.
 const frozenFiles: Record<string, string> = {
+  "src/components/landing/hero-headline.tsx":
+    "deb03514ce55cd42d39c0e75a602257e217c61f614ed1b69101da207a6f9f9c8",
   // Phase 9A-R removed obsolete lower-page CSS only; all 81 shared/frozen rules
   // were independently compared to b8fb460 before this new file digest was set.
   "app/globals.css":
-    "02ef0d0126e0e11c8e0af4c806916f7d1b0d9dccee609142f64c27a0fc2564a2",
+    "d4b302868732fe8364a8a95561906041d2560a1156045f072970a6a812821a84",
   "app/layout.tsx":
     "35d23bcf9f2a53e9a14d779472f92301410264be0910ade896ca146a2257c6d5",
   "src/components/landing/hero.tsx":
-    "b52e49b3d4d586d25e8a7ed2d2f0b4840521884b87d0e91db62478ec3241db83",
+    "5d3676382e42531c0c32b0bb80948852fa112d1f7a4636360a3e2cbb7e3ab300",
   "src/components/landing/header.tsx":
     "1f2136b5d35d926900f76778184d1c1d75f5e1122849632005f103c1c0fcbd19",
   "src/components/landing/shared.tsx":
@@ -79,6 +82,7 @@ for (const [width, height] of [
     await page.setViewportSize({ width, height });
     await page.goto("/");
     await page.evaluate(() => document.fonts.ready);
+    await expect(page.locator("h1 .hero-word")).toHaveCount(0);
     await page.mouse.move(0, 0);
     await comparePixels(page, `hero-${width}`, await page.screenshot());
     await page.locator(".hero-actions .button").first().hover();
