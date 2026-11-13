@@ -36,16 +36,24 @@ export function LandingFooter() {
             <h2>Product</h2>
             <ul>
               <li>
-                <a href="#product">Overview</a>
+                <a href="#product">
+                  <span className="footer-link-label">Overview</span>
+                </a>
               </li>
               <li>
-                <a href="#how-it-works">How it works</a>
+                <a href="#how-it-works">
+                  <span className="footer-link-label">How it works</span>
+                </a>
               </li>
               <li>
-                <a href="#features">Dependencies</a>
+                <a href="#features">
+                  <span className="footer-link-label">Dependencies</span>
+                </a>
               </li>
               <li>
-                <a href="#knowledge">Knowledge</a>
+                <a href="#knowledge">
+                  <span className="footer-link-label">Knowledge</span>
+                </a>
               </li>
             </ul>
           </div>
@@ -54,12 +62,12 @@ export function LandingFooter() {
             <ul>
               <li>
                 <Link href="/signup" prefetch={false}>
-                  Sign up
+                  <span className="footer-link-label">Sign up</span>
                 </Link>
               </li>
               <li>
                 <Link href="/login" prefetch={false}>
-                  Log in
+                  <span className="footer-link-label">Log in</span>
                 </Link>
               </li>
             </ul>

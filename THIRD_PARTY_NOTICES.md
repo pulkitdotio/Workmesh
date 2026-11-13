@@ -10,6 +10,9 @@ Applicable MIT copyright notices:
 - Copyright (c) 2022 WorkOS (Radix)
 - Copyright (c) 2021-present Tanner Linsley (TanStack Query)
 - Copyright (c) 2019-2025 webkid GmbH (React Flow)
+- Copyright (c) 2009 - 2021 [Codrops](https://tympanus.net/codrops)
+
+The footer navigation adapts only the seventh **Portfolio / `link--dia`** effect from [Codrops Line Hover Styles](https://github.com/codrops/LineHoverStyles), specifically [css/base.css](https://github.com/codrops/LineHoverStyles/blob/main/css/base.css). Its original [MIT license](https://github.com/codrops/LineHoverStyles/blob/main/LICENSE) is reproduced by the copyright notice above and the complete MIT permission/disclaimer below. The adaptation scopes the two pseudo-element lines to footer labels, preserves the original motion geometry and timing, and adds keyboard/reduced-motion support. The demo's other styles, fonts and scripts are not included.
 
 ## MIT License
 
