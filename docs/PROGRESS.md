@@ -1,5 +1,13 @@
 ﻿# Progress
 
+## 2026-11-14 - compact translucent authentication card - PASS
+
+Corrected only the auth card's proportions, material and internal spacing against the owner's glass reference. At 1440 by 900, login is **820 by 430px** and signup **820 by 441px**, down from about **1000 by 561px**. The smaller card sits slightly lower over the unchanged landscape. [Current auth design and tokens](auth/DESIGN.md).
+
+- **Material/artwork:** 8% base tint plus directional 80% to 60% smoky overlay, 12px backdrop blur, finer border/divider and restrained edge highlight/shadow. Normal versus blur-disabled browser captures demonstrate actual scenery transmission and frosting. Original brand/landscape SVGs are unchanged; CSS adds restrained logo lighting and fits its complete silhouette into the compact phone strip.
+- **Checks:** production build, explicit typecheck, affected-test lint, changed-file formatting and scoped Impeccable detector (`[]`) pass. Four focused browser checks pass: seven-width layout/touch sizing, mocked signup validation/confirmation, pending/error states, keyboard/focus, mobile password visibility/navigation and five axe checks with zero violations. Login/signup were captured from 320px to 1440px, including short height; no horizontal overflow. Independent final visual review: SHIP, including the last mobile logo adjustment. No new motion or dependency; no live Auth, email, database, API acceptance, Gemini, Lighthouse or full suite.
+- **Scope/handoff:** implementation is confined to `src/components/workspace/auth.css`; one existing font-size expectation and the auth design records are updated. Auth component/client, backend, assets, background rules, marketing/footer and app styles remain unchanged. Before/after and normal/no-blur evidence are ignored under `.local/auth-glass/`. The separate no-scenery control has a capture defect and is excluded from evidence. Chromium emulation only; physical devices/Safari were not tested. Based on `30c2635`; the single commit and verified `origin/main` push are reported at completion. Owner config/pnpm changes remain excluded, and `.env.local` remains ignored. Stop for owner review.
+
 ## 2026-11-14 — auth-only frosted-glass redesign — PASS
 
 Rebuilt login/signup and confirmation/callback presentation as one dark translucent split card: original silver point-field brand art on the left, existing form on the right; compact stacked art/form on phones. A separate grayscale derivative of the original mountain SVG starts at `45svh`, preserving pure `#FAF9F8` sky above it. [Auth design, tokens and asset provenance](auth/DESIGN.md). No reference JPEG is shipped, no font/dependency added, and no existing landing/app stylesheet or asset changed.

@@ -1,26 +1,26 @@
 {
   "scope": "auth-only: app/(auth), .aw-auth-surface",
-  "authority": "Owner's 2026-11-14 auth redesign brief",
+  "authority": "Owner's 2026-11-14 glass-reference correction",
   "colors": {
     "sky": "#FAF9F8",
-    "glass": "#1E2121D6",
-    "glassBorder": "#FFFFFF45",
+    "glass": "#0D101014",
+    "glassBorder": "#FFFFFF30",
     "glassFallback": "#343737",
     "text": "#FAFAFA",
-    "muted": "#DEDFDF",
-    "label": "#F1F3F1",
-    "input": "#1D202078",
-    "inputBorder": "#929898",
-    "primary": "#101313"
+    "muted": "#F2F3F2",
+    "label": "#FAFAFA",
+    "input": "#0E12121F",
+    "inputBorder": "#BABEBE",
+    "primary": "#0B0E0EE6"
   },
   "typography": {
     "family": "local Inter",
     "heading": {
-      "desktopPx": 28,
-      "mobilePx": 26,
-      "weight": 550,
+      "desktopPx": 24,
+      "mobilePx": 24,
+      "weight": 500,
       "lineHeight": 1.2,
-      "trackingEm": -0.035
+      "trackingEm": -0.025
     },
     "labelPx": 13,
     "inputPx": 16,
@@ -30,9 +30,9 @@
   "layout": {
     "desktop": {
       "columns": "1fr 1fr",
-      "maxWidthPx": 1000,
-      "minHeightPx": 560,
-      "formPaddingPx": 56
+      "maxWidthPx": 820,
+      "minHeightPx": 430,
+      "formPaddingPx": [32, 34]
     },
     "breakpointsPx": {
       "compact": 1000,
@@ -41,22 +41,22 @@
       "shortMobileHeight": 650
     },
     "mobile": {
-      "artworkHeightPx": 132,
-      "shortArtworkHeightPx": 72,
-      "formPaddingPx": [28, 28, 32],
+      "artworkHeightPx": 92,
+      "shortArtworkHeightPx": 64,
+      "formPaddingPx": [24, 24, 24],
       "gutterPx": 20
     },
     "landscapeStart": "45svh",
-    "formGapPx": 20,
-    "fieldMinHeightPx": 48,
+    "formGapPx": 14,
+    "fieldMinHeightPx": 44,
     "tapMinPx": 44
   },
   "material": {
-    "radiusPx": 22,
-    "mobileRadiusPx": 20,
-    "blurPx": 20,
-    "overlay": "linear-gradient(110deg, #0009, #00000019 46%, #FFFFFF1F)",
-    "shadow": "0 24px 64px #00000026, inset 0 1px 0 #FFFFFF16",
+    "radiusPx": 16,
+    "mobileRadiusPx": 16,
+    "blurPx": 12,
+    "overlay": "linear-gradient(110deg, #0C0E0ECC, #151818B8 43%, #171B1B99 58%)",
+    "shadow": "0 12px 32px #0000001A, inset 0 1px 0 #FFFFFF24",
     "controls": "pill"
   },
   "artwork": {

@@ -1,51 +1,35 @@
 # Authentication design
 
-Authority: the owner's 2026-11-14 auth redesign brief. This record applies only to
-the `app/(auth)` routes and `.aw-auth-surface` styles; it defines no app-wide theme.
+Authority: the owner's 2026-11-14 glass-reference correction. Auth routes only;
+no global theme, landscape, brand geometry or authentication behavior changes.
 
-## Composition
+## Compact glass object
 
-- A clean `#FAF9F8` sky occupies the upper `45svh`; grayscale mountains fill below.
-- One unified dark frosted-glass card contains static silver halftone artwork on
-  the left and the existing account form on the right, with equal desktop columns.
-- The card is at most `1000px` wide, at least `560px` tall, with a `22px` radius.
-- Desktop form padding is `56px`; form gaps are `20px`, with `8px` label gaps.
-- The header keeps the existing brand and home link; the main content is centered.
+- One frame, artwork LEFT / form RIGHT. Desktop width `820px`, minimum height `430px`; signup may grow to fit its hint. Equal columns remain through tablet.
+- Main padding `64px 40px 48px` places the smaller object slightly lower over the existing scenery.
+- Base tint `#0D101014` (8% alpha), directional smoke `#0C0E0ECC` to `#151818B8` at 43% to `#171B1B99` at 58%. The form end retains about 37% backdrop contribution.
+- Backdrop blur `12px`, border `1px #FFFFFF30`, radius `16px`.
+- Shadow `0 12px 32px #0000001A`; inset upper-edge highlight `0 1px 0 #FFFFFF24`. A fading divider joins both halves.
+- Solid `#343737` fallback when backdrop filtering is unavailable.
 
-## Material and type
+## Form
 
-- Glass base: `#1E2121D6`, `20px` backdrop blur, `1px #FFFFFF45` border.
-- The `110deg` overlay runs from `#0009` through `#00000019` at 46% to `#FFFFFF1F`.
-- Shadow: `0 24px 64px #00000026`, plus an inset `0 1px 0 #FFFFFF16` highlight.
-- Without backdrop-filter support, the card uses the solid `#343737` fallback.
-- Local Inter remains the typeface, served from `public/fonts/InterVariable-latin.woff2`.
-- Headings: `28px`, weight `550`, line-height `1.2`, tracking `-0.035em`.
-- Labels: `13px/500`; inputs: `16px`; intro: `14px/1.6`; hints: `12px`.
-- Main text is `#FAFAFA`; supporting text is `#DEDFDF`; labels use `#F1F3F1`.
-- Inputs use `#1D202078` fill, `#929898` border and pill corners; primary action is `#101313`.
+- Existing local Inter; heading `24px/500`, line-height 1.2, tracking -0.025em.
+- Intro 14px; labels 13px; inputs 16px; helper text 12px.
+- Supporting text `#F2F3F2`; labels `#FAFAFA` for readable glass contrast.
+- Form padding `32px 34px`, field gap 6px, form gap 14px, account-navigation margin 14px.
+- Inputs: `#0E12121F` translucent fill, `#BABEBE` outline, true pill corners; primary `#0B0E0EE6`.
+- Inputs/buttons remain at least 44px tall; navigation/toggle targets retain 44px minimums. Autofill, focus, labels and existing behavior are preserved.
 
-## Responsive behavior
+## Responsive and artwork
 
-- At `1000px` and below: card minimum height `530px`; form padding `44px 36px`.
-- At `700px` and below: artwork stacks above the form; card radius `20px`, with no minimum height.
-- Mobile artwork occupies `132px`, cropping a centered `210 × 235px` image; its divider becomes horizontal.
-- Mobile form padding is `28px 28px 32px`; headings reduce to `26px`; page gutters are `20px`.
-- At `360px` and below: page gutters become `16px`, form side padding `22px`.
-- At mobile widths and heights of `650px` or less: artwork reduces to `72px` with a `120 × 134px` image.
+- At 1000px and below: form padding `30px 28px`, card minimum height 430px.
+- At 700px and below: artwork above form, no card minimum height, 24px form padding, 92px art strip; page gutters 20px (16px at 360px and below).
+- Mobile logo image: 136 by 152px, centered with a 4px downward optical offset to retain its complete silhouette. Short mobile viewports use a 64px art strip and 96 by 108px image with a 3px offset.
+- Desktop image occupies absolute 4% insets, so its intrinsic aspect no longer forces an oversized card. Brightness 1.12 and a restrained internal reflection integrate the points with the smoke.
+- Mark and landscape asset bytes are unchanged: `public/images/auth-mark.svg` is the deterministic 2726-point shared brand; `auth-mountains.svg` is the existing grayscale derivative of unchanged `public/mountains.svg`.
+- Background keeps its `#FAF9F8` upper 45% and fixed mountain composition. No motion, new assets or libraries.
+- Regeneration remains `node scripts/generate-auth-art.mjs`; reference JPEGs are never shipped.
 
-## Functional constraints
-
-- Keep existing Supabase sign-in, sign-up, confirmation, session, redirect and error behavior intact.
-- Retain visible labels, autocomplete, password visibility, pending states, keyboard focus and the skip link.
-- Inputs and primary actions are at least `48px` tall; other action targets retain `44px` minimums.
-- Account navigation links have a `44px` minimum width and height; artwork is decorative and aria-hidden.
-- Artwork stays static. This redesign adds no motion, libraries, providers or backend/API changes.
-
-## Assets and evidence
-
-- `public/images/auth-mountains.svg` is a grayscale derivative of unchanged `public/mountains.svg`.
-- `public/images/auth-mark.svg` uses 2,726 deterministic sampled points from the exact brand rectangles
-  and strokes in `src/components/landing/shared.tsx`, with depth and surrounding point texture.
-- Regenerate both assets with `node scripts/generate-auth-art.mjs`; reference JPEGs are not shipped.
-- Implementation: `src/components/workspace/auth.css`, `auth-artwork.tsx`, and `app/(auth)/layout.tsx`.
-- Capture evidence: `.local/auth-redesign/after/`. Final check results belong in the run's completion report.
+Evidence: `.local/auth-glass/{before,after}/`. Functional auth code is untouched;
+see `docs/PROGRESS.md` for scoped checks and Git handoff.

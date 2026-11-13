@@ -34,7 +34,7 @@ for (const width of [1440, 390, 320]) {
     ).toBeVisible();
     await expect(page.getByRole("heading", { name: "Welcome back" })).toHaveCSS(
       "font-size",
-      width > 700 ? "28px" : "26px",
+      "24px",
     );
     expect(
       (await page
