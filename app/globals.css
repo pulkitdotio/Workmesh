@@ -358,8 +358,8 @@
     }
     .hero-subtitle,
     .hero-actions {
-      /* Last word reaches its resting pose at 750ms + 75% of 1100ms. */
-      animation: hero-actions-enter 0.5s ease 1.575s backwards;
+      /* Owner-requested earlier reveal, independent of the headline finish. */
+      animation: hero-actions-enter 0.5s ease 1.075s backwards;
     }
     /* Release the opening layers once all three entrances have finished. */
     body:has(#hero-heading[data-opening-complete]) .landing-header,

@@ -1,7 +1,7 @@
 import { expect, test } from "@playwright/test";
 
 for (const width of [1440, 390]) {
-  test(`headline has no finishing drift and fades follow immediately at ${width}px`, async ({
+  test(`headline stays stable and fades appear earlier at ${width}px`, async ({
     page,
   }) => {
     await page.setViewportSize({ width, height: width === 390 ? 844 : 900 });
@@ -32,14 +32,7 @@ for (const width of [1440, 390]) {
     await page.evaluate(() =>
       document.getAnimations().forEach((a) => {
         a.pause();
-        a.currentTime = 1575;
-      }),
-    );
-    const settled = await page.locator("h1").screenshot();
-    await page.evaluate(() =>
-      document.getAnimations().forEach((a) => {
-        a.pause();
-        a.currentTime = 1600;
+        a.currentTime = 1100;
       }),
     );
     for (const selector of [".hero-subtitle", ".hero-actions"]) {
@@ -49,6 +42,13 @@ for (const width of [1440, 390]) {
           .evaluate((el) => +getComputedStyle(el).opacity),
       ).toBeGreaterThan(0);
     }
+    await page.evaluate(() =>
+      document.getAnimations().forEach((a) => {
+        a.pause();
+        a.currentTime = 1575;
+      }),
+    );
+    const settled = await page.locator("h1").screenshot();
     await page.evaluate(() =>
       document.getAnimations().forEach((a) => {
         a.pause();

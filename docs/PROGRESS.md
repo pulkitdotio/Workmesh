@@ -1,5 +1,9 @@
 ﻿# Progress
 
+## 2026-11-14 — earlier subtitle and button appearance
+
+Moved only the shared subtitle/Sign up/Log in fade delay **1575 → 1075ms**, exactly 500ms earlier and independent of the headline finish. The 500ms fade, headline animation and remaining entrances are unchanged; cleanup stays at 2075ms so the landscape entrance is not cut short. Build (including TypeScript), affected-test lint/formatting and both focused 1440/390px timing regressions pass. Source hashes/guard expectations updated. Based on `4a53f7e`; one commit/push is identified at completion. Owner config/pnpm files, environment, footer and backend remain untouched; no full suites or deployment. Stop for owner review.
+
 ## 2026-11-13 — remove word finishing jitter and fade gap
 
 - Measured the prior finishing tail: a word still moved 0.084px at 75% and 0.0043px at 90%, with fractional blur. Retained the same rise/blur/stagger/easing, but reach the final pose by 75% and hold it; use consistent 3D translation/zero-blur endpoints and narrowly scoped layer hints on the six words. No node replacement or per-frame React work. Subtitle/buttons now begin at the last word's visible finish: **1575ms**, 275ms earlier; cleanup follows at 2075ms. No navbar, pill, scene, text or typography redesign.

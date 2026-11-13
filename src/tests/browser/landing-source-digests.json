@@ -1,7 +1,7 @@
 {
   "app/page.tsx": "e726253c40ba4d706bd52032995419a730f20c2fb541c8b6c286d203f10c4082",
   "app/layout.tsx": "35d23bcf9f2a53e9a14d779472f92301410264be0910ade896ca146a2257c6d5",
-  "app/globals.css": "14c01feb19168d841848932861a9bcc475a2ad1e4d3b2a3e1bf11580ef5961a7",
+  "app/globals.css": "a19cc39ae0f9fd631eb83a606c50931bff51583915a66d01a0b6f31e60ae5d13",
   "public/mountains.svg": "ba86c28688b3b94646ba20b11233f5b4b8f67b6b3d512b309716a8d844039e7a",
   "public/fonts/InterVariable-latin.woff2": "01ee53a2d0ae40bb27365d76f4c92914e4d38c119c4656ad6b74d95f1ab82c3f",
   "public/fonts/InstrumentSans-latin.woff2": "264837567eb9af32ead900776cf913121268df49706a3dd450a171a0ad9dac68",

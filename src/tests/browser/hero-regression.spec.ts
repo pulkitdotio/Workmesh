@@ -18,7 +18,7 @@ const frozenFiles: Record<string, string> = {
   // Phase 9A-R removed obsolete lower-page CSS only; all 81 shared/frozen rules
   // were independently compared to b8fb460 before this new file digest was set.
   "app/globals.css":
-    "14c01feb19168d841848932861a9bcc475a2ad1e4d3b2a3e1bf11580ef5961a7",
+    "a19cc39ae0f9fd631eb83a606c50931bff51583915a66d01a0b6f31e60ae5d13",
   "app/layout.tsx":
     "35d23bcf9f2a53e9a14d779472f92301410264be0910ade896ca146a2257c6d5",
   "src/components/landing/hero.tsx":
