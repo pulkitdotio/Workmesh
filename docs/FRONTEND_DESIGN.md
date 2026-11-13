@@ -2,6 +2,8 @@
 
 ## 2026-11-13 — illustrated seascape footer
 
+The subsequent owner-requested refinement is **PASS** within its focused scope: compact content-driven height, smaller STIX Two Text/Inter roles and the exact Codrops seventh Portfolio hover, with keyboard/reduced-motion support and MIT attribution. At 1440px the complete ending is 1075.4 → 785.6px; at 390px it is 1180 → 765.1px. The original illustration is unchanged. The known owner-file formatting exception remains permitted and reported. [Current measurements, motion review, screenshots and verification](FOOTER_REDESIGN.md#2026-11-13--compact-footer-and-portfolio-hover-refinement). The remainder of this entry describes the original implementation.
+
 The owner's Driftline seascape reference replaces only the final closing CTA/footer and its immediate transition. The footer now returns to the hero's neutral `#FAF9F8`, with a local STIX Two Text editorial treatment, original monochrome cloud/ocean/sailboat artwork, truthful Product/Workspace links, and a smooth grayscale transition from `#090909`. The hero, four product sections and authenticated app are preserved. [Full design, artwork provenance, browser comparisons, tests, scope and verification exceptions](FOOTER_REDESIGN.md).
 
 The footer is implemented for owner review; the all-checks status remains INCOMPLETE because the existing owner-file formatting failures and Taste whole-page gate are not clean. No deployment or backend change belongs to this milestone. Historical records below remain intact.

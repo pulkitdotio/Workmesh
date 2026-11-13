@@ -1,5 +1,92 @@
 # Precision seascape footer redesign
 
+## 2026-11-13 — compact footer and Portfolio hover refinement
+
+**Status: PASS for the requested refinement, with the explicitly permitted pre-existing repository-formatting exception.** The owner approved the artistic direction and requested only a shorter ending, smaller complementary typography and Codrops' seventh Portfolio hover. This entry supersedes the original sizing/interaction decisions below; the original artwork and its provenance are unchanged. No hero, product section, page composition, authentication/app, backend, database, dependency or font asset changed.
+
+### Height and composition
+
+The previous fixed minimum heights and large padding made the footer and fade taller than the reference viewport. The refined footer uses normal-flow content and a bounded illustration allowance: `clamp(280px, 24vw, 380px)` below the content on desktop/tablet, 200px below 700px. It has no fixed footer height or `min-height`. Tablet keeps the broad brand/navigation composition; phones stack the brand and navigation with a 28px gap. All links retain at least 44 × 44px targets.
+
+Measurements are actual Chromium CSS pixels, fonts ready, with the same 1440 × 900 and 390 × 844 viewports before and after:
+
+| Viewport / region      |   Before |   After | Reduction |
+| ---------------------- | -------: | ------: | --------: |
+| 1440px footer          |  816.2px | 641.6px |     21.4% |
+| 1440px fade            |  259.2px |   144px |     44.4% |
+| 1440px complete ending | 1075.4px | 785.6px |     26.9% |
+| 390px footer           |   1000px | 665.1px |     33.5% |
+| 390px fade             |    180px |   100px |     44.4% |
+| 390px complete ending  |   1180px | 765.1px |     35.2% |
+
+Other verified endings (fade + footer): 836px at 1672 × 941, 731.2px at 1280 × 800, 686px at 768 × 1024, and 765.1px at both 360 × 800 and 320 × 800. Each required framing fits one reference viewport, without forcing a viewport height in CSS. Reflow equivalent to 200% zoom at 720 × 450 remains readable; it is not forced to fit a 450px-tall screen.
+
+The grayscale stops and `#FAF9F8` footer white are unchanged. Only transition height changes to `clamp(110px, 10vw, 160px)`, with 100px on phones. A static 160px white-to-transparent overlay blends the reframed paper's top into that endpoint, below the text and above the artwork; pointer events pass through. It adds no layout height or animation.
+
+The original image keeps its intrinsic aspect ratio, width rule and 78% horizontal anchor. Its bottom shifts down by `clamp(-84px, calc(32px - 6.9vw), -24px)` (−67.4px at 1440px); phones use −16px. This removes excess bottom water while preserving the entire mast, sail, rigging and hull, cloud contours and some reflection. A browser geometry guard verifies the full known boat bounds remain inside the footer with more than 20px below the hull at all seven required viewports. No raster was regenerated, edited, resized or recompressed, and no arbitrary scale transform enlarged the boat. The asset and `FOOTER_ARTWORK.md` remain byte-identical to the approved previous implementation.
+
+### Typography
+
+No font was added. Existing STIX Two Text supplies brand, statement and group headings; existing Inter supplies navigation and copyright. The two roles now have a clear display/utility relationship.
+
+| Role                | Face / weight     |            At 1440px |           At 390px |
+| ------------------- | ----------------- | -------------------: | -----------------: |
+| Wordmark            | STIX Two Text 400 | 43.2px / 47.5px line | 36px / 39.6px line |
+| Statement           | STIX Two Text 400 |     20px / 28px line |   20px / 28px line |
+| Navigation headings | STIX Two Text 600 |     20px / 24px line | 18px / 21.6px line |
+| Navigation links    | Inter 400         |     16px / 24px line |   16px / 24px line |
+| Copyright           | Inter 400         |   13px / 19.5px line | 13px / 19.5px line |
+
+The desktop wordmark ranges from 38–48px; its tracking is −0.025em, and supporting type stays at −0.015em or looser. Heading rules are 24 × 1px. Copy, destinations, copyright and shared logo geometry are unchanged. Tap targets are independent of the smaller visible labels.
+
+### Exact Portfolio effect and licensing
+
+The [official HTML](https://github.com/codrops/LineHoverStyles/blob/main/index.html) identifies **example 07, Portfolio**, as `link--dia`. The [official effect source](https://github.com/codrops/LineHoverStyles/blob/main/css/base.css) was inspected. Direct live-browser access to the demo returned a Cloudflare HTTP 403; this is not claimed as a successful live demo inspection. The official HTML and unmodified `base.css` were rendered in a real local Chromium page instead, omitting only the unrelated external Adobe font. Captured computed idle/hover/exit values establish the exact seventh effect, rather than another example or an approximation.
+
+Only six footer navigation labels receive `::before` / `::after` strokes. Each stroke is 1px tall, the first is 100% text width, and the second is 70% wide with 15% left offset, 4px below the first. Idle opacity is zero with a 3px Y translation. Both properties transition for 300ms. Entry uses `cubic-bezier(0.2, 0, 0.3, 1)`, with the first line immediate and the second delayed 100ms. Exit uses `cubic-bezier(0.2, 1, 0.8, 1)`, with the first delayed 100ms and the second immediate. Interrupted transitions retarget gracefully. These geometry, timing and easing values match the official local render's computed CSS.
+
+Pseudo-elements belong to a text span inside each real anchor, so the lines track text width and do not sit at the bottom of the larger tap area. Competing text-decoration rules are removed. The effect is scoped to the footer navigation, gated to fine hover-capable pointers, and not applied to the wordmark, headings or other product UI. No JavaScript or animation package is added.
+
+Keyboard `:focus-visible` shows both lines immediately with the existing 2px outline and 5px offset. Reduced-motion hover/focus keeps the line state visible with no movement, transition or delay. Touch navigation is verified by an actual emulated tap with hover unavailable.
+
+[THIRD_PARTY_NOTICES.md](../THIRD_PARTY_NOTICES.md) now attributes **Copyright (c) 2009 - 2021 Codrops**, links the source and [MIT license](https://github.com/codrops/LineHoverStyles/blob/main/LICENSE), and includes the complete MIT permission/disclaimer. The demo HTML/CSS used for review remain ignored local research artifacts and are not bundled into the product.
+
+### Review and tests
+
+Installed Impeccable typeset/layout/polish/adapt/audit guidance, Taste's editorial composition guidance, Emil design/motion review and animation-performance rules, and current official Web Interface Guidelines informed this limited refinement. No skill was reinstalled, no broad app audit or concept round was run, and no independent-agent review is claimed. The exact footer detector returns `[]` / exit 0. The historical whole-page Taste starter gate below was not rerun or claimed clean; the owner specifically requested selective footer work.
+
+| Motion comparison         | Refined behavior                                                | Reason                                                   |
+| ------------------------- | --------------------------------------------------------------- | -------------------------------------------------------- |
+| Ordinary footer underline | Original Codrops two-line effect, 300ms + 100ms stagger         | Exact owner-selected occasional marketing feedback       |
+| Focus outline only        | Outline plus immediate two-line state                           | Equivalent feedback without delaying keyboard navigation |
+| No previous motion        | Only opacity/transform transitions; static reduced-motion state | Bounded CSS effect with no layout animation or JS loop   |
+
+**Motion verdict: Approve.** Exact reference timing is intentionally retained at the owner's request; keyboard interaction is immediate, rapid re-entry is verified, pointer gating and reduced motion work. Code review confirms only opacity/transform animate. No physical-device frame-rate or guaranteed GPU-performance claim is made.
+
+- `npm.cmd run lint`, `typecheck`, `test` (**537 /32 files**) and `build`: PASS.
+- `npm.cmd run test:landing`: **36 PASS**, including four new footer tests for seven-width height/boat/target bounds, exact hover/reverse timing and geometry, keyboard/reduced motion, and synthesized touch. Existing full hero idle/hover/disclosure comparisons and source guards pass unchanged. No old hero image was refreshed.
+- `npm.cmd run test:frontend`: **12 PASS**, including five exact app/auth-to-home full-page comparisons. The application/auth source is unchanged.
+- Landing axe A/AA checks: zero violations at nine responsive/reflow sizes. No horizontal overflow or footer text/artwork overlap was seen in the required desktop, tablet and phone captures. All six navigation destinations and the brand's home destination are retained.
+- Additional pre/post review: 49 region captures. Hero, product, planning and dependency regions match exactly at eight widths. Knowledge interiors also match: only the 390px screenshot's fractional final clip row samples the newly shortened adjacent transition (97 pixels); its interior has zero changes. `app/globals.css`, `dark.css`, middle component/fixture source, hero/header/shared source, mountains, artwork, all fonts and protected application/backend source remain unchanged.
+- Full-page footer expectations now use `.local/footer-refinement/verified/`; previous footer and all hero baselines remain intact. Waiting for the lazy image still precedes full-page comparisons. No unrelated assertion was weakened.
+- `npm.cmd run format:check` retains only the previously documented owner-file failures: `next.config.ts` and untracked `pnpm-lock.yaml`. These and `pnpm-workspace.yaml` remain untouched and excluded. All refinement-owned files pass targeted formatting.
+
+Current-brief attachments contained the pasted text only, despite its mention of two current screenshots; the original supplied visual reference plus fresh full-resolution before/after browser captures supplied the framing evidence. Browser evidence uses Chromium 156.0.8078.4 and viewport/touch emulation; physical phones, Safari, native zoom and screen-reader operation remain untested. No external AI call, database operation, migration, API change, deployment or new dependency was used. `.env.local` remains ignored and unstaged.
+
+Current artifact paths, all ignored:
+
+- `.local/footer-refinement/{before,after}/measurements.json` — actual CSS heights and font metrics.
+- `.local/footer-refinement/after/footer-{1672,1440,1280,768,390,360,320}.png` — final complete footer captures.
+- `.local/footer-refinement/after/transition-{1440,390}.png` — final boundary.
+- `.local/footer-refinement/after/full-{1440,390}.png` — full landing.
+- `.local/footer-refinement/interaction/{rest,hover,focus,reduced-motion}.png` — label states.
+- `.local/footer-refinement/codrops/{portfolio-idle,portfolio-hover}.png` and `report.json` — official source rendered locally.
+- `.local/footer-refinement/{pixel-comparison,boundary-evidence}.json` — regression evidence.
+
+Changed paths: `src/components/landing/{footer.tsx,footer.css}`, `src/tests/browser/{footer-refinement.spec.ts,landing-freeze.spec.ts,landing-source-digests.json}`, `src/tests/frontend-browser/landing-transition.spec.ts`, `THIRD_PARTY_NOTICES.md`, `docs/{FOOTER_REDESIGN.md,FRONTEND_DESIGN.md,PROGRESS.md}`. Commit identities and push verification are recorded in Git history, the progress record and the completion response. **Stop after this footer refinement; next step is owner visual review.**
+
+## Original illustrated footer implementation — historical record
+
 2026-11-13. **Status: INCOMPLETE against an unconditional all-checks gate; the footer is implemented, browser-verified, and ready for owner visual review.** Repository formatting and the whole-page Taste gate retain the explicit exceptions below. No further section redesign or deployment is authorized by this milestone.
 
 ## Authority and scope
