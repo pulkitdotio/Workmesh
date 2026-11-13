@@ -183,7 +183,7 @@ test("touch navigation works without hover", async ({ browser }) => {
   ).toBe(false);
   await page.locator('footer a[href="/login"]').tap();
   await expect(
-    page.getByRole("heading", { name: "Sign in to AI Work OS", exact: true }),
+    page.getByRole("heading", { name: "Welcome back", exact: true }),
   ).toBeVisible();
   await context.close();
 });

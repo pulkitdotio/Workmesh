@@ -1,0 +1,301 @@
+/* Auth-only visual world. No global or authenticated-app selectors. */
+.aw-scope.aw-auth-surface {
+  position: relative;
+  isolation: isolate;
+  min-height: 100svh;
+  background: #faf9f8;
+  color-scheme: light;
+  --aw-muted: #dedfdf;
+  --aw-meta: #dedfdf;
+}
+.aw-auth-surface .aw-auth-landscape {
+  position: fixed;
+  z-index: 0;
+  inset: 45svh 0 0;
+  background: url("/images/auth-mountains.svg") center bottom / cover no-repeat;
+  mask-image: linear-gradient(transparent, #000 12%);
+  pointer-events: none;
+}
+.aw-auth-surface .aw-auth-header {
+  position: relative;
+  z-index: 1;
+  padding: 24px 40px;
+  min-height: 88px;
+}
+.aw-auth-surface .aw-auth-header .brand {
+  color: #242626;
+  font-size: 20px;
+}
+.aw-auth-surface .aw-auth-header .aw-button {
+  color: #343737;
+  border-radius: 999px;
+}
+.aw-auth-surface .aw-auth-header :focus-visible {
+  outline-color: #343737;
+}
+.aw-auth-surface .aw-auth-header .aw-button:active {
+  background: #e8e7e5;
+}
+.aw-auth-surface .aw-auth-main {
+  position: relative;
+  z-index: 1;
+  min-height: calc(100svh - 88px);
+  padding: 32px 40px 88px;
+}
+.aw-auth-surface .aw-auth-glass {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  width: min(1000px, 100%);
+  min-height: 560px;
+  overflow: hidden;
+  border: 1px solid #ffffff45;
+  border-radius: 22px;
+  background-color: #1e2121d6;
+  background-image: linear-gradient(110deg, #0009, #00000019 46%, #ffffff1f);
+  backdrop-filter: blur(20px);
+  box-shadow:
+    0 24px 64px #00000026,
+    inset 0 1px 0 #ffffff16;
+  color-scheme: dark;
+}
+.aw-auth-surface .aw-auth-artwork {
+  position: relative;
+  display: grid;
+  place-items: center;
+  min-width: 0;
+}
+.aw-auth-surface .aw-auth-artwork::after {
+  content: "";
+  position: absolute;
+  inset: 32px 0 32px auto;
+  width: 1px;
+  background: linear-gradient(transparent, #ffffff35, transparent);
+}
+.aw-auth-surface .aw-auth-artwork img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+}
+.aw-auth-surface .aw-auth-form-panel {
+  min-width: 0;
+  display: grid;
+  align-items: center;
+}
+.aw-auth-surface .aw-auth-card {
+  width: 100%;
+  min-width: 0;
+  padding: 56px;
+  background: none;
+  border-radius: 0;
+}
+.aw-auth-surface .aw-auth-card h1 {
+  margin-bottom: 10px;
+  font-size: 28px;
+  line-height: 1.2;
+  font-weight: 550;
+  letter-spacing: -0.035em;
+  text-align: left;
+  text-wrap: balance;
+}
+.aw-auth-surface .aw-auth-card .aw-auth-intro {
+  margin-bottom: 32px;
+  color: #dedfdf;
+  font-size: 14px;
+  line-height: 1.6;
+  text-align: left;
+}
+.aw-auth-surface .aw-auth-card .aw-form {
+  gap: 20px;
+}
+.aw-auth-surface .aw-auth-card .aw-field {
+  gap: 8px;
+}
+.aw-auth-surface .aw-auth-card .aw-field > label {
+  color: #f1f3f1;
+  font-size: 13px;
+  font-weight: 500;
+}
+.aw-auth-surface .aw-auth-card .aw-input {
+  min-height: 48px;
+  padding: 11px 18px;
+  border: 1px solid #929898;
+  border-radius: 999px;
+  background: #1d202078;
+  color: #fff;
+  font-size: 16px;
+  box-shadow: inset 0 1px 0 #ffffff08;
+}
+.aw-auth-surface .aw-auth-card .aw-password .aw-input {
+  padding-right: 54px;
+}
+.aw-auth-surface .aw-auth-card .aw-input:focus {
+  border-color: #fff;
+  outline: 2px solid #ffffffb3;
+  outline-offset: 3px;
+}
+.aw-auth-surface .aw-auth-card .aw-input:-webkit-autofill {
+  -webkit-text-fill-color: #fff;
+  box-shadow: inset 0 0 0 1000px #343838;
+  caret-color: #fff;
+}
+.aw-auth-surface .aw-auth-card .aw-field-hint {
+  color: #dedfdf;
+  font-size: 12px;
+}
+.aw-auth-surface .aw-auth-card .aw-icon-button {
+  border-radius: 50%;
+  color: #e4e7e5;
+}
+.aw-auth-surface .aw-auth-card .aw-button-primary {
+  min-height: 48px;
+  border: 1px solid #ffffff38;
+  border-radius: 999px;
+  background: #101313;
+  color: #fff;
+  font-weight: 500;
+}
+.aw-auth-surface .aw-auth-card .aw-button-primary:active:not(:disabled) {
+  background: #252929;
+}
+.aw-auth-surface .aw-auth-card .aw-button:disabled {
+  opacity: 0.6;
+  cursor: wait;
+}
+.aw-auth-surface .aw-auth-card .aw-auth-bottom {
+  margin-top: 24px;
+  color: #dedfdf;
+  font-size: 13px;
+  text-align: center;
+}
+.aw-auth-surface .aw-auth-card .aw-auth-bottom a {
+  min-width: 44px;
+  color: #fff;
+  margin-left: 6px;
+  text-decoration-color: #ffffff80;
+}
+.aw-auth-surface .aw-auth-card .aw-info {
+  padding: 14px 16px;
+  border: 1px solid #ffffff3d;
+  background: #171b1b70;
+  color: #f1f3f1;
+  font-size: 13px;
+}
+.aw-auth-surface .aw-auth-card .aw-info .aw-button-secondary {
+  background: #ffffff0d;
+  border-color: #ffffff70;
+  border-radius: 999px;
+  color: #fff;
+}
+.aw-auth-surface .aw-auth-card .aw-error {
+  background: #301e1ee6;
+  border-color: #e0b1b1;
+  color: #ffe5e5;
+}
+@media (hover: hover) and (pointer: fine) {
+  .aw-auth-surface .aw-auth-header .aw-button:hover {
+    background: #e8e7e5;
+  }
+  .aw-auth-surface .aw-auth-card .aw-input:hover:not(:disabled) {
+    border-color: #d4d8d5;
+  }
+  .aw-auth-surface .aw-auth-card .aw-icon-button:hover {
+    background: #ffffff14;
+    color: #fff;
+  }
+  .aw-auth-surface
+    .aw-auth-card
+    .aw-button-primary:hover:not(:active):not(:disabled) {
+    background: #050707;
+  }
+  .aw-auth-surface .aw-auth-card .aw-auth-bottom a:hover {
+    text-decoration-color: #fff;
+  }
+}
+@supports not (backdrop-filter: blur(1px)) {
+  .aw-auth-surface .aw-auth-glass {
+    background-color: #343737;
+  }
+}
+@media (max-width: 1000px) {
+  .aw-auth-surface .aw-auth-card {
+    padding: 44px 36px;
+  }
+  .aw-auth-surface .aw-auth-glass {
+    min-height: 530px;
+  }
+}
+@media (max-width: 700px) {
+  .aw-auth-surface .aw-auth-header {
+    min-height: 76px;
+    padding: 16px 20px;
+    gap: 12px;
+  }
+  .aw-auth-surface .aw-auth-header .brand {
+    font-size: 17px;
+  }
+  .aw-auth-surface .aw-auth-header .aw-button {
+    padding-inline: 8px;
+    font-size: 13px;
+  }
+  .aw-auth-surface .aw-auth-main {
+    min-height: calc(100svh - 76px);
+    padding: 20px 20px 40px;
+    align-items: start;
+  }
+  .aw-auth-surface .aw-auth-glass {
+    grid-template-columns: minmax(0, 1fr);
+    min-height: 0;
+    border-radius: 20px;
+  }
+  .aw-auth-surface .aw-auth-artwork {
+    height: 132px;
+    overflow: hidden;
+  }
+  .aw-auth-surface .aw-auth-artwork img {
+    position: absolute;
+    width: 210px;
+    height: 235px;
+    left: 50%;
+    top: 50%;
+    transform: translate(-50%, -50%);
+  }
+  .aw-auth-surface .aw-auth-artwork::after {
+    inset: auto 24px 0;
+    height: 1px;
+    width: auto;
+    background: linear-gradient(90deg, transparent, #ffffff35, transparent);
+  }
+  .aw-auth-surface .aw-auth-card {
+    padding: 28px 28px 32px;
+  }
+  .aw-auth-surface .aw-auth-card h1 {
+    font-size: 26px;
+  }
+  .aw-auth-surface .aw-auth-card .aw-auth-intro {
+    margin-bottom: 24px;
+  }
+  .aw-auth-surface .aw-auth-card .aw-auth-bottom {
+    margin-top: 18px;
+  }
+}
+@media (max-width: 360px) {
+  .aw-auth-surface .aw-auth-header {
+    padding-inline: 16px;
+  }
+  .aw-auth-surface .aw-auth-main {
+    padding-inline: 16px;
+  }
+  .aw-auth-surface .aw-auth-card {
+    padding-inline: 22px;
+  }
+}
+@media (max-height: 650px) and (max-width: 700px) {
+  .aw-auth-surface .aw-auth-artwork {
+    height: 72px;
+  }
+  .aw-auth-surface .aw-auth-artwork img {
+    width: 120px;
+    height: 134px;
+  }
+}

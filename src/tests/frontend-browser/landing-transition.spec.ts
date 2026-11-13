@@ -21,7 +21,7 @@ for (const [width, height] of [
     await page.setViewportSize({ width, height });
     await page.goto("/login");
     await expect(
-      page.getByRole("heading", { name: "Sign in to AI Work OS", exact: true }),
+      page.getByRole("heading", { name: "Welcome back", exact: true }),
     ).toBeVisible();
     await page.getByRole("link", { name: "Back to home", exact: true }).click();
     await expect(page).toHaveURL("http://127.0.0.1:3000/");

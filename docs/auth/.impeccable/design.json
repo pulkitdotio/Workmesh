@@ -1,0 +1,68 @@
+{
+  "scope": "auth-only: app/(auth), .aw-auth-surface",
+  "authority": "Owner's 2026-11-14 auth redesign brief",
+  "colors": {
+    "sky": "#FAF9F8",
+    "glass": "#1E2121D6",
+    "glassBorder": "#FFFFFF45",
+    "glassFallback": "#343737",
+    "text": "#FAFAFA",
+    "muted": "#DEDFDF",
+    "label": "#F1F3F1",
+    "input": "#1D202078",
+    "inputBorder": "#929898",
+    "primary": "#101313"
+  },
+  "typography": {
+    "family": "local Inter",
+    "heading": {
+      "desktopPx": 28,
+      "mobilePx": 26,
+      "weight": 550,
+      "lineHeight": 1.2,
+      "trackingEm": -0.035
+    },
+    "labelPx": 13,
+    "inputPx": 16,
+    "introPx": 14,
+    "hintPx": 12
+  },
+  "layout": {
+    "desktop": {
+      "columns": "1fr 1fr",
+      "maxWidthPx": 1000,
+      "minHeightPx": 560,
+      "formPaddingPx": 56
+    },
+    "breakpointsPx": {
+      "compact": 1000,
+      "stack": 700,
+      "narrow": 360,
+      "shortMobileHeight": 650
+    },
+    "mobile": {
+      "artworkHeightPx": 132,
+      "shortArtworkHeightPx": 72,
+      "formPaddingPx": [28, 28, 32],
+      "gutterPx": 20
+    },
+    "landscapeStart": "45svh",
+    "formGapPx": 20,
+    "fieldMinHeightPx": 48,
+    "tapMinPx": 44
+  },
+  "material": {
+    "radiusPx": 22,
+    "mobileRadiusPx": 20,
+    "blurPx": 20,
+    "overlay": "linear-gradient(110deg, #0009, #00000019 46%, #FFFFFF1F)",
+    "shadow": "0 24px 64px #00000026, inset 0 1px 0 #FFFFFF16",
+    "controls": "pill"
+  },
+  "artwork": {
+    "mark": "/images/auth-mark.svg",
+    "landscape": "/images/auth-mountains.svg",
+    "motion": "static"
+  },
+  "constraints": "Preserve existing Supabase auth behavior; no global theme, backend, provider or library changes."
+}

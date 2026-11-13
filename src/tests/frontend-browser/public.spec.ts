@@ -30,11 +30,12 @@ for (const width of [1440, 390, 320]) {
       .click();
     await expect(page).toHaveURL(/\/login$/);
     await expect(
-      page.getByRole("heading", { name: "Sign in to AI Work OS" }),
+      page.getByRole("heading", { name: "Welcome back" }),
     ).toBeVisible();
-    await expect(
-      page.getByRole("heading", { name: "Sign in to AI Work OS" }),
-    ).toHaveCSS("font-size", "20px");
+    await expect(page.getByRole("heading", { name: "Welcome back" })).toHaveCSS(
+      "font-size",
+      width > 700 ? "28px" : "26px",
+    );
     expect(
       (await page
         .getByRole("link", { name: "Create an account", exact: true })
@@ -117,7 +118,7 @@ test("protected destinations cannot redirect outside the app", async ({
   await expect(page).toHaveURL(/\/login\?next=/);
   await page.goto("/login?next=https://foreign.invalid");
   await expect(
-    page.getByRole("heading", { name: "Sign in to AI Work OS" }),
+    page.getByRole("heading", { name: "Welcome back" }),
   ).toBeVisible();
   await expect(
     page.getByRole("button", { name: "Sign in", exact: true }),

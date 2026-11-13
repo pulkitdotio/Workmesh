@@ -8,7 +8,6 @@ import {
   EyeIcon,
   EyeSlashIcon,
   ArrowRightIcon,
-  StackSimpleIcon,
 } from "@phosphor-icons/react";
 import { browserAuth, authMessage, safeReturnTo } from "@/frontend/auth/client";
 import { api } from "@/frontend/api/client";
@@ -92,16 +91,11 @@ export function AuthScreen({ mode }: { mode: "login" | "signup" }) {
 
   return (
     <div className="aw-auth-card">
-      <div className="aw-auth-mark" aria-hidden="true">
-        <StackSimpleIcon size={24} weight="bold" />
-      </div>
-      <h1>
-        {mode === "login" ? "Sign in to AI Work OS" : "Create your account"}
-      </h1>
+      <h1>{mode === "login" ? "Welcome back" : "Create your account"}</h1>
       <p className="aw-auth-intro">
         {mode === "login"
-          ? "Enter your email and password to continue."
-          : "Start a workspace or join your team with an invitation."}
+          ? "Sign in to your workspace."
+          : "Your next project starts here."}
       </p>
       {hasSession && !expired && (
         <div className="aw-info aw-stack">
