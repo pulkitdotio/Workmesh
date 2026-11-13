@@ -208,6 +208,19 @@ html:has(.seascape-footer :focus-visible) {
   }
 }
 
+@media (max-width: 900px) {
+  .seascape-footer .brand {
+    font-size: 2rem;
+  }
+  .seascape-footer-statement,
+  .seascape-footer-nav h2 {
+    font-size: 1.125rem;
+  }
+  .seascape-footer-nav a {
+    font-size: 0.9375rem;
+  }
+}
+
 @media (max-width: 700px) {
   .seascape-footer {
     padding-bottom: 168px;
@@ -233,7 +246,10 @@ html:has(.seascape-footer :focus-visible) {
   }
   .seascape-footer .brand {
     gap: 10px;
-    font-size: 2.25rem;
+    font-size: 1.875rem;
+  }
+  .seascape-footer-statement {
+    font-size: 1rem;
   }
   .seascape-footer-nav {
     grid-template-columns: 1.1fr 1fr;
@@ -241,7 +257,10 @@ html:has(.seascape-footer :focus-visible) {
     padding-top: 3px;
   }
   .seascape-footer-nav h2 {
-    font-size: 1.125rem;
+    font-size: 1rem;
+  }
+  .seascape-footer-nav a {
+    font-size: 0.875rem;
   }
   .seascape-footer-artwork {
     bottom: -16px;

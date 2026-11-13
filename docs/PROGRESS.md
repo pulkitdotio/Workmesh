@@ -1,5 +1,9 @@
 ﻿# Progress
 
+## 2026-11-14 — smaller mobile footer typography
+
+Reduced footer typography only at ≤900px: phone wordmark/statement/headings/links are **30/16/16/14px**, and nearby tablet sizes are **32/18/18/15px**. Copyright remains 13px; desktop styling, families/weights, layout allowances, artwork and hover behavior are preserved. Nine-width captures verify no overflow and ≥44px targets; desktop footer pixels match exactly. Existing four footer regressions, build, focused lint/typecheck, formatting and footer-only type detector (`[]`) pass. [Sizes and evidence](FOOTER_REDESIGN.md#2026-11-14--smaller-mobile-and-nearby-tablet-typography). Footer full-page expectations move to `.local/footer-mobile/verified/`; historical/hero-only goldens remain intact. Based on `08fb31e`; single-commit push/SHA reported at completion. Owner config/pnpm files and private environment remain excluded. No full suites, backend/database changes, paid calls or deployment; stop for owner review.
+
 ## 2026-11-14 — earlier subtitle and button appearance
 
 Moved only the shared subtitle/Sign up/Log in fade delay **1575 → 1075ms**, exactly 500ms earlier and independent of the headline finish. The 500ms fade, headline animation and remaining entrances are unchanged; cleanup stays at 2075ms so the landscape entrance is not cut short. Build (including TypeScript), affected-test lint/formatting and both focused 1440/390px timing regressions pass. Source hashes/guard expectations updated. Based on `4a53f7e`; one commit/push is identified at completion. Owner config/pnpm files, environment, footer and backend remain untouched; no full suites or deployment. Stop for owner review.

@@ -1,5 +1,9 @@
 # Precision seascape footer redesign
 
+## 2026-11-14 — smaller mobile and nearby tablet typography
+
+At ≤700px, reduced the existing STIX Two Text wordmark **36 → 30px**, statement **20 → 16px**, group headings **18 → 16px**, and Inter navigation labels **16 → 14px**. At 701–900px, use **32/18/18/15px** respectively. Copyright stays **13px**. Families, weights, colors, copy, padding/grid, artwork, fade and Fading interaction are unchanged; every anchor retains ≥44 × 44px targets. Natural footer height is **625.1 → 611.5px** on phones and **592 → 589.6px** at 768/900px, without changing the existing height guards. Before/after captures at 320/360/390/700/768/900/1024/1280/1440px show no overflow; the three desktop footers are pixel-identical. Browser-verified type roles and artwork/targets pass the existing four footer regressions. Footer-only typography scan is `[]`; build, affected-file lint/typecheck and formatting pass. Captures and measured roles are ignored under `.local/footer-mobile/`; reviewed full-page expectations use its `verified/` folder, with historical and hero-only captures preserved. No asset, dependency, hero, app/backend or environment change. Stop for owner review.
+
 ## 2026-11-13 — balanced spacing and restored gradual fade
 
 **Status: PASS for the requested spacing and gradient correction.** The owner approved the existing design but found the last version too compressed. Only six declarations in `src/components/landing/footer.css` change: desktop/phone illustration allowance, desktop/phone content offset and desktop/phone transition height. Typography, horizontal columns, artwork dimensions/anchor/bottom offsets, copy, destinations, colors and the first The Fading effect are unchanged. The earlier entries below are historical.

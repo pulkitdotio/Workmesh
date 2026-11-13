@@ -24,7 +24,7 @@ test("reviewed Phase 9D marketing sources and protected hero assets match their 
 // Only full-page expectations change for the authorized footer refinement.
 // Historical hero images and the current hero's pre-edit captures stay intact.
 const baseline =
-  process.env.LANDING_BASELINE_DIR ?? ".local/hero-smooth/baseline";
+  process.env.LANDING_BASELINE_DIR ?? ".local/footer-mobile/verified";
 for (const [width, height] of [
   [1440, 900],
   [1280, 800],
