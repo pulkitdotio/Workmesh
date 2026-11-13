@@ -1,5 +1,11 @@
 ﻿# Progress
 
+## 2026-11-13 — Fieldhand opening and delayed hero actions — PASS
+
+- Re-inspected the live reference in Chromium at desktop/mobile widths: landscape fades from translateY(48px)/scale(1.06) over 1.8s; navbar fades from translateY(−28px)/scale(0.96) over 900ms after 120ms; both use cubic-bezier(0.22,1,0.36,1). Applied these to the existing terrain and centered navbar. Buttons remain hidden/nonfocusable until the headline ends at 1850ms, then fade together for 500ms. Reduced motion shows everything immediately. Existing headline component releases opening animation declarations after completion; no dependency added.
+- Focused 1440/390px browser checks pass for exact keyframe/timing values, button ordering/focus exclusion, reduced motion, signup navigation, overflow and page errors. Two targeted existing hero comparisons pass, retaining original goldens. Chromium leaves 33 desktop/48 mobile button-edge pixels with channel differences of only 1/2 out of 255 after opacity compositing; the opt-in image comparator tolerates at most 2/255 only within the button bounds plus 16px, keeping the headline, navbar, terrain and all other pixels exact. Changed-code lint, explicit typecheck, formatting/diff checks and production build pass. No full suites, database/backend tests, paid calls or deployment.
+- Only entrance CSS, headline cleanup and related regression guards changed; footer, copy, resting typography/layout, artwork and owner config/pnpm files are preserved. Implementation commit: `86a8b8c`; push verification is reported at completion. Local captures and measured results are under `.local/hero-motion/opening-*`. Stop after this change; next action is owner review.
+
 ## 2026-11-13 — Fieldhand headline entrance — PASS
 
 - Inspected the live reference in Chromium and on reload: per-word 0.45em rise, opacity 0→1, blur 10→0px, 1.1s cubic-bezier(0.22,1,0.36,1), 350ms initial delay and 80ms stagger, one iteration. Reproduced only on the existing H1; original two-span markup is restored after entry to preserve exact resting text rasterization. Static AI emphasis is unchanged. No library added.
