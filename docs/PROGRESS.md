@@ -1,5 +1,11 @@
 ﻿# Progress
 
+## 2026-11-13 — Fieldhand headline entrance — PASS
+
+- Inspected the live reference in Chromium and on reload: per-word 0.45em rise, opacity 0→1, blur 10→0px, 1.1s cubic-bezier(0.22,1,0.36,1), 350ms initial delay and 80ms stagger, one iteration. Reproduced only on the existing H1; original two-span markup is restored after entry to preserve exact resting text rasterization. Static AI emphasis is unchanged. No library added.
+- Focused 1440/390px browser checks pass: exact motion values, stable H1 bounds, zero final hero pixel changes and immediate complete reduced-motion text. Affected-code ESLint, typecheck, build, formatting and diff checks pass. Existing screenshot guards wait for the finished entrance; goldens are untouched. No full suites, backend/database calls, paid service or deployment. Owner config/pnpm changes and footer remain untouched; environment stays ignored.
+- Implementation commit: `cc8f493`. Push verification is reported at completion. Local captures/measurements: `.local/hero-motion/`. Stop after this change; next action is owner review.
+
 ## 2026-11-13 — balanced footer spacing and gradual fade — PASS
 
 Completed only the owner's follow-up vertical-spacing and gradient correction. [Measured balance, cloud gaps, screenshots and regression evidence](FOOTER_REDESIGN.md#2026-11-13--balanced-spacing-and-restored-gradual-fade). Earlier footer entries below are historical.
