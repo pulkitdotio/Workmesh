@@ -10,9 +10,9 @@ Applicable MIT copyright notices:
 - Copyright (c) 2022 WorkOS (Radix)
 - Copyright (c) 2021-present Tanner Linsley (TanStack Query)
 - Copyright (c) 2019-2025 webkid GmbH (React Flow)
-- Copyright (c) 2009 - 2021 [Codrops](https://tympanus.net/codrops)
+- Copyright (c) [Temani Afif](https://dev.to/afif)
 
-The footer navigation adapts only the seventh **Portfolio / `link--dia`** effect from [Codrops Line Hover Styles](https://github.com/codrops/LineHoverStyles), specifically [css/base.css](https://github.com/codrops/LineHoverStyles/blob/main/css/base.css). Its original [MIT license](https://github.com/codrops/LineHoverStyles/blob/main/LICENSE) is reproduced by the copyright notice above and the complete MIT permission/disclaimer below. The adaptation scopes the two pseudo-element lines to footer labels, preserves the original motion geometry and timing, and adds keyboard/reduced-motion support. The demo's other styles, fonts and scripts are not included.
+The footer navigation adapts **The Fading, first example (`.fading-1`)**, from Temani Afif's [underline/overlay collection](https://dev.to/afif/100-underline-overlay-animation-the-ultimate-css-collection-4p40), public [Pen QWGPQxp](https://codepen.io/t_afif/pen/QWGPQxp). The owner supplied the exact CSS after the embedded source was blocked in this environment. [CodePen's public-Pen licensing policy](https://blog.codepen.io/documentation/licensing/) assigns MIT; attribution is retained above and the complete MIT permission/disclaimer below applies. The adaptation scopes the centered transparent-to-ink gradient to footer labels, preserves the 3px background and 500ms easing, and adds keyboard/reduced-motion support. No other demo code is included. The previous Codrops footer implementation has been removed.
 
 ## MIT License
 

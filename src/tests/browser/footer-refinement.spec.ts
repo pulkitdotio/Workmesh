@@ -1,30 +1,31 @@
 import { expect, test, type Locator } from "@playwright/test";
 import { mkdir } from "node:fs/promises";
-
-const captures = ".local/footer-refinement/interaction";
-
-async function lines(label: Locator) {
+const captures = ".local/footer-final/interaction";
+async function fadingState(label: Locator) {
   return label.evaluate((el) => {
-    const box = el.getBoundingClientRect();
-    const read = (pseudo: string) => {
-      const s = getComputedStyle(el, pseudo);
-      return {
-        opacity: Number(s.opacity),
-        y: new DOMMatrix(s.transform).m42,
-        width: Number.parseFloat(s.width) / box.width,
-        left: Number.parseFloat(s.left) / box.width,
-        top: Number.parseFloat(s.top),
-        height: s.height,
-        duration: s.transitionDuration,
-        delay: s.transitionDelay,
-        easing: s.transitionTimingFunction,
-        properties: s.transitionProperty,
-      };
+    const s = getComputedStyle(el);
+    return {
+      size: s.backgroundSize,
+      image: s.backgroundImage,
+      position: s.backgroundPosition,
+      repeat: s.backgroundRepeat,
+      duration: s.transitionDuration,
+      properties: s.transitionProperty,
+      easing: s.transitionTimingFunction,
+      before: getComputedStyle(el, "::before").content,
+      after: getComputedStyle(el, "::after").content,
     };
-    return [read("::before"), read("::after")] as const;
   });
 }
-
+async function settled(label: Locator) {
+  await expect
+    .poll(() =>
+      label.evaluate((el) =>
+        el.getAnimations().some((a) => a.playState === "running"),
+      ),
+    )
+    .toBe(false);
+}
 test("compact footer keeps the complete sailboat and usable links at required widths", async ({
   page,
 }) => {
@@ -73,6 +74,10 @@ test("compact footer keeps the complete sailboat and usable links at required wi
       geometry.total,
       `${width}px ending fits one reference viewport`,
     ).toBeLessThanOrEqual(height);
+    expect(
+      geometry.total,
+      `${width}px final compact ending budget`,
+    ).toBeLessThanOrEqual(width >= 1280 ? 660 : width >= 700 ? 650 : 700);
     expect(geometry.boat.left).toBeGreaterThanOrEqual(0);
     expect(geometry.boat.right).toBeLessThanOrEqual(width);
     expect(geometry.boat.top).toBeGreaterThanOrEqual(0);
@@ -85,123 +90,79 @@ test("compact footer keeps the complete sailboat and usable links at required wi
   }
 });
 
-test("Portfolio hover matches Codrops seventh example and reverses with its original stagger", async ({
+test("first The Fading example uses the supplied centered gradient on hover and exit", async ({
   page,
 }) => {
   await page.setViewportSize({ width: 1440, height: 900 });
   await page.goto("/");
   await page.evaluate(() => document.fonts.ready);
-  const link = page.locator('footer a[href="#product"]');
-  const label = link.locator(".footer-link-label");
+  const link = page.locator('footer a[href="#product"]'),
+    label = link.locator(".footer-link-label");
   await link.evaluate((el) => el.scrollIntoView({ behavior: "instant" }));
   await page.mouse.move(0, 0);
   await mkdir(captures, { recursive: true });
-  await expect
-    .poll(async () => (await lines(label)).map((l) => l.opacity))
-    .toEqual([0, 0]);
-  const idle = await lines(label);
-  expect(idle.map((l) => l.y)).toEqual([3, 3]);
-  expect(idle.map((l) => l.delay)).toEqual(["0.1s", "0s"]);
-  await link.screenshot({ path: `${captures}/rest.png` });
+  const idle = await fadingState(label);
+  expect(idle.size).toBe("0px 3px");
+  expect(idle.position).toBe("50% 100%");
+  expect(idle.repeat).toBe("no-repeat");
+  expect(idle.before).toBe("none");
+  expect(idle.after).toBe("none");
+  expect(idle.image).toContain("linear-gradient(90deg");
+  expect(idle.image).toContain("rgba(0, 0, 0, 0)");
+  await link.screenshot({ path: captures + "/rest.png" });
   await link.hover();
-  await expect
-    .poll(async () => (await lines(label)).map((l) => l.opacity))
-    .toEqual([1, 1]);
-  // Opacity may round to 1 a frame before the transform finishes. Observe the
-  // actual transition lifecycle before asserting the exact settled position.
-  await expect
-    .poll(() =>
-      label.evaluate((el) =>
-        el
-          .getAnimations({ subtree: true })
-          .some((a) => a.playState === "running"),
-      ),
-    )
-    .toBe(false);
-  const hover = await lines(label);
-  expect(hover[0].width).toBeCloseTo(1, 2);
-  expect(hover[1].width).toBeCloseTo(0.7, 2);
-  expect(hover[1].left).toBeCloseTo(0.15, 2);
-  expect(hover[1].top - hover[0].top).toBe(4);
-  expect(hover.map((l) => l.height)).toEqual(["1px", "1px"]);
-  expect(hover.map((l) => l.y)).toEqual([0, 0]);
-  expect(hover.map((l) => l.duration)).toEqual(["0.3s", "0.3s"]);
-  expect(hover.map((l) => l.delay)).toEqual(["0s", "0.1s"]);
-  expect(hover.map((l) => l.easing)).toEqual(
-    Array(2).fill("cubic-bezier(0.2, 0, 0.3, 1)"),
-  );
-  expect(hover.map((l) => l.properties)).toEqual(
-    Array(2).fill("transform, opacity"),
-  );
+  await settled(label);
+  const hover = await fadingState(label);
+  expect(hover.size).toBe("100% 3px");
+  expect(hover.duration).toBe("0.5s");
+  expect(hover.properties).toBe("background-size");
+  expect(hover.easing).toBe("ease");
   await expect(link).toHaveCSS("text-decoration-line", "none");
-  await link.screenshot({ path: `${captures}/hover.png` });
+  await link.screenshot({ path: captures + "/hover.png" });
   await page.mouse.move(0, 0);
-  await expect
-    .poll(async () => (await lines(label)).map((l) => l.opacity))
-    .toEqual([0, 0]);
-  const exit = await lines(label);
-  expect(exit.map((l) => l.delay)).toEqual(["0.1s", "0s"]);
-  expect(exit.map((l) => l.easing)).toEqual(
-    Array(2).fill("cubic-bezier(0.2, 1, 0.8, 1)"),
-  );
-  // Retarget an unfinished entry, then re-enter: CSS transitions remain usable.
+  await settled(label);
+  expect((await fadingState(label)).size).toBe("0px 3px");
   await link.hover();
-  await page.waitForTimeout(50);
+  await page.waitForTimeout(100);
   await page.mouse.move(0, 0);
-  await page.waitForTimeout(50);
+  await page.waitForTimeout(100);
   await link.hover();
-  await expect
-    .poll(async () => (await lines(label)).map((l) => l.opacity))
-    .toEqual([1, 1]);
+  await settled(label);
+  expect((await fadingState(label)).size).toBe("100% 3px");
 });
-
-test("keyboard and reduced-motion users get immediate lines and a strong focus outline", async ({
+test("keyboard and reduced-motion users get immediate Fading feedback and the focus outline", async ({
   page,
 }) => {
   await page.goto("/");
   await page.locator(".seascape-footer-brand > a").focus();
   await page.keyboard.press("Tab");
-  const link = page.locator('footer a[href="#product"]');
-  const label = link.locator(".footer-link-label");
+  const link = page.locator('footer a[href="#product"]'),
+    label = link.locator(".footer-link-label");
   await expect(link).toBeFocused();
   await expect(link).toHaveCSS("outline-style", "solid");
-  expect((await lines(label)).map((l) => [l.opacity, l.y, l.duration])).toEqual(
-    [
-      [1, 0, "0s"],
-      [1, 0, "0s"],
-    ],
-  );
+  expect((await fadingState(label)).size).toBe("100% 3px");
+  expect((await fadingState(label)).duration).toBe("0s");
   await mkdir(captures, { recursive: true });
-  const focusBox = await link.boundingBox();
-  if (!focusBox) throw new Error("Focused footer link must be visible");
+  const box = await link.boundingBox();
+  if (!box) throw Error("Focused link must be visible");
   await page.screenshot({
-    path: `${captures}/focus.png`,
+    path: captures + "/focus.png",
     clip: {
-      x: focusBox.x - 12,
-      y: focusBox.y - 12,
-      width: focusBox.width + 24,
-      height: focusBox.height + 24,
+      x: box.x - 12,
+      y: box.y - 12,
+      width: box.width + 24,
+      height: box.height + 24,
     },
   });
   await link.evaluate((el) => (el as HTMLElement).blur());
   await page.emulateMedia({ reducedMotion: "reduce" });
   await link.hover();
-  expect((await lines(label)).map((l) => [l.opacity, l.y, l.duration])).toEqual(
-    [
-      [1, 0, "0s"],
-      [1, 0, "0s"],
-    ],
-  );
-  await link.screenshot({ path: `${captures}/reduced-motion.png` });
+  expect((await fadingState(label)).size).toBe("100% 3px");
+  expect((await fadingState(label)).duration).toBe("0s");
+  await link.screenshot({ path: captures + "/reduced-motion.png" });
   await page.mouse.move(0, 0);
-  expect((await lines(label)).map((l) => [l.opacity, l.y, l.duration])).toEqual(
-    [
-      [0, 0, "0s"],
-      [0, 0, "0s"],
-    ],
-  );
+  expect((await fadingState(label)).size).toBe("0px 3px");
 });
-
 test("touch navigation works without hover", async ({ browser }) => {
   const context = await browser.newContext({
     viewport: { width: 390, height: 844 },

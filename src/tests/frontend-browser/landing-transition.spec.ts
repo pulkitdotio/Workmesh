@@ -13,7 +13,7 @@ for (const [width, height] of [
   test(`app styling preserves the seascape landing after client navigation at ${width}px`, async ({
     page,
   }) => {
-    const file = `${process.env.LANDING_BASELINE_DIR ?? ".local/footer-refinement/verified"}/full-${width}.png`;
+    const file = `${process.env.LANDING_BASELINE_DIR ?? ".local/footer-final/verified"}/full-${width}.png`;
     test.skip(
       !existsSync(file),
       "Supply the reviewed footer LANDING_BASELINE_DIR; hero has an independent pre-edit comparison.",

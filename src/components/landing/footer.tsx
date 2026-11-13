@@ -80,7 +80,7 @@ export function LandingFooter() {
           alt=""
           width={1672}
           height={941}
-          sizes="(max-width: 900px) 900px, 100vw"
+          sizes="(max-width: 700px) 800px, (max-width: 900px) 900px, 100vw"
         />
       </div>
     </footer>

@@ -1,6 +1,6 @@
 /* The footer returns to the hero's neutral paper white. All type stays local. */
 .footer-transition {
-  height: clamp(110px, 10vw, 160px);
+  height: clamp(96px, 8vw, 128px);
   background: linear-gradient(
     to bottom,
     #090909 0%,
@@ -23,7 +23,7 @@ html:has(.seascape-footer :focus-visible) {
   position: relative;
   isolation: isolate;
   overflow: hidden;
-  padding-bottom: clamp(280px, 24vw, 380px);
+  padding-bottom: max(216px, calc(22vw - 152px));
   background: #faf9f8;
   color: #181817;
   color-scheme: light;
@@ -67,6 +67,10 @@ html:has(.seascape-footer :focus-visible) {
   gap: 8%;
   width: 91%;
   margin-inline: auto;
+  padding-top: 16px;
+}
+
+.seascape-footer-brand {
   padding-top: 48px;
 }
 
@@ -110,7 +114,7 @@ html:has(.seascape-footer :focus-visible) {
   display: grid;
   grid-template-columns: 1fr 1fr;
   column-gap: 48px;
-  padding-top: 3px;
+  padding-top: 35px;
 }
 
 .seascape-footer-nav h2 {
@@ -146,40 +150,14 @@ html:has(.seascape-footer :focus-visible) {
   letter-spacing: -0.01em;
 }
 
-/* Codrops Line Hover Styles, seventh example (Portfolio / link--dia), MIT.
-   Copyright (c) 2009 - 2021 Codrops. Full notice: THIRD_PARTY_NOTICES.md.
-   Keep the line geometry on the label, separate from the 44px tap target. */
+/* Temani Afif, The Fading, example 1 (QWGPQxp), MIT.
+   Owner-supplied source; full attribution: THIRD_PARTY_NOTICES.md.
+   The centered background belongs to the text, inside the 44px tap target. */
 .seascape-footer-nav .footer-link-label {
-  position: relative;
   display: inline-block;
-}
-
-.seascape-footer-nav .footer-link-label::before,
-.seascape-footer-nav .footer-link-label::after {
-  content: "";
-  position: absolute;
-  width: 100%;
-  height: 1px;
-  top: 100%;
-  left: 0;
-  background: currentColor;
-  pointer-events: none;
-  opacity: 0;
-  transform-origin: 50% 0%;
-  transform: translate3d(0, 3px, 0);
-  transition-property: transform, opacity;
-  transition-duration: 0.3s;
-  transition-timing-function: cubic-bezier(0.2, 1, 0.8, 1);
-}
-
-.seascape-footer-nav .footer-link-label::before {
-  transition-delay: 0.1s;
-}
-
-.seascape-footer-nav .footer-link-label::after {
-  top: calc(100% + 4px);
-  width: 70%;
-  left: 15%;
+  background: linear-gradient(90deg, transparent, currentColor, transparent)
+    bottom / var(--d, 0) 3px no-repeat;
+  transition: background-size 0.5s ease;
 }
 
 .seascape-footer-artwork {
@@ -202,32 +180,19 @@ html:has(.seascape-footer :focus-visible) {
 }
 
 @media (hover: hover) and (pointer: fine) {
-  .seascape-footer-nav a:hover .footer-link-label::before,
-  .seascape-footer-nav a:hover .footer-link-label::after {
-    opacity: 1;
-    transform: translate3d(0, 0, 0);
-    transition-timing-function: cubic-bezier(0.2, 0, 0.3, 1);
-  }
-  .seascape-footer-nav a:hover .footer-link-label::before {
-    transition-delay: 0s;
-  }
-  .seascape-footer-nav a:hover .footer-link-label::after {
-    transition-delay: 0.1s;
+  .seascape-footer-nav a:hover .footer-link-label {
+    --d: 100%;
   }
 }
 
 /* Keyboard feedback is immediate; the strong focus outline remains intact. */
-.seascape-footer-nav a:focus-visible .footer-link-label::before,
-.seascape-footer-nav a:focus-visible .footer-link-label::after {
-  opacity: 1;
-  transform: none;
+.seascape-footer-nav a:focus-visible .footer-link-label {
+  --d: 100%;
   transition: none;
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .seascape-footer-nav .footer-link-label::before,
-  .seascape-footer-nav .footer-link-label::after {
-    transform: none;
+  .seascape-footer-nav .footer-link-label {
     transition: none;
   }
 }
@@ -244,13 +209,16 @@ html:has(.seascape-footer :focus-visible) {
 
 @media (max-width: 700px) {
   .seascape-footer {
-    padding-bottom: 200px;
+    padding-bottom: 136px;
   }
   .seascape-footer-content {
     grid-template-columns: 1fr;
     gap: 28px;
     width: calc(100% - 48px);
-    padding-top: 32px;
+    padding-top: 24px;
+  }
+  .seascape-footer-brand {
+    padding-top: 0;
   }
   .seascape-footer-copyright {
     margin-top: 24px;
@@ -259,7 +227,7 @@ html:has(.seascape-footer :focus-visible) {
     max-width: 620px;
   }
   .footer-transition {
-    height: 100px;
+    height: 84px;
   }
   .seascape-footer .brand {
     gap: 10px;
@@ -268,11 +236,13 @@ html:has(.seascape-footer :focus-visible) {
   .seascape-footer-nav {
     grid-template-columns: 1.1fr 1fr;
     column-gap: 24px;
+    padding-top: 3px;
   }
   .seascape-footer-nav h2 {
     font-size: 1.125rem;
   }
   .seascape-footer-artwork {
     bottom: -16px;
+    width: 800px;
   }
 }
