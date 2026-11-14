@@ -59,10 +59,10 @@
     "radiusPx": 28,
     "mobileRadiusPx": 28,
     "blurPx": 30,
-    "overlay": "rgba(255,255,255,0.02)",
+    "overlay": "rgba(0,0,0,0.08)",
     "shadow": "none on shared shell; right panel: 0 0 21px -8px #FFFFFF4D",
     "controls": "pill",
-    "panelSeam": "left artwork fades to transparent over 96px desktop / 32px stacked",
+    "panelSeam": "28px fade on form side; 16px stacked",
     "formEdgeHighlight": "inset 0 0 13px -10px #FFFFFFB3",
     "distortion": {
       "scope": "right form backdrop only",
@@ -81,7 +81,8 @@
     "landscape": "/images/auth-mountains.svg",
     "motion": "static",
     "backdropBlurPx": 0,
-    "distortion": "none"
+    "distortion": "none",
+    "background": "#000000"
   },
   "constraints": "Preserve existing Supabase auth behavior; no global theme, backend, provider or library changes."
 }

@@ -1,5 +1,9 @@
 ﻿# Progress
 
+## 2026-11-14 - opaque black artwork and grey glass
+
+Made the left artwork panel opaque #000, removing scenery transmission and its wide grey fade. A narrow 28px transition now sits on the form side (16px stacked). Applied the requested subtle grey tint to the right glass using 8% black; existing blur/distortion, layout, logo and authentication behavior remain. Only auth CSS and design records change. Production build/typecheck, formatting, desktop/mobile visual checks and four focused browser checks pass. No migrations, live services or dependencies; owner files excluded. Based on `f3f660c`; commit/push reported at completion. Stop for owner review.
+
 ## 2026-11-14 - updated supplied glass parameters
 
 Applied the new right-panel material exactly: frequency 0.001/0.001, displacement 18, backdrop blur 30px, white tint 0.02, inset highlight 13px/-10px at 0.7 alpha. Existing octaves, seed, noise blur, glow, centering and fade remain. Auth layout/CSS and design records only; no auth logic, background, dependencies or backend changes. Production build/typecheck, affected-layout lint, formatting, desktop/mobile renders and four focused auth checks pass. Based on `6fa3291`; single commit/push reported at completion. Owner changes excluded; stop for review.
