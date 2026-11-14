@@ -1,5 +1,13 @@
 ﻿# Progress
 
+## 2026-11-14 - original login/signup UI restored - PASS
+
+- Restored the UI shown in `.local/auth-redesign/before/login-1440.png` and `signup-1440.png` from **`da89b6f193abe553ed92cc962fa71d8a3a365906`**, immediately before the first redesign. Fetched GitHub history and confirmed this source is in `origin/main`. The restored layout, unchanged form component and unchanged shared stylesheet match that historical version exactly.
+- Changed only `app/(auth)/layout.tsx`, removed the later `src/components/workspace/auth.css`, updated obsolete glass-only assertions in `src/tests/frontend-browser/auth-redesign.spec.ts` and `public.spec.ts`, and updated `docs/auth/DESIGN.md` plus this progress note. The original solid dark page/card/inputs, header flow and controls are back; no glass, landscape, halos or new wrapper remains on auth pages.
+- Passed production build, full lint, explicit typecheck, changed-file formatting/whitespace and **all 15 frontend browser checks**, including seven axe audits, seven-width layout checks, Auth-flow mocks and five auth-to-home pixel-isolation checks. Desktop side-by-side comparisons and phone renders are under ignored `.local/auth-restore/`. Raw current-browser comparisons differ from the historical screenshots by 6,741 login / 7,936 signup pixels out of 1,296,000 each; pixel-identical raster output is not claimed. No source changes were added to chase rendering differences.
+- Restoration commit **`d636b3d9d4cc6908e2f76acd606e730af1d58174`** pushed to `origin/main`; identical remote SHA verified. This follow-up records completion. Existing owner changes to `next.config.ts` and pnpm files remain excluded. `.env.local` is ignored and untouched.
+- No backend/auth-logic, shared app/marketing styles, assets, dependencies, migrations, paid APIs, live signup/email or deployment changes. Existing unused artwork and historical QA records are retained to avoid unrelated cleanup. Local production preview remains on port 3000. Restoration complete; no additional phase started.
+
 ## 2026-11-14 - centered reference cards with neutral glass inputs - PASS
 
 - Replaced the entire split artwork/form card with the owner's screenshot composition: one centered 440px card, matching layers icon, heading/introduction copy, field/button geometry and spacing. Normal login/signup measure approximately 440 by 520/550px. Removed the old artwork component, split seam and SVG distortion layer. [Current design](auth/DESIGN.md).
