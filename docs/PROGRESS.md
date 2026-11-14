@@ -1,6 +1,40 @@
 ﻿# Progress
 
-## 2026-11-15 - real Gemini activation preflight INCOMPLETE
+## 2026-11-15 - real Gemini activation PASS
+
+- Existing Vercel Production now uses `gemini-3.5-flash-lite` generation and
+  `gemini-embedding-001` at 768 dimensions. Owner confirmed the key's Google project
+  is Free with no linked billing account; this is owner-confirmed evidence, not an
+  independent Google billing inspection. Published standard Free pricing/model/
+  key/rate-limit eligibility checked the same date. No billing/payment method added.
+- Owner saved sensitive Production-only `GEMINI_API_KEY`; metadata verified without
+  retrieving its value. Reported likely Standard type remains unverified, but actual
+  generation and embedding requests both accept the key. Remaining quota unknown.
+- Connector deployment `dpl_7LSHfa5EV6w2ec5vNm45Gn3Jj3vR` READY in `bom1`, exact
+  reviewed main SHA `fe59653debdd0412839d7e4fe5f732837dfc26fe`. Required environment
+  names/nonsecret values read back; Node24/Fluid/DB/pooler/TLS/Auth retained.
+- One synthetic Owner workspace: proposal pending, strict schema/DAG accepted four
+  tasks/three edges, SQL proves zero materialized projects/tasks/dependencies and
+  no approval. One synthetic document indexed with one real persisted vector;
+  SQL actual dimension768. One semantic search finds that document (score0.8016).
+  One real grounded answer cites an exact current-source quotation/version/hash.
+- SQL attempt evidence: exactly two succeeded Gemini generations (plan/ask), three
+  succeeded embeddings (index/search plus ask's retrieval). No retries/fallbacks,
+  automatic approval, bulk reindex, new users or unrelated business-data changes.
+  Existing hosted identity/project/task reads pass; scoped runtime error scan empty.
+- Application source unchanged; previous 74 focused offline tests/lint/typecheck
+  remain valid. Documentation formatting/diff checks pass. No migration or broad
+  historical test suite. Final documentation-only release SHA/push/READY evidence
+  supplied at completion; local result-only evidence stays ignored under `.local/`.
+- Changed only `docs/DEPLOYMENT.md` and `docs/PROGRESS.md`; owner config/pnpm edits
+  and private env files preserved. Mock rollback baseline:
+  `dpl_5pQ7xYy7zrnUKrMszuKdu3jGjuJq`; set both providers mock, redeploy and smoke.
+- Caveats: open multi-account signup can exhaust shared quota; Free content may
+  improve Google products; old mock vectors require explicit per-document reindex.
+  No guaranteed Free capacity/uptime. See [deployment record](DEPLOYMENT.md).
+- Requested activation complete. Stop; no next phase automatically started.
+
+## 2026-11-15 - historical real Gemini activation preflight (resolved above)
 
 - Existing adapters support requested `gemini-3.5-flash-lite` generation and
   `gemini-embedding-001` embeddings at 768 dimensions. Current official Google
