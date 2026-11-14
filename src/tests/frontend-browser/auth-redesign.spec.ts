@@ -1,7 +1,7 @@
 import { expect, test } from "@playwright/test";
 import AxeBuilder from "@axe-core/playwright";
 
-test("auth shell keeps split/stacked layouts, readable controls and the white upper sky", async ({
+test("auth shell keeps split/stacked layouts, readable controls and the full-viewport landscape", async ({
   page,
 }) => {
   for (const [width, height] of [
@@ -33,7 +33,16 @@ test("auth shell keeps split/stacked layouts, readable controls and the white up
           document.querySelector(".aw-auth-form-panel")!,
           "::after",
         ).backdropFilter,
-        mountainTop: mountains.y,
+        landscape: {
+          x: mountains.x,
+          y: mountains.y,
+          width: mountains.width,
+          height: mountains.height,
+          image: getComputedStyle(document.querySelector(".aw-auth-landscape")!)
+            .backgroundImage,
+          size: getComputedStyle(document.querySelector(".aw-auth-landscape")!)
+            .backgroundSize,
+        },
         overflow: document.documentElement.scrollWidth > innerWidth,
         inputs: [...document.querySelectorAll("input")].map((el) => ({
           size: getComputedStyle(el).fontSize,
@@ -56,7 +65,14 @@ test("auth shell keeps split/stacked layouts, readable controls and the white up
       expect(
         Math.abs(geometry.card.y + geometry.card.height / 2 - height! / 2),
       ).toBeLessThan(0.1);
-    expect(Math.abs(geometry.mountainTop - height! * 0.45)).toBeLessThan(0.02);
+    expect(geometry.landscape).toMatchObject({
+      x: 0,
+      y: 0,
+      width,
+      height,
+      size: "cover",
+    });
+    expect(geometry.landscape.image).toContain("/images/auth-watchtower.jpeg");
     if (width! > 700)
       expect(geometry.art.right).toBeLessThanOrEqual(geometry.form.x + 1);
     else expect(geometry.art.bottom).toBeLessThanOrEqual(geometry.form.y + 1);
