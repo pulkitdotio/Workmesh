@@ -2,6 +2,10 @@
 
 **Verdict: READY WITH DOCUMENTED CONFIGURATION CHANGES. Status: NOT DEPLOYED.** Reviewed 2026-11-07 against the official sources linked below. Backend acceptance does not imply a deployed service or a production SLA. No Vercel account/project was connected, no secrets uploaded, no public deployment triggered and no billing enabled.
 
+Deployment-phase update (2026-11-15): [current deployment record](DEPLOYMENT.md).
+Node 24/Mumbai/Fluid configuration and the lazy pool lifecycle hook are implemented.
+Hosted acceptance is pending; the Phase 8 assessment remains historical evidence.
+
 ## Runtime and request budgets
 
 | Concern           | Actual backend / assessment                                                                                                                                                                                                                                                                         | Required before an authorized deployment                                                                                                                                                                                                                                        |

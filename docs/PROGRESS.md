@@ -1,5 +1,23 @@
 ﻿# Progress
 
+## 2026-11-15 — Vercel deployment preparation
+
+- Hosting phase only; visual UI/business behavior preserved. Added pinned
+  `@vercel/functions` on the lazy Vercel-only pool and four regression cases for
+  import laziness/warm reuse/local safety. Configured npm/Node24/Fluid/Mumbai `bom1`
+  and 300s API duration, disabled previews, Production-only mock AI/embeddings.
+- Supabase matches local Auth/database, Mumbai/Free. Guarded migration inspection:
+  eight applied/zero pending; no migration. Owner disabled Confirm Email and checked
+  SMTP/Send Email Hook disabled. Public settings verify Email/signup enabled and
+  auto-confirm on; email ownership remains unverified. No email service added.
+- Vercel access approved and Hobby verified; project `ai-work-os` created with the
+  existing GitHub repository. Owner entered sensitive `DATABASE_URL` securely.
+  [Deployment record](DEPLOYMENT.md) separates local proof from pending hosted tests.
+- Passed lint, typecheck, build, 541 offline tests/33 files, 16 focused DB tests,
+  zero-vulnerability install audit. No live Gemini calls, paid services or RLS changes.
+- Based on `9eab2cda306252e61982aed1a7d9b976ef867f79`; commit/push reported at
+  completion. Owner config/pnpm changes remain excluded; private env files preserved.
+
 ## 2026-11-14 - original login/signup UI restored - PASS
 
 - Restored the UI shown in `.local/auth-redesign/before/login-1440.png` and `signup-1440.png` from **`da89b6f193abe553ed92cc962fa71d8a3a365906`**, immediately before the first redesign. Fetched GitHub history and confirmed this source is in `origin/main`. The restored layout, unchanged form component and unchanged shared stylesheet match that historical version exactly.

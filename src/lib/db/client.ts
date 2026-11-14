@@ -1,6 +1,7 @@
 import "server-only";
 import { drizzle, type NodePgDatabase } from "drizzle-orm/node-postgres";
 import { Pool } from "pg";
+import { attachDatabasePool } from "@vercel/functions";
 import { getDatabaseConfig } from "@/lib/env";
 import { connectionOptions } from "@/lib/db/connection";
 import * as schema from "@/lib/db/schema";
@@ -10,6 +11,9 @@ const state = globalThis as typeof globalThis & {
 };
 function createDatabase() {
   const pool = new Pool(connectionOptions(getDatabaseConfig().url));
+  // Fluid can suspend idle timers. Attach once when the lazy warm-process pool
+  // is created; local Node processes retain their existing pg lifecycle.
+  if (process.env.VERCEL === "1") attachDatabasePool(pool);
   pool.on("error", () => console.error("Database idle connection failed."));
   return drizzle(pool, { schema });
 }

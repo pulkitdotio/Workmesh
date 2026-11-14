@@ -2,6 +2,9 @@
 
 A multi-tenant team workspace with a complete authenticated frontend and an approved public landing page. **Phase 9B — complete frontend pass:** real Supabase authentication, workspace switching, projects/tasks/comments/board, dependency graph/risks, human-reviewed AI plans, documents/indexing/cited Q&A, team/invitations, activity and settings use the verified backend. The app follows Shadcn Dashboard Modern dark with neutral black/graphite surfaces. The entire landing remains frozen. Start with the [application design](docs/APP_DESIGN.md), [routes/startup/QA guide](docs/FRONTEND_IMPLEMENTATION.md), [progress and test evidence](docs/PROGRESS.md), [backend handoff](docs/BACKEND_HANDOFF.md) and [45-operation OpenAPI](docs/openapi.yaml). **NOT DEPLOYED.** Hosting still requires the documented [configuration changes](docs/DEPLOYMENT_READINESS.md).
 
+Deployment phase: [Vercel configuration, Auth trade-offs and verification status](docs/DEPLOYMENT.md).
+Hosting preparation is implemented; a working hosted release is not yet claimed.
+
 ## Stack and prerequisites
 
 - Node.js 24 LTS and npm (see `.nvmrc` and `package-lock.json`).
