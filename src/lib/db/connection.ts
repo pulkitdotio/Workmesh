@@ -46,6 +46,28 @@ export function connectionOptions(
   migration = false,
 ): PoolConfig {
   const { url, local, mode } = parseConnection(value);
+  if (!migration && process.env.VERCEL === "1") {
+    let ref: string | undefined;
+    try {
+      const auth = new URL(process.env.NEXT_PUBLIC_SUPABASE_URL ?? "");
+      if (
+        auth.protocol === "https:" &&
+        /^[a-z0-9]+\.supabase\.co$/.test(auth.hostname)
+      )
+        ref = auth.hostname.split(".")[0];
+    } catch {
+      // A safe configuration error below never contains private values.
+    }
+    if (
+      mode !== "transaction" ||
+      !ref ||
+      decodeURIComponent(url.username) !== `postgres.${ref}` ||
+      url.pathname !== "/postgres"
+    )
+      throw new ConnectionConfigError(
+        "Vercel requires the configured Supabase project's transaction pooler on port 6543.",
+      );
+  }
   // Explicit TLS configuration cannot be overridden by URI SSL parameters.
   for (const key of [
     "ssl",

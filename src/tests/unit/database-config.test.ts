@@ -1,4 +1,4 @@
-import { describe, expect, it } from "vitest";
+import { afterEach, describe, expect, it, vi } from "vitest";
 import {
   connectionOptions,
   migrationTarget,
@@ -10,6 +10,33 @@ const app =
   "postgresql://postgres.example:test-placeholder@aws-0-example.pooler.supabase.com:6543/postgres";
 const session = app.replace(":6543", ":5432");
 describe("database safety configuration", () => {
+  afterEach(() => vi.unstubAllEnvs());
+  it("requires the matching transaction pooler on Vercel without altering local config", () => {
+    vi.stubEnv("VERCEL", "1");
+    vi.stubEnv("NEXT_PUBLIC_SUPABASE_URL", "https://example.supabase.co");
+    expect(connectionOptions(app).max).toBe(1);
+    for (const value of [
+      session,
+      app.replace("postgres.example", "postgres.foreign"),
+      app.replace("/postgres", "/foreign"),
+    ])
+      expect(() => connectionOptions(value)).toThrow(/transaction pooler/);
+    expect(connectionOptions(session, true).max).toBe(1);
+    vi.stubEnv("VERCEL", "0");
+    expect(connectionOptions(session).max).toBe(1);
+  });
+  it("logs only a closed failure code on Vercel while retaining the safe response", async () => {
+    vi.stubEnv("VERCEL", "1");
+    const log = vi.spyOn(console, "error").mockImplementation(() => {});
+    await expect(
+      databaseOperation(async () => {
+        throw { code: "28P01", message: "private-password-and-query" };
+      }),
+    ).rejects.toMatchObject({ code: "DATABASE_UNAVAILABLE" });
+    expect(log).toHaveBeenCalledExactlyOnceWith(
+      JSON.stringify({ event: "database_unavailable", category: "28P01" }),
+    );
+  });
   it("detects transaction/session/direct modes without opening connections", () => {
     expect(parseConnection(app).mode).toBe("transaction");
     expect(parseConnection(session).mode).toBe("session");

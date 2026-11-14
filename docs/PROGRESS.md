@@ -1,5 +1,17 @@
 ﻿# Progress
 
+## 2026-11-15 — hosted database investigation
+
+- Preparation commit `d7d92116bf8b58e3926cf14b53b23465db53a3d6` pushed and remote
+  SHA verified. Real production deployment READY in `bom1`; public health200 and
+  anonymous me401 pass. Authenticated me503 DATABASE_UNAVAILABLE blocks acceptance.
+  No feature writes occurred before the failure; existing local DB remains healthy.
+- Owner saved exact production Auth Site URL/callback while preserving localhost.
+  DATABASE_URL is confirmed Sensitive/Production-only, unreadable by the connector.
+  Added a Vercel-only matching transaction-pooler guard and closed-field server DB
+  diagnostics to diagnose the failure without weakening TLS or exposing secrets.
+  Focused DB tests18/18 and all543 offline tests pass; final build/lint pending.
+
 ## 2026-11-15 — Vercel deployment preparation
 
 - Hosting phase only; visual UI/business behavior preserved. Added pinned

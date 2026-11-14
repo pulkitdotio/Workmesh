@@ -1,6 +1,12 @@
 # Vercel deployment
 
-Status: **INCOMPLETE — hosting configured; deployment and hosted acceptance pending.**
+Status: **INCOMPLETE — HTTPS deployment ready; authenticated database check fails.**
+
+Public origin: <https://ai-work-os-pulkit-4084.vercel.app>. Vercel READY deployment
+`dpl_941synUP525Qay8zPDkcVd7RMwTw` uses preparation commit
+`d7d92116bf8b58e3926cf14b53b23465db53a3d6`. Health is 200, anonymous `/api/me`
+is 401, but a real authenticated `/api/me` returns safe 503 DATABASE_UNAVAILABLE.
+No feature acceptance or release PASS is claimed yet.
 
 Deployment phase authorized on 2026-11-15. This is a free-tier personal portfolio
 with no production SLA. The existing visual UI and business services are unchanged.
@@ -35,6 +41,11 @@ TLS certificate/hostname verification, public CA, query timeouts and transaction
 advisory locks. Pinned `@vercel/functions` attaches once when creating the pool on
 Vercel to manage idle clients before Fluid suspension. One connection per process
 is not a fleet-wide connection limit. Migrations never run during startup/requests.
+
+The runtime now rejects non-6543 or different-project Vercel database configuration.
+Safe server diagnostics emit only a connection category/code, never the driver
+message, URI, SQL, credentials or error cause. Sensitive Vercel values cannot be
+read back through the connector; hosted checks remain necessary.
 
 ## Authentication and demo exposure
 
