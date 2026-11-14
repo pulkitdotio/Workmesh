@@ -1,5 +1,11 @@
 ﻿# Progress
 
+## 2026-11-14 - remove the added wash from supplied liquid glass
+
+Removed the extra white gradient and left-side frost that diverged from the supplied material. Right panel now has zero tint, the exact supplied inset highlight/glow and 28px outer corners; shared clipping no longer suppresses the glow. Fade stays entirely on the artwork side. Centering, SVG distortion parameters, auth behavior and background are preserved. Increased only the existing informational-message background opacity to retain its text contrast.
+
+Production browser comparison against the supplied material declarations on identical auth geometry/background produces **zero differing pixels**. This compares the surface effect, not the sample's unrelated card content or 400 by 300 dimensions. Desktop/mobile captures and reduced-motion evidence: `.local/auth-literal/verified/`. Build/typecheck, formatting and four focused auth checks pass; no backend/live service tests or new dependencies. Only auth CSS, design records and this note change. Based on `81401c6`; one commit/push SHA reported at completion. Owner files remain excluded. Stop for owner visual review.
+
 ## 2026-11-14 - supplied liquid glass on the form panel - PASS
 
 Applied the owner's SVG turbulence/blur/displacement code only behind the right authentication form. The shared frame has no filter; the left artwork retains static smoke/frost without displacement. Replaced the divider with a directional gradient fade (vertical when stacked). Clearer form glass uses charcoal text, input borders and keyboard focus for readability. Header is out of flow and main padding is symmetric: both login and signup have zero horizontal/vertical center error in all six fitting viewport sizes. Short screens scroll below the header. Card dimensions, artwork assets and mountain background are unchanged. [Current design/tokens](auth/DESIGN.md).

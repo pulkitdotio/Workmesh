@@ -56,13 +56,13 @@
     "tapMinPx": 44
   },
   "material": {
-    "radiusPx": 16,
-    "mobileRadiusPx": 16,
+    "radiusPx": 28,
+    "mobileRadiusPx": 28,
     "blurPx": 0,
-    "overlay": "linear-gradient(#FFFFFF28, #FFFFFF80)",
-    "shadow": "0 12px 32px #0000001A, inset 0 1px 0 #FFFFFF24",
+    "overlay": "transparent (zero tint)",
+    "shadow": "none on shared shell; right panel: 0 0 21px -8px #FFFFFF4D",
     "controls": "pill",
-    "panelSeam": "gradient fade: 64px artwork / 32px form; stacked 24px / 32px",
+    "panelSeam": "left artwork fades to transparent over 96px desktop / 32px stacked",
     "formEdgeHighlight": "inset 0 0 5px -2px #FFFFFFB3",
     "distortion": {
       "scope": "right form backdrop only",
@@ -80,7 +80,7 @@
     "mark": "/images/auth-mark.svg",
     "landscape": "/images/auth-mountains.svg",
     "motion": "static",
-    "backdropBlurPx": 12,
+    "backdropBlurPx": 0,
     "distortion": "none"
   },
   "constraints": "Preserve existing Supabase auth behavior; no global theme, backend, provider or library changes."
