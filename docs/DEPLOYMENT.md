@@ -17,6 +17,79 @@ authenticated reads/writes then passed. No TLS or tenant checks were weakened.
 Deployment phase authorized on 2026-11-15. This is a free-tier personal portfolio
 with no production SLA. The existing visual UI and business services are unchanged.
 
+## Real Gemini activation preflight - 2026-11-15
+
+**INCOMPLETE: production remains on mock.** No production environment variable,
+Google billing setting, application source, schema or business record was changed
+by this preflight. No Google API call or migration was run.
+
+Recovery baseline independently inspected through the Vercel connector:
+`dpl_7a54ebUDnLdfpinSPgX4xddE1CMQ`, READY, production, Mumbai `bom1`, Git `main`
+at `3356fea02c18a55733e8bb43b3ca95bea59cd5e8`. GitHub main matches that SHA.
+Nonsecret Production configuration: `AI_PROVIDER=mock`,
+`EMBEDDING_PROVIDER=mock`, `AI_PROVIDER_DIAGNOSTICS=false`. Node 24 remains
+configured; no infrastructure settings were changed. The existing sensitive
+`DATABASE_URL` and public Supabase configuration remain present. At inspection,
+no Production `GEMINI_API_KEY` or `GEMINI_FREE_TIER_CONFIRMED` was configured.
+The owner was asked to enter the key directly as a Production-only Secret in
+Vercel; it must never appear in chat, source control or `NEXT_PUBLIC_` variables.
+
+Current official Google documentation was checked on 2026-11-15:
+
+- [Pricing](https://ai.google.dev/gemini-api/docs/pricing) lists standard Free-tier
+  input/output for `gemini-3.5-flash-lite` and standard Free-tier text embedding
+  input for `gemini-embedding-001`. This does not prove project eligibility or
+  available quota. Free-tier content may be used to improve Google products.
+- The [generation model](https://ai.google.dev/gemini-api/docs/models/gemini-3.5-flash-lite)
+  supports structured text output. The
+  [embedding model](https://ai.google.dev/gemini-api/docs/models/gemini-embedding-001)
+  supports 768 dimensions. Existing adapters use `generateContent` and
+  `embedContent`; no model replacement or adapter change is needed from this review.
+- [Rate limits](https://ai.google.dev/gemini-api/docs/rate-limits) are project/model
+  specific, shown in AI Studio, and do not guarantee available capacity.
+- [Billing](https://ai.google.dev/gemini-api/docs/billing) and
+  [key documentation](https://ai.google.dev/gemini-api/docs/api-key) distinguish
+  project billing from credentials. New AI Studio keys default to Auth keys;
+  explicitly restricted Standard keys remain supported, unrestricted Standard
+  keys are rejected. The actual key's type/access is not yet verified.
+
+The Google project identity, current Free tier, disabled/unlinked billing, remaining
+model quotas and key type could not be independently inspected. Browser access
+failed to start because of a Windows sandbox infrastructure error. Owner
+confirmation in AI Studio is required before setting
+`GEMINI_FREE_TIER_CONFIRMED=true`, enabling providers, or making live Google calls.
+No inference about billing is made from local credentials or earlier test success.
+
+Preflight verification: homepage 200, health 200, anonymous me 401; an existing
+marked synthetic user signs in and reads hosted me/workspace/project/tasks 200.
+No feature writes. Focused offline AI-provider/embedding tests: **74 passed in two
+files**. No historical suite rerun. Result-only local evidence is ignored under
+`.local/deployment/gemini-preflight.json`; no tokens/passwords were saved there.
+Real proposal, indexing, semantic retrieval and grounded Q&A: **NOT RUN** while
+Free/billing/key verification is pending. No new deployment was requested through
+the connector during preflight; a documentation push may trigger the existing Git
+integration, retaining mock configuration.
+
+Once the owner confirms the same project's Free/no-billing/quota/key checks and
+saves the Production secret, configure only the requested Gemini variables,
+redeploy the exact reviewed main SHA, and verify one clearly labeled synthetic
+workspace: one pending real proposal without approval/work materialization, one
+small real document index, one retrieval and one cited real answer. Keep both
+providers' 45-second deadlines, 90-second durable reservations, per-user/workspace
+budgets, no retries/fallbacks and existing permissions. No global reindex.
+Open signup without email confirmation permits multi-account quota abuse despite
+these budgets; neither abuse resistance nor uninterrupted Free quota is guaranteed.
+Only synthetic/nonconfidential content should be sent to the Free tier.
+
+Rollback after any future failed activation: set Production `AI_PROVIDER=mock`
+and `EMBEDDING_PROVIDER=mock`, retain `AI_PROVIDER_DIAGNOSTICS=false` and existing
+valid secrets, then redeploy the reviewed commit. Alternatively restore the
+verified mock deployment above and verify the alias, Auth and data reads. Confirm
+mock metadata on any authorized synthetic provider test; never reset business data.
+Existing mock embeddings cannot be searched as Gemini vectors: the app filters by
+embedding space. Documents need explicit individual reindexing when desired;
+changing providers does not reindex them automatically.
+
 ## Infrastructure
 
 - Vercel: Pulkit (`pulkit-4084`), Hobby (API and owner confirmed), project

@@ -1,5 +1,33 @@
 ﻿# Progress
 
+## 2026-11-15 - real Gemini activation preflight INCOMPLETE
+
+- Existing adapters support requested `gemini-3.5-flash-lite` generation and
+  `gemini-embedding-001` embeddings at 768 dimensions. Current official Google
+  pricing/model/billing/key/rate-limit documentation reviewed; standard Free-tier
+  pricing exists for both, but actual project/key/quota eligibility is unverified.
+- Required owner action: confirm the key's Google project is Free with billing
+  disabled/unlinked, available quotas for both models, and Auth or restricted
+  Standard key; save `GEMINI_API_KEY` as a Production-only Secret directly in Vercel.
+  Browser Google inspection was unavailable because the Windows sandbox could not
+  start. No Free-tier acknowledgement flag was set and no Google call was made.
+- Baseline Vercel `dpl_7a54ebUDnLdfpinSPgX4xddE1CMQ` READY, Mumbai, Node24,
+  main `3356fea02c18a55733e8bb43b3ca95bea59cd5e8`, matching GitHub main. Production
+  remains mock/mock with diagnostics false; existing DB/Auth/TLS config untouched.
+- Checks: lint, typecheck, documentation formatting and 74 focused offline
+  adapter/config tests passed; public homepage/health
+  200 and anonymous me401; actual synthetic login plus hosted me/workspace/project/
+  tasks200. No business-data writes, live AI tests, schema changes or migrations.
+- Changed only deployment/progress documentation; preserved owner's next.config.ts
+  changes and untracked pnpm files. Commit/push evidence is supplied in completion
+  and Git history; no private environment file was displayed, modified or staged.
+- Real proposal/index/search/grounded-Q&A remain NOT RUN. Public multi-account
+  signup can exhaust shared Free quota; model access/capacity is not guaranteed,
+  and Free content may be used for product improvement. Recovery baseline and mock
+  rollback instructions: [deployment record](DEPLOYMENT.md).
+- Next requested scope: finish this activation after the required owner verification;
+  do not start a new phase, redesign UI, change Auth, enable billing or reindex all docs.
+
 ## 2026-11-15 — hosted deployment acceptance PASS
 
 - Public URL: <https://ai-work-os-pulkit-4084.vercel.app> (also
