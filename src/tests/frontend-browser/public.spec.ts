@@ -43,12 +43,6 @@ for (const width of [1440, 390, 320]) {
     await page
       .getByLabel("Password", { exact: true })
       .fill("synthetic-ui-only");
-    const eye = page.getByRole("button", {
-      name: "Show password",
-      exact: true,
-    });
-    await eye.hover();
-    await expect(eye).toHaveCSS("background-color", "rgba(0, 0, 0, 0)");
     await page
       .getByRole("button", { name: "Show password", exact: true })
       .click();

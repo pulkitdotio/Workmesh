@@ -1,7 +1,7 @@
 import { expect, test } from "@playwright/test";
 import AxeBuilder from "@axe-core/playwright";
 
-test("auth shell keeps one centered glass card, readable controls and the full-viewport landscape", async ({
+test("original auth shell keeps solid surfaces, readable controls and responsive layout", async ({
   page,
 }) => {
   for (const [width, height] of [
@@ -18,25 +18,18 @@ test("auth shell keeps one centered glass card, readable controls and the full-v
     const geometry = await page.evaluate(() => {
       const box = (s: string) =>
         document.querySelector(s)!.getBoundingClientRect();
-      const card = box(".aw-auth-card"),
-        mountains = box(".aw-auth-landscape");
+      const card = box(".aw-auth-card");
       return {
         card: { x: card.x, y: card.y, width: card.width, height: card.height },
-        mainPadding: parseFloat(
-          getComputedStyle(document.querySelector(".aw-auth-main")!).paddingTop,
-        ),
+        pageBackground: getComputedStyle(
+          document.querySelector(".aw-auth-surface")!,
+        ).backgroundColor,
+        cardBackground: getComputedStyle(
+          document.querySelector(".aw-auth-card")!,
+        ).backgroundColor,
         formBackdrop: getComputedStyle(document.querySelector(".aw-auth-card")!)
           .backdropFilter,
-        landscape: {
-          x: mountains.x,
-          y: mountains.y,
-          width: mountains.width,
-          height: mountains.height,
-          image: getComputedStyle(document.querySelector(".aw-auth-landscape")!)
-            .backgroundImage,
-          size: getComputedStyle(document.querySelector(".aw-auth-landscape")!)
-            .backgroundSize,
-        },
+        headerBottom: box(".aw-auth-header").bottom,
         overflow: document.documentElement.scrollWidth > innerWidth,
         inputs: [...document.querySelectorAll("input")].map((el) => ({
           size: getComputedStyle(el).fontSize,
@@ -52,28 +45,20 @@ test("auth shell keeps one centered glass card, readable controls and the full-v
       };
     });
     expect(geometry.overflow).toBe(false);
-    expect(geometry.formBackdrop).not.toBe("none");
+    expect(geometry.formBackdrop).toBe("none");
+    expect(geometry.pageBackground).toBe("rgb(23, 23, 23)");
+    expect(geometry.cardBackground).toBe("rgb(10, 10, 10)");
     expect(geometry.card.width).toBeLessThanOrEqual(440);
     await expect(page.locator(".aw-auth-artwork")).toHaveCount(0);
+    await expect(page.locator(".aw-auth-landscape")).toHaveCount(0);
     await expect(page.locator("#auth-glass-distortion")).toHaveCount(0);
     expect(
       Math.abs(geometry.card.x + geometry.card.width / 2 - width! / 2),
     ).toBeLessThan(0.1);
-    if (geometry.card.height + geometry.mainPadding * 2 <= height!)
-      expect(
-        Math.abs(geometry.card.y + geometry.card.height / 2 - height! / 2),
-      ).toBeLessThan(0.1);
-    expect(geometry.landscape).toMatchObject({
-      x: 0,
-      y: 0,
-      width,
-      height,
-      size: "cover",
-    });
-    expect(geometry.landscape.image).toContain("/images/auth-watchtower.webp");
+    expect(geometry.card.y).toBeGreaterThanOrEqual(geometry.headerBottom);
     for (const input of geometry.inputs) {
       expect(input.size).toBe("16px");
-      expect(input.backdrop).not.toBe("none");
+      expect(input.backdrop).toBe("none");
       expect(input.height).toBeGreaterThanOrEqual(44);
     }
     for (const target of geometry.targets) {
