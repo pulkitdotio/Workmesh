@@ -1,8 +1,8 @@
 # Authentication background
 
-`auth-watchtower.jpeg` is the owner's supplied grayscale watchtower/forest background, copied unchanged on 2026-11-14. Original author/license was not supplied; this records the supplied asset, not a claim of original authorship or independent licensing verification. It is **736 × 370 pixels / 18,087 bytes**, SHA-256 `9ec4568f0c64229a6525ee1db722266e4555b99cac1606aade4746cbe4192067`.
+`auth-watchtower.webp` is new artwork generated for AI Work OS with the built-in image-generation tool on 2026-11-14, at the owner's request. It is **1672 × 941 pixels / 1,492,980 bytes**, replacing the earlier low-resolution owner-supplied JPEG. That JPEG was a scene/mood reference; its pixels are not used in the new asset.
 
-Auth-only CSS serves the original JPEG directly, centered with `cover` across the viewport. No recompression, generated details, filter or overlay is applied to the background itself. Large displays enlarge the limited-resolution source; use a higher-resolution original to improve sharpness. See [auth design](../../docs/auth/DESIGN.md).
+Sharp encoded the generated PNG as lossless WebP at effort 6. Decoded RGB pixels were verified identical; no resizing, upscaling, sharpening or scene edit was applied. Auth-only CSS serves it locally, centered with `cover` across the viewport, without a background filter or overlay. See [auth design](../../docs/auth/DESIGN.md) and [exact generation prompt/provenance](../../docs/AUTH_ARTWORK.md).
 
 # Footer artwork
 

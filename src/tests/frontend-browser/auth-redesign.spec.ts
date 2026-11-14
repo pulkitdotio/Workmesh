@@ -72,7 +72,7 @@ test("auth shell keeps split/stacked layouts, readable controls and the full-vie
       height,
       size: "cover",
     });
-    expect(geometry.landscape.image).toContain("/images/auth-watchtower.jpeg");
+    expect(geometry.landscape.image).toContain("/images/auth-watchtower.webp");
     if (width! > 700)
       expect(geometry.art.right).toBeLessThanOrEqual(geometry.form.x + 1);
     else expect(geometry.art.bottom).toBeLessThanOrEqual(geometry.form.y + 1);

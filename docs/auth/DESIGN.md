@@ -1,14 +1,14 @@
 # Authentication design
 
-Authority: the owner's supplied watchtower/forest JPEG for the full-page background (2026-11-14), following the earlier liquid-glass panel, centered card and faded join requests. Auth routes only. This request supersedes the earlier white upper sky and mountain-background preservation rules.
+Authority: the owner's request for a new, sharper generated watchtower/forest background inspired by the supplied JPEG (2026-11-14), following the earlier liquid-glass panel, centered card and faded join requests. Auth routes only. This request supersedes the earlier white upper sky and mountain-background preservation rules.
 
 ## Composition
 
 - One 820px-wide frame: brand artwork LEFT, existing form RIGHT. Minimum desktop height 430px; signup grows to fit its hint.
 - Header sits outside layout flow. Main uses `100svh` and symmetric `88px 40px` padding, placing the card at the viewport center.
 - At 700px and below, artwork stacks above the form. Symmetric `96px 20px` padding centers the card when it fits; short viewports scroll naturally without covering the header or clipping controls. Narrow gutters remain 16px.
-- A fixed, full-viewport landscape uses `/images/auth-watchtower.jpeg`, centered with `cover` and no repeating, mask, added blur or page-wide overlay. Aspect ratio is preserved; narrow screens crop the sides around the central watchtower. The background stays viewport-sized when short pages scroll.
-- The owner's JPEG is copied byte-for-byte: 736 by 370px, 18,087 bytes, SHA-256 `9ec4568f0c64229a6525ee1db722266e4555b99cac1606aade4746cbe4192067`. CSS serves the original without image-optimizer recompression or synthetic upscaling. Its limited source resolution remains visible when enlarged; a higher-resolution source is needed for sharper large displays.
+- A fixed, full-viewport landscape uses `/images/auth-watchtower.webp`, centered with `cover` and no repeating, mask, added blur or page-wide overlay. Aspect ratio is preserved; narrow screens crop the sides around the central watchtower. The background stays viewport-sized when short pages scroll.
+- New artwork generated with the built-in image-generation tool replaces the blurry 736 by 370px JPEG. The actual native output is **1672 by 941px** (about 5.8 times the pixel count), saved as **1,492,980-byte lossless WebP**. Decoded pixels match the generated PNG exactly. No upscaling or sharpening is applied; this is not a 4K asset. [Exact prompt and provenance](../AUTH_ARTWORK.md).
 - Header branding/navigation use near-white text, with matching focus and translucent hover/active states against the darker sky.
 
 ## Liquid material
@@ -28,4 +28,4 @@ Authority: the owner's supplied watchtower/forest JPEG for the full-page backgro
 - Labels, autocomplete, password visibility, validation, pending/errors, confirmation, session and safe redirect logic are unchanged.
 - Original mark and legacy mountain SVG bytes are unchanged; the legacy mountain is no longer used by auth. Desktop mark uses 4% insets; mobile uses a 92px art strip and 136 by 152px image; short phones use 64px / 96 by 108px.
 
-Background visual evidence: `.local/auth-background/`; earlier material evidence: `.local/auth-literal/verified/`. Current verification and Git handoff: `docs/PROGRESS.md`.
+Generated-background visual evidence: `.local/auth-generated/`; earlier background evidence: `.local/auth-background/`; earlier material evidence: `.local/auth-literal/verified/`. Current verification and Git handoff: `docs/PROGRESS.md`.

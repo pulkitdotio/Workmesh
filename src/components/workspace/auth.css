@@ -16,7 +16,7 @@
   position: fixed;
   z-index: 0;
   inset: 0;
-  background: url("/images/auth-watchtower.jpeg") center center / cover
+  background: url("/images/auth-watchtower.webp") center center / cover
     no-repeat;
   pointer-events: none;
 }
