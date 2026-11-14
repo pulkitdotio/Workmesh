@@ -1,16 +1,10 @@
-/* Auth-only visual world. No global or authenticated-app selectors. */
+﻿/* Auth-only composition. Card content follows the owner's two screenshots. */
 .aw-scope.aw-auth-surface {
   position: relative;
   isolation: isolate;
   min-height: 100svh;
   background: #050505;
   color-scheme: dark;
-  --aw-muted: #f2f3f2;
-  --aw-meta: #f2f3f2;
-}
-.aw-auth-surface .aw-auth-filters {
-  position: absolute;
-  pointer-events: none;
 }
 .aw-auth-surface .aw-auth-landscape {
   position: fixed;
@@ -24,8 +18,8 @@
   position: absolute;
   inset: 0 0 auto;
   z-index: 2;
-  padding: 24px 40px;
   min-height: 88px;
+  padding: 24px 40px;
 }
 .aw-auth-surface .aw-auth-header .brand {
   color: #fafafa;
@@ -35,243 +29,124 @@
   color: #fafafa;
   border-radius: 999px;
 }
-.aw-auth-surface .aw-auth-header :focus-visible {
-  outline-color: #fafafa;
-}
-.aw-auth-surface .aw-auth-header .aw-button:active {
-  background: #ffffff1a;
-}
 .aw-auth-surface .aw-auth-main {
   position: relative;
   z-index: 1;
   min-height: 100svh;
   padding: 88px 40px;
 }
-.aw-auth-surface .aw-auth-glass {
-  display: grid;
-  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
-  width: min(820px, 100%);
-  min-height: 430px;
-  overflow: visible;
-  border: 1px solid #ffffff30;
-  border-radius: 28px;
-  background: none;
-  color-scheme: dark;
-}
-.aw-auth-surface .aw-auth-artwork {
-  position: relative;
-  overflow: hidden;
-  border-radius: 28px 0 0 28px;
-  display: grid;
-  place-items: center;
+.aw-auth-surface .aw-auth-frame {
+  width: min(440px, 100%);
   min-width: 0;
-  background: #000;
 }
-.aw-auth-surface .aw-auth-artwork img {
-  display: block;
-  position: absolute;
-  inset: 4%;
-  width: 92%;
-  height: 92%;
-  object-fit: contain;
-  filter: brightness(1.12);
-}
-.aw-auth-surface .aw-auth-form-panel {
-  position: relative;
-  isolation: isolate;
-  border-radius: 0 28px 28px 0;
-  box-shadow: 0 0 21px -8px #ffffff4d;
-  min-width: 0;
-  display: grid;
-  align-items: center;
-  color-scheme: dark;
-  --aw-text: #fafafa;
-  --aw-muted: #e0e0e0;
-  --aw-meta: #e0e0e0;
-  --aw-focus: #fafafa;
-}
-/* Only this empty backdrop layer is displaced; form text stays sharp. */
-.aw-auth-surface .aw-auth-form-panel::after {
-  content: "";
-  position: absolute;
-  inset: 0;
-  z-index: -1;
-  border-radius: inherit;
-  /* Standard declarations stay last through production prefix deduplication. */
-  -webkit-backdrop-filter: blur(30px);
-  backdrop-filter: blur(30px);
-  -webkit-filter: url(#auth-glass-distortion);
-  filter: url(#auth-glass-distortion);
-  isolation: isolate;
-  pointer-events: none;
-}
-.aw-auth-surface .aw-auth-form-panel::before {
-  content: "";
-  position: absolute;
-  inset: 0;
-  z-index: 0;
-  border-radius: inherit;
-  background-color: rgba(0, 0, 0, 0.64);
-  background-image: linear-gradient(
-    90deg,
-    #000,
-    #000000b3 8px,
-    #00000033 20px,
-    transparent 28px
-  );
-  box-shadow: inset 0 0 13px -10px #ffffffb3;
-  pointer-events: none;
-}
+/* Only the material comes from the supplied .glass-card sample. */
 .aw-auth-surface .aw-auth-card {
   position: relative;
-  z-index: 10;
   width: 100%;
   min-width: 0;
-  padding: 32px 34px;
-  background: none;
-  border-radius: 0;
-  color: #fafafa;
+  padding: 32px;
+  border-radius: 20px;
+  corner-shape: round;
+  background: rgba(255, 255, 255, 0.08);
+  -webkit-backdrop-filter: blur(15px) saturate(180%);
+  backdrop-filter: blur(15px) saturate(180%);
+  border: 0px solid rgba(255, 255, 255, 0.2);
+  box-shadow:
+    0px 12px 40px 0 rgba(0, 0, 0, 0.3),
+    inset 0 0 120px rgba(255, 255, 255, 0.08),
+    inset 0px 0px 4px 2px rgba(255, 255, 255, 0.1);
+  overflow: hidden;
+}
+.aw-auth-surface .aw-auth-mark {
+  width: 44px;
+  height: 44px;
+  margin: 0 auto 24px;
+  border: 1px solid #525252;
+  border-radius: 14px;
+  corner-shape: round;
 }
 .aw-auth-surface .aw-auth-card h1 {
-  color: #fafafa;
   margin-bottom: 8px;
-  font-size: 24px;
-  line-height: 1.2;
-  font-weight: 500;
-  letter-spacing: -0.025em;
-  text-align: left;
-  text-wrap: balance;
+  font-size: 20px;
+  font-weight: 600;
+  line-height: 1.3;
+  text-align: center;
 }
-.aw-auth-surface .aw-auth-card .aw-auth-intro {
-  margin-bottom: 22px;
-  color: #e0e0e0;
+.aw-auth-surface .aw-auth-intro {
+  margin-bottom: 28px;
   font-size: 14px;
-  line-height: 1.6;
-  text-align: left;
+  line-height: 1.7;
+  text-align: center;
+}
+/* A neutral halo preserves the reference text fills over bright scenery. */
+.aw-auth-surface .aw-auth-card h1,
+.aw-auth-surface .aw-auth-intro,
+.aw-auth-surface .aw-auth-card .aw-input {
+  text-shadow:
+    -1px -1px 0 #161616,
+    0 -1px 0 #161616,
+    1px -1px 0 #161616,
+    -1px 0 0 #161616,
+    1px 0 0 #161616,
+    -1px 1px 0 #161616,
+    0 1px 0 #161616,
+    1px 1px 0 #161616;
 }
 .aw-auth-surface .aw-auth-card .aw-form {
-  gap: 14px;
+  gap: 20px;
 }
 .aw-auth-surface .aw-auth-card .aw-field {
-  gap: 6px;
-}
-.aw-auth-surface .aw-auth-card .aw-field > label {
-  color: #fafafa;
-  font-size: 13px;
-  font-weight: 500;
+  gap: 8px;
 }
 .aw-auth-surface .aw-auth-card .aw-input {
-  min-height: 44px;
-  padding: 9px 16px;
-  border: 1px solid #ffffff8c;
-  border-radius: 999px;
-  corner-shape: round;
-  background: #ffffff14;
-  color: #fafafa;
   font-size: 16px;
-  box-shadow: inset 0 1px 0 #ffffff08;
+  border-radius: 10px;
+  corner-shape: round;
+  background: rgba(255, 255, 255, 0.08);
+  -webkit-backdrop-filter: blur(15px) saturate(180%);
+  backdrop-filter: blur(15px) saturate(180%);
+  border-color: rgba(255, 255, 255, 0.4);
+  box-shadow: inset 0 0 4px 2px rgba(255, 255, 255, 0.1);
 }
-.aw-auth-surface .aw-auth-card .aw-password .aw-input {
-  padding-right: 54px;
-}
-.aw-auth-surface .aw-auth-card .aw-input:focus {
-  border-color: #fafafa;
-  outline: 2px solid #fafafa;
-  outline-offset: 3px;
+.aw-auth-surface
+  .aw-auth-card
+  .aw-password
+  .aw-icon-button:is(:hover, :active, :focus-visible) {
+  background: transparent;
+  color: #fafafa;
 }
 .aw-auth-surface .aw-auth-card .aw-input:-webkit-autofill {
   -webkit-text-fill-color: #fafafa;
-  box-shadow: inset 0 0 0 1000px #252525;
+  box-shadow: inset 0 0 0 1000px #141414;
   caret-color: #fafafa;
 }
-.aw-auth-surface .aw-auth-card .aw-field-hint {
-  color: #e0e0e0;
-  font-size: 12px;
-}
-.aw-auth-surface .aw-auth-card .aw-icon-button {
-  border-radius: 50%;
-  color: #e0e0e0;
-}
 .aw-auth-surface .aw-auth-card .aw-button-primary {
-  min-height: 44px;
-  border: 1px solid #fafafa;
-  border-radius: 999px;
+  border-radius: 10px;
   corner-shape: round;
-  background: #fafafa;
-  color: #171b1b;
-  font-weight: 500;
+  background: #e5e5e5;
+  color: #171717;
 }
-.aw-auth-surface .aw-auth-card .aw-button-primary:active:not(:disabled) {
-  background: #d4d4d4;
-}
-.aw-auth-surface .aw-auth-card .aw-button:disabled {
-  opacity: 0.6;
-  cursor: wait;
-}
-.aw-auth-surface .aw-auth-card .aw-auth-bottom {
-  margin-top: 14px;
-  color: #e0e0e0;
-  font-size: 13px;
+.aw-auth-surface .aw-auth-bottom {
+  margin-top: 24px;
+  font-size: 14px;
   text-align: center;
 }
-.aw-auth-surface .aw-auth-card .aw-auth-bottom a {
+.aw-auth-surface .aw-auth-bottom a {
   min-width: 44px;
-  color: #fafafa;
-  margin-left: 6px;
-  text-decoration-color: #ffffff80;
+  margin-left: 8px;
 }
-.aw-auth-surface .aw-auth-card .aw-info {
-  padding: 14px 16px;
-  border: 1px solid #ffffff3d;
-  background: #171b1be6;
-  color: #f1f3f1;
-  font-size: 13px;
-}
-.aw-auth-surface .aw-auth-card .aw-info .aw-button-secondary {
-  background: #ffffff0d;
-  border-color: #ffffff70;
-  border-radius: 999px;
-  color: #fff;
-}
-.aw-auth-surface .aw-auth-card .aw-error {
-  background: #301e1ee6;
-  border-color: #e0b1b1;
-  color: #ffe5e5;
+.aw-auth-surface .aw-auth-header .aw-button:active {
+  background: #ffffff1a;
 }
 @media (hover: hover) and (pointer: fine) {
   .aw-auth-surface .aw-auth-header .aw-button:hover {
     background: #ffffff1a;
   }
-  .aw-auth-surface .aw-auth-card .aw-input:hover:not(:disabled) {
-    border-color: #fafafa;
-  }
-  .aw-auth-surface .aw-auth-card .aw-icon-button:hover {
-    background: #ffffff1a;
-    color: #fafafa;
-  }
-  .aw-auth-surface
-    .aw-auth-card
-    .aw-button-primary:hover:not(:active):not(:disabled) {
-    background: #e0e0e0;
-  }
-  .aw-auth-surface .aw-auth-card .aw-auth-bottom a:hover {
-    text-decoration-color: #fafafa;
-  }
 }
 @supports not (backdrop-filter: blur(1px)) {
-  .aw-auth-surface .aw-auth-form-panel {
+  .aw-auth-surface .aw-auth-card,
+  .aw-auth-surface .aw-auth-card .aw-input {
     background: #171717;
-  }
-  .aw-auth-surface .aw-auth-form-panel::after {
-    filter: none;
-  }
-}
-@media (max-width: 1000px) {
-  .aw-auth-surface .aw-auth-card {
-    padding: 30px 28px;
-  }
-  .aw-auth-surface .aw-auth-glass {
-    min-height: 430px;
   }
 }
 @media (max-width: 700px) {
@@ -288,64 +163,11 @@
     font-size: 13px;
   }
   .aw-auth-surface .aw-auth-main {
-    padding: 96px 20px;
+    padding: 96px 16px;
   }
-  .aw-auth-surface .aw-auth-glass {
-    grid-template-columns: minmax(0, 1fr);
-    min-height: 0;
-    border-radius: 28px;
-  }
-  .aw-auth-surface .aw-auth-artwork {
-    height: 92px;
-    overflow: hidden;
-    border-radius: 28px 28px 0 0;
-  }
-  .aw-auth-surface .aw-auth-artwork img {
-    position: absolute;
-    inset: auto;
-    width: 136px;
-    height: 152px;
-    left: 50%;
-    top: calc(50% + 4px);
-    transform: translate(-50%, -50%);
-  }
-  .aw-auth-surface .aw-auth-form-panel {
-    border-radius: 0 0 28px 28px;
-  }
-  .aw-auth-surface .aw-auth-form-panel::before {
-    background-image: linear-gradient(#000, #00000080 6px, transparent 16px);
-  }
+}
+@media (max-width: 480px) {
   .aw-auth-surface .aw-auth-card {
     padding: 24px;
-  }
-  .aw-auth-surface .aw-auth-card h1 {
-    font-size: 24px;
-  }
-  .aw-auth-surface .aw-auth-card .aw-auth-intro {
-    margin-bottom: 18px;
-  }
-  .aw-auth-surface .aw-auth-card .aw-auth-bottom {
-    margin-top: 12px;
-  }
-}
-@media (max-width: 360px) {
-  .aw-auth-surface .aw-auth-header {
-    padding-inline: 16px;
-  }
-  .aw-auth-surface .aw-auth-main {
-    padding-inline: 16px;
-  }
-  .aw-auth-surface .aw-auth-card {
-    padding-inline: 22px;
-  }
-}
-@media (max-height: 650px) and (max-width: 700px) {
-  .aw-auth-surface .aw-auth-artwork {
-    height: 64px;
-  }
-  .aw-auth-surface .aw-auth-artwork img {
-    width: 96px;
-    height: 108px;
-    top: calc(50% + 3px);
   }
 }

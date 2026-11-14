@@ -1,7 +1,7 @@
 import { expect, test } from "@playwright/test";
 import AxeBuilder from "@axe-core/playwright";
 
-test("auth shell keeps split/stacked layouts, readable controls and the full-viewport landscape", async ({
+test("auth shell keeps one centered glass card, readable controls and the full-viewport landscape", async ({
   page,
 }) => {
   for (const [width, height] of [
@@ -18,21 +18,15 @@ test("auth shell keeps split/stacked layouts, readable controls and the full-vie
     const geometry = await page.evaluate(() => {
       const box = (s: string) =>
         document.querySelector(s)!.getBoundingClientRect();
-      const art = box(".aw-auth-artwork"),
-        form = box(".aw-auth-form-panel"),
-        card = box(".aw-auth-glass"),
+      const card = box(".aw-auth-card"),
         mountains = box(".aw-auth-landscape");
       return {
-        art: { x: art.x, y: art.y, right: art.right, bottom: art.bottom },
-        form: { x: form.x, y: form.y },
         card: { x: card.x, y: card.y, width: card.width, height: card.height },
         mainPadding: parseFloat(
           getComputedStyle(document.querySelector(".aw-auth-main")!).paddingTop,
         ),
-        formBackdrop: getComputedStyle(
-          document.querySelector(".aw-auth-form-panel")!,
-          "::after",
-        ).backdropFilter,
+        formBackdrop: getComputedStyle(document.querySelector(".aw-auth-card")!)
+          .backdropFilter,
         landscape: {
           x: mountains.x,
           y: mountains.y,
@@ -46,6 +40,7 @@ test("auth shell keeps split/stacked layouts, readable controls and the full-vie
         overflow: document.documentElement.scrollWidth > innerWidth,
         inputs: [...document.querySelectorAll("input")].map((el) => ({
           size: getComputedStyle(el).fontSize,
+          backdrop: getComputedStyle(el).backdropFilter,
           height: el.getBoundingClientRect().height,
         })),
         targets: [...document.querySelectorAll("button,.aw-auth-bottom a")].map(
@@ -58,6 +53,9 @@ test("auth shell keeps split/stacked layouts, readable controls and the full-vie
     });
     expect(geometry.overflow).toBe(false);
     expect(geometry.formBackdrop).not.toBe("none");
+    expect(geometry.card.width).toBeLessThanOrEqual(440);
+    await expect(page.locator(".aw-auth-artwork")).toHaveCount(0);
+    await expect(page.locator("#auth-glass-distortion")).toHaveCount(0);
     expect(
       Math.abs(geometry.card.x + geometry.card.width / 2 - width! / 2),
     ).toBeLessThan(0.1);
@@ -73,11 +71,9 @@ test("auth shell keeps split/stacked layouts, readable controls and the full-vie
       size: "cover",
     });
     expect(geometry.landscape.image).toContain("/images/auth-watchtower.webp");
-    if (width! > 700)
-      expect(geometry.art.right).toBeLessThanOrEqual(geometry.form.x + 1);
-    else expect(geometry.art.bottom).toBeLessThanOrEqual(geometry.form.y + 1);
     for (const input of geometry.inputs) {
       expect(input.size).toBe("16px");
+      expect(input.backdrop).not.toBe("none");
       expect(input.height).toBeGreaterThanOrEqual(44);
     }
     for (const target of geometry.targets) {

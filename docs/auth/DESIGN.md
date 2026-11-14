@@ -1,31 +1,46 @@
-# Authentication design
+﻿# Authentication design
 
-Authority: the owner's request for a sharper generated background almost exactly matching the original supplied JPEG (2026-11-14), following the earlier liquid-glass panel, centered card and faded join requests. Auth routes only. Preserve the original's distant small tower, flat grayscale silhouettes, mountain/moon positions and large black foreground rather than the previous detailed close-up interpretation.
+Authority: the owner's `login-1440.png` and `signup-1440.png` screenshots for the complete card composition, with only the glass material taken from the supplied CSS. The follow-up instruction removes all blue/purple tint in favor of white/transparent glass. This replaces the earlier split artwork/form card and SVG distortion treatment. Scope: authentication routes only.
 
-## Composition
+## Reference composition
 
-- One 820px-wide frame: brand artwork LEFT, existing form RIGHT. Minimum desktop height 430px; signup grows to fit its hint.
-- Header sits outside layout flow. Main uses `100svh` and symmetric `88px 40px` padding, placing the card at the viewport center.
-- At 700px and below, artwork stacks above the form. Symmetric `96px 20px` padding centers the card when it fits; short viewports scroll naturally without covering the header or clipping controls. Narrow gutters remain 16px.
-- A fixed, full-viewport landscape uses `/images/auth-watchtower.webp`, centered with `cover` and no repeating, mask, added blur or page-wide overlay. Aspect ratio is preserved; narrow screens crop the sides around the central watchtower. The background stays viewport-sized when short pages scroll.
-- The built-in image-generation tool used the original JPEG as an explicit composition reference for a faithful new rendering. Actual native output is **1774 by 887px**, with the original's 2:1 proportions and about 5.8 times its pixel count, saved as **708,008-byte lossless WebP**. Decoded pixels match the generated PNG exactly. No upscaling or sharpening is applied. [Exact prompt and provenance](../AUTH_ARTWORK.md).
-- Header branding/navigation use near-white text, with matching focus and translucent hover/active states against the darker sky.
+- One centered card, maximum width **440px**, with **32px** desktop padding. Normal login is **440 by 519.8px** and signup **440 by 550.2px**, matching the reference crops' approximately 440 by 520/550px frames.
+- A **44 by 44px** outlined mark, **14px** rounded corners, centered above the heading with **24px** bottom margin. Use the existing Phosphor **StackSimple**, 24px, bold, exactly as in the references; no large artwork panel.
+- Self-hosted Inter. Centered heading: **20px / 600 / 1.3**, with an **8px** gap before the introduction. Introduction: **14px / 1.7**, muted foreground, **28px** bottom margin.
+- Login copy: **Sign in to AI Work OS** and **Enter your email and password to continue.** Signup copy: **Create your account** and **Start a workspace or join your team with an invitation.**
+- Form gap **20px**; label/input gap **8px**. Inputs retain the reference's approximately **46px** height, **10px** round corners, 16px input text and existing eye toggle. The owner's follow-up replaces their opaque fill with **8% white glass**, **15px blur / 180% saturation**, **40% white border** and a neutral inset reflection. The primary action is **44px** tall, with `#E5E5E5` fill, dark text, 10px round corners and an 18px arrow.
+- Preserve the signup hint, **Use at least 8 characters.** Bottom account-navigation text sits **24px** after the submit button; its underlined link retains a 44px touch target. All normal copy, icons and controls follow the supplied screenshots. No sample profile/avatar/notification/content/button styles were imported.
 
-## Liquid material
+## Neutral glass material
 
-- The shared shell is transparent and has no backdrop filter. Outer corners use the supplied 28px radius. The shared shell has no shadow and allows the right-panel glow to extend outside it.
-- The single inline SVG definition uses the supplied fractal noise: frequency `0.001 0.001`, two octaves, seed 92, noise blur 2px, displacement 18, R/G channels.
-- Only `.aw-auth-form-panel::after` uses the SVG filter, with a 30px-blur backdrop, negative layer order, isolation and no pointer events. The form content sits above it and is never displaced.
-- Prefixed filter declarations precede the standard declarations: production CSS deduplication must retain the standard backdrop property for Chromium.
-- The form tint is 64% black to keep the light form text readable over the new scenery. Its inset reflection is `0 0 13px -10px rgba(255,255,255,0.7)` and its outer glow is `0 0 21px -8px rgba(255,255,255,0.3)`. There is no white wash over the scenery.
-- The artwork is opaque pure black, with no backdrop filter, displacement or scenery transmission. A narrow black-to-transparent fade lives on the form side: 28px desktop, 16px stacked, ending before the form text.
-- A dark `#171717` form fallback applies when backdrop filtering is unavailable. No new motion or runtime library.
+The supplied `.glass-card` owns only the material and its **20px round corners**; the sample's unrelated 400 by 300px dimensions and demo content are excluded.
 
-## Form and artwork
+```css
+background: rgba(255, 255, 255, 0.08);
+backdrop-filter: blur(15px) saturate(180%);
+border: 0px solid rgba(255, 255, 255, 0.2);
+box-shadow:
+  0px 12px 40px 0 rgba(0, 0, 0, 0.3),
+  inset 0 0 120px rgba(255, 255, 255, 0.08),
+  inset 0px 0px 4px 2px rgba(255, 255, 255, 0.1);
+overflow: hidden;
+```
 
-- Local Inter, heading 24px/500, existing copy, field rhythm, 16px input text and at least 44px controls remain.
-- Normal form text and focus use `#FAFAFA`, with `#E0E0E0` secondary text. Inputs use 8% white fill, 55% white borders and pill corners. The primary action is near-white with charcoal text. Autofill uses dark fill and a light caret/text; hover and focus remain visible.
-- Labels, autocomplete, password visibility, validation, pending/errors, confirmation, session and safe redirect logic are unchanged.
-- Original mark and legacy mountain SVG bytes are unchanged; the legacy mountain is no longer used by auth. Desktop mark uses 4% insets; mobile uses a 92px art strip and 136 by 152px image; short phones use 64px / 96 by 108px.
+- The latest white/transparent instruction supersedes the sample's slate background, violet inset and navy shadow; every material color is now neutral.
+- The newer input-bar instruction applies the same neutral glass fill/blur to the fields. Eye-button hover, active and keyboard-focus backgrounds remain fully transparent; its existing focus outline remains visible.
+- Bright scenery made the reference's introductory gray text unreadable. A continuous 1px neutral `#161616` text halo surrounds headings, introductions and entered field text, preserving their fill, font and geometry without adding a backing panel or changing the clear card. The independent finish reviewer scored this contrast fix resolved and the new glass-input/eye-hover regression check clear.
+- Standard backdrop declaration follows the WebKit declaration so production CSS preserves the supported property. No extra dark wash, gradient fade, left art panel, SVG displacement filter or pseudo-element material layer remains.
+- Unsupported-backdrop fallback uses neutral `#171717` for readable controls. Form autofill also uses a neutral fill and light text/caret.
 
-Current background visual evidence: `.local/auth-original-match/`; earlier generated-background evidence: `.local/auth-generated/`; earlier material evidence: `.local/auth-literal/verified/`. Current verification and Git handoff: `docs/PROGRESS.md`.
+## Positioning and responsive behavior
+
+- Main uses `100svh`, grid centering and symmetric `88px 40px` padding. The header is absolute/out of flow, so it does not offset the card from the viewport center.
+- At 700px and below, use symmetric `96px 16px` main padding. At 480px and below, card padding becomes 24px to accommodate narrow screens. Both cards stay single-column at every width.
+- Fitting cards remain centered horizontally and vertically; short viewports grow and scroll naturally below the header, preserving access to every field and action. Existing focus rings, touch targets, reduced motion and validation states remain.
+- The fixed `/images/auth-watchtower.webp` landscape, its bytes, centered `cover` crop, page header and all marketing/dashboard surfaces are preserved. [Artwork provenance](../AUTH_ARTWORK.md).
+
+## Behavior and evidence
+
+Auth session verification, safe redirects, signup confirmation, password visibility, input attributes, pending/error states and all submit/callback logic remain unchanged. Confirmation/callback routes share the new material and compact frame.
+
+Reference-normalized comparisons, production captures across seven viewport sizes, reduced-motion and 200% CSS-zoom evidence are under ignored `.local/auth-single-card/`. Glass-on captures are the actual product; temporary material/halo-off captures isolate foreground/reference fidelity only. Browser autofill was not visually automated; its existing neutral opaque fill is retained. Current QA is recorded in root `design-qa.md`; current tests and Git handoff are in `docs/PROGRESS.md`.

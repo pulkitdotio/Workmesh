@@ -6,7 +6,7 @@ The actual native output is **1774 by 887px**, a 2:1 landscape with 1,573,538 pi
 
 Shipping asset: `public/images/auth-watchtower.webp`, **708,008 bytes**, losslessly encoded from the **1,196,054-byte** generated PNG using Sharp (`lossless: true`, `effort: 6`). Decoded RGB buffers compare byte-for-byte equal. No resizing, upscaling, sharpening or visual alteration was applied after generation. The generated PNG and prior asset are retained locally under ignored `.local/auth-original-match/`.
 
-Only the existing background asset's bytes change in the application. Its URL, CSS cropping, card styling, form behavior, authentication logic, landing page and dashboard remain as before. No runtime image-generation/API dependency or new package is required.
+That artwork revision changed only the background asset's bytes. Its URL and CSS cropping remain unchanged by the subsequent card redesign; current card presentation is documented in [auth design](auth/DESIGN.md). No runtime image-generation/API dependency or new package is required.
 
 ## Exact generation prompt
 

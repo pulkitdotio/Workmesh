@@ -1,3 +1,48 @@
+# Authentication reference-card QA - 2026-11-14
+
+Scope: replace the split login/signup card with the owner's two exact foreground references, apply the supplied glass material only, then incorporate the owner's neutral white/transparent tint and glass-input/transparent-eye-hover instructions. This section is the current auth QA; the preserved landing QA below is historical.
+
+## Visual truth and normalization
+
+- References: `C:/Users/pulki/Downloads/login-1440.png` (450 by 542px) and `signup-1440.png` (449 by 558px). These are desktop card crops, not whole-page viewport specifications.
+- Reference cards normalized without scaling: login crop `(5, 7, 440, 520)`, signup `(4, 0, 440, 550)`. Production viewport is 1440 by 900 CSS px, DPR 1. Actual card bounds are 440 by 519.8px / 440 by 550.2px.
+- Full-view evidence: `.local/auth-single-card/final-login-1440-900.png` and `final-signup-1440-900.png`; source/actual/control comparison evidence: `final-login-comparison.png` and `final-signup-comparison.png` in the same directory. Columns show the normalized source, actual glass card, and a temporary browser-only material/halo-off control. The control hides the page header and is not product UI.
+- Responsive evidence covers both routes at 1440x900, 1280x800, 768x1024, 390x844, 360x800, 320x800 and 390x500. All fourteen captures and measured bounds are recorded in `final-evidence.json`; every capture reports no horizontal overflow and the browser reports no page errors. Fitting cards are exactly viewport-centered; short pages scroll naturally.
+- Focused state evidence: `final-filled-inputs-eye-hover.png`, `final-reduced-motion.png`, and `final-zoom-200.png`. The hover screenshot uses synthetic input text and no Auth submission. Eye hover computes to fully transparent; keyboard focus remains outlined. CSS zoom is 200%, not a physical-device/browser-zoom claim.
+
+## Required fidelity surfaces
+
+- **Typography:** existing self-hosted Inter, 20px/600 centered headings, exact heading/introduction/hint/link copy, 44px StackSimple mark, 24px icon and existing arrow/eye icons. Labels, input sizing and reference vertical rhythm are preserved. Screenshot crops and actual foregrounds were compared together, not from memory.
+- **Spacing/layout:** single maximum-440px card; 32px desktop / 24px narrow padding; 20px form gap, 8px field gap, reference control dimensions, 24px lower-link spacing. Removed the entire old split artwork panel, seam and SVG displacement layer.
+- **Colors/material:** owner-requested intentional deviations are neutral white/transparent card and field glass instead of opaque reference backgrounds, 20px supplied material corners, neutral shadows, and transparent eye interaction backgrounds. Blur15/saturate180 survives production CSS. No blue/violet/slate material color remains. Primary button, field typography and text fills follow the references.
+- **Images/assets:** the existing 1774 by 887px landscape and all marketing/font assets are unchanged. The mark uses the original matching Phosphor icon, not generated art or a handcrafted approximation. No image was generated for this task.
+- **Copy/behavior:** source text is reproduced; real Supabase/session/verified redirect/signup-confirmation logic and all form attributes/handlers are unchanged. No sample profile/avatar/notification/demo-button content from the material snippet was imported.
+
+## Review history and fixes
+
+1. The first normalized comparison confirmed reference geometry and foreground fidelity. Rounded-corner shaping was explicitly restored so shared superellipse styling cannot alter the supplied round material.
+2. The independent Impeccable finish review identified washed-out introduction/heading text over the bright transmitted sky. It correctly noted that axe cannot reliably evaluate image-backed text contrast. This was a material finding, not a passing initial review.
+3. Added an eight-direction opaque 1px `#161616` text halo on headings, introductions and entered input text. It preserves text fills/geometry and the white glass surface while providing a continuous dark immediate background. Regenerated the desktop, narrow signup, filled-input/eye-hover and zoom captures.
+4. The reviewer's scoring pass marked the contrast fix **resolved** and the new glass-input/transparent-eye-hover regression check **clear**, with disposition **ship** at that scope. Autofill was not visually exercised; its existing neutral opaque fill/text declarations remain.
+
+## Functional and isolation verification
+
+- Production build, full lint, explicit typecheck, formatting and whitespace checks pass.
+- Ten auth browser checks cover seven-width geometry/touch controls, actual production backdrop layers on card and inputs, password visibility, fully transparent eye hover, validation, mocked signup confirmation, pending/errors, keyboard focus, safe returns, verified login handoff and seven axe audits with zero violations. One existing footer-to-login touch check also passes.
+- Five auth-to-home full-page comparisons report zero differing pixels against a fresh direct landing view in each viewport. The transition test now defaults to paired current-browser captures so it tests auth-style isolation rather than stale browser raster/image-decoding differences. Optional `LANDING_BASELINE_DIR` still supports pinned goldens; independent landing-freeze tests and historical golden files are unchanged.
+- Earlier runs against historical `.local/footer-mobile/verified` goldens differed even from a direct current landing view. A reused-page control also retained a larger responsive image source on smaller widths; fresh viewport-specific pages resolved that control defect. No historical golden was overwritten or tolerance relaxed. Landing source/styles/art/fonts are byte-unchanged in Git; no marketing code was repaired as part of this auth task.
+- The in-app browser could not start due to the Windows sandbox helper failure; installed Chrome production captures and interaction checks were used. No Safari, physical-device, frame-rate or complete browser-autofill claim.
+
+## Findings and completion
+
+No open P0/P1/P2 finding remains in the reviewed auth-card scope. Preserve the intentional glass/halo/input-material differences above. Broader dashboard/marketing redesign and live service tests remain outside scope.
+
+final result: passed
+
+---
+
+# Historical landing QA (preserved)
+
 # Phase 9A-R visual QA
 
 Scope: replace the rejected design below the hero. Root `design.md` and owner screenshots are authority; the hero is frozen at commit `b8fb460307c32cb76e3a347304862f28efec4637`.
