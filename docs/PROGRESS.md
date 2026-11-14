@@ -1,5 +1,13 @@
 ﻿# Progress
 
+## 2026-11-14 - generated background closely matching the original - PASS
+
+- Used the built-in image-generation tool with the owner's original JPEG attached directly as the composition reference. The new rendering follows its small distant tower, moon placement, simple layered mountain/pine silhouettes, 2:1 framing and broad dark foreground. Replaced the earlier close-up interpretation. Actual native output: **1774 by 887px**, saved as **708,008-byte lossless WebP**; decoded RGB pixels exactly match the generated PNG. [Exact prompt and provenance](AUTH_ARTWORK.md).
+- Changed paths: `public/images/auth-watchtower.webp`, `public/images/README.md`, `docs/auth/DESIGN.md`, `docs/AUTH_ARTWORK.md`, and this progress entry. Application code, styles, URL, form behavior and tests are unchanged.
+- Passed full lint, explicit typecheck, changed-document Prettier and whitespace checks. **Four focused existing browser tests passed**, covering seven viewport layouts, validation, mocked signup/confirmation, pending/errors, keyboard/password controls and **five axe audits with zero violations**. Twelve fresh login/signup production captures across desktop/tablet/phone/short-height viewports show no overflow. The production HTTP image matches the replacement asset byte-for-byte. Evidence: ignored `.local/auth-original-match/`. Production build was not rerun because only image bytes and documentation changed; the existing production build serves the updated static asset. No Safari/physical-device claim.
+- Implementation **`7de26038354d13f386534cf3c5eac04bcf29d98c`** pushed to `origin/main`, with identical remote SHA verified. This follow-up records completion. `.env.local` remains ignored/untouched; only `.env.example` is tracked among env files. Existing owner config/pnpm changes remain excluded.
+- One built-in generation for this revision; no project API credentials, paid API/CLI fallback, migration, backend/auth change, new dependency, live signup/email, Gemini call or deployment. Port 3000 remains available for local visual review. Next scope: the owner's next specific login/signup design instruction; stop here.
+
 ## 2026-11-14 - sharper generated authentication background - PASS
 
 - Generated a new original grayscale lookout-tower, layered-mountain and evergreen-forest landscape with the built-in image-generation tool. Actual output is **1672 by 941px**, about **5.8 times** the pixel count of the supplied JPEG; no 4K claim or synthetic upscaling. The **1,492,980-byte lossless WebP** decodes to exactly the generated PNG's RGB pixels. [Exact prompt, dimensions and provenance](AUTH_ARTWORK.md).
