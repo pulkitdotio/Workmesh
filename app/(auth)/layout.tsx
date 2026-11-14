@@ -30,7 +30,7 @@ export default function AuthLayout({ children }: { children: ReactNode }) {
           >
             <feTurbulence
               type="fractalNoise"
-              baseFrequency="0.012 0.012"
+              baseFrequency="0.001 0.001"
               numOctaves="2"
               seed="92"
               result="noise"
@@ -39,7 +39,7 @@ export default function AuthLayout({ children }: { children: ReactNode }) {
             <feDisplacementMap
               in="SourceGraphic"
               in2="blurred"
-              scale="85"
+              scale="18"
               xChannelSelector="R"
               yChannelSelector="G"
             />

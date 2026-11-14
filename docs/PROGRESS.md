@@ -1,5 +1,9 @@
 ﻿# Progress
 
+## 2026-11-14 - updated supplied glass parameters
+
+Applied the new right-panel material exactly: frequency 0.001/0.001, displacement 18, backdrop blur 30px, white tint 0.02, inset highlight 13px/-10px at 0.7 alpha. Existing octaves, seed, noise blur, glow, centering and fade remain. Auth layout/CSS and design records only; no auth logic, background, dependencies or backend changes. Production build/typecheck, affected-layout lint, formatting, desktop/mobile renders and four focused auth checks pass. Based on `6fa3291`; single commit/push reported at completion. Owner changes excluded; stop for review.
+
 ## 2026-11-14 - remove the added wash from supplied liquid glass
 
 Removed the extra white gradient and left-side frost that diverged from the supplied material. Right panel now has zero tint, the exact supplied inset highlight/glow and 28px outer corners; shared clipping no longer suppresses the glow. Fade stays entirely on the artwork side. Centering, SVG distortion parameters, auth behavior and background are preserved. Increased only the existing informational-message background opacity to retain its text contrast.

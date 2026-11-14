@@ -12,10 +12,10 @@ Authority: the owner's supplied liquid-glass code and request to affect only the
 ## Liquid material
 
 - The shared shell is transparent and has no backdrop filter. Outer corners use the supplied 28px radius. The shared shell has no shadow and allows the right-panel glow to extend outside it.
-- The single inline SVG definition uses the supplied fractal noise: frequency `0.012 0.012`, two octaves, seed 92, noise blur 2px, displacement 85, R/G channels.
-- Only `.aw-auth-form-panel::after` uses the SVG filter, with a zero-blur backdrop, negative layer order, isolation and no pointer events. The form content sits above it and is never displaced.
+- The single inline SVG definition uses the supplied fractal noise: frequency `0.001 0.001`, two octaves, seed 92, noise blur 2px, displacement 18, R/G channels.
+- Only `.aw-auth-form-panel::after` uses the SVG filter, with a 30px-blur backdrop, negative layer order, isolation and no pointer events. The form content sits above it and is never displaced.
 - Prefixed filter declarations precede the standard declarations: production CSS deduplication must retain the standard backdrop property for Chromium.
-- The form tint is exactly transparent, matching the supplied code. Its inset reflection is `0 0 5px -2px rgba(255,255,255,0.7)` and its outer glow is `0 0 21px -8px rgba(255,255,255,0.3)`. There is no white wash over the scenery.
+- The form tint is 2% white, matching the updated supplied code. Its inset reflection is `0 0 13px -10px rgba(255,255,255,0.7)` and its outer glow is `0 0 21px -8px rgba(255,255,255,0.3)`. There is no white wash over the scenery.
 - The artwork has no backdrop filter or displacement. Its static dark tint fades to transparent over its last 96px (32px when stacked), leaving the right material unmodified.
 - A light `#F1F1EF` form fallback applies when backdrop filtering is unavailable. No new motion, runtime library or asset.
 
