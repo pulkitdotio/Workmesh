@@ -1,6 +1,45 @@
 ﻿# Progress
 
-## 2026-11-15 — hosted database investigation
+## 2026-11-15 — hosted deployment acceptance PASS
+
+- Public URL: <https://ai-work-os-pulkit-4084.vercel.app> (also
+  <https://ai-work-os-seven.vercel.app>). Application commit
+  `9d5acdc9122ef1816d986fda4c5053e44c27979a` is pushed/remote-verified and passed
+  the real hosted walkthrough on READY production deployment
+  `dpl_CruVHrZx6zWjPHewgAgrNd5UMZfh`, Git `main`, Node24/Fluid/Mumbai `bom1`.
+  Final documentation-only release SHA and production correspondence are reported
+  at completion and available in Vercel Git metadata.
+- Owner corrected the sensitive Production-only URI; matching transaction6543
+  validation and real hosted queries now pass with TLS/CA verification retained.
+  No migration/reset/RLS relaxation. Catalog verification: eight applied/zero
+  pending, fourteen protected tables and unchanged effective ordinary-role grants.
+- Real HTTPS checks passed for Auth/anonymous denial, persisted workspaces and
+  project/task/status/comments/dependencies/risks, cycle/completion conflicts,
+  mock pending proposal/no-work-before-approval/idempotent materialization,
+  mock document indexing/search/current citations/stale-chunk invalidation, and
+  Viewer/Member restrictions/cross-tenant denial. Later session reads persist.
+- Browser checks passed for landing/art/fonts at1440/390, no horizontal overflow,
+  ordinary signup/immediate session/reload, real workspace creation/selection/
+  switching/content clearing/mobile app, login/logout/protected navigation.
+  Actual token refresh authenticates hosted me200. Mixed browser/SDK-session
+  handling in the combined harness required a focused independent-session follow-up;
+  no feature writes were replayed or app code changed for that test issue.
+- Bounded synthetic additions only: three workspaces/their work, two signup accounts;
+  existing marked identities reused. No unrelated record deletion/change, password/
+  token logs, storageState or trace. Nonsecret evidence: `.local/deployment/`.
+  Client scan:24 local JS files/15 hosted chunks, zero known-secret findings.
+  Successful deployment runtime error/warning scan has no entries.
+- Final local gates: lint, typecheck, production build,543 offline tests/33 files,
+  18 focused DB regressions, changed-file formatting, zero-vulnerability install
+  audit, read-only db:verify. Vercel Hobby and Supabase Free reconfirmed; no paid
+  service/add-on/email integration. Confirm Email off is independently verified;
+  SMTP/Send Email Hook off and exact Auth URLs are owner-confirmed dashboard actions.
+- Owner explicitly accepts open demo signup/unverified addresses and abuse risk.
+  Gemini remains mock because current Google billing/model eligibility is unverified.
+  No UI redesign/business feature change, real AI activation or next phase. Owner
+  config/pnpm changes and private env files preserved. [Release details](DEPLOYMENT.md).
+
+## 2026-11-15 — hosted database investigation (resolved)
 
 - Preparation commit `d7d92116bf8b58e3926cf14b53b23465db53a3d6` pushed and remote
   SHA verified. Real production deployment READY in `bom1`; public health200 and
@@ -10,7 +49,7 @@
   DATABASE_URL is confirmed Sensitive/Production-only, unreadable by the connector.
   Added a Vercel-only matching transaction-pooler guard and closed-field server DB
   diagnostics to diagnose the failure without weakening TLS or exposing secrets.
-  Focused DB tests18/18 and all543 offline tests pass; final build/lint pending.
+  Focused DB tests18/18 and all543 offline tests pass; build/lint/typecheck also pass.
 
 ## 2026-11-15 — Vercel deployment preparation
 

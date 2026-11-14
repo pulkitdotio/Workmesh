@@ -1,9 +1,10 @@
 # AI Work OS
 
-A multi-tenant team workspace with a complete authenticated frontend and an approved public landing page. **Phase 9B — complete frontend pass:** real Supabase authentication, workspace switching, projects/tasks/comments/board, dependency graph/risks, human-reviewed AI plans, documents/indexing/cited Q&A, team/invitations, activity and settings use the verified backend. The app follows Shadcn Dashboard Modern dark with neutral black/graphite surfaces. The entire landing remains frozen. Start with the [application design](docs/APP_DESIGN.md), [routes/startup/QA guide](docs/FRONTEND_IMPLEMENTATION.md), [progress and test evidence](docs/PROGRESS.md), [backend handoff](docs/BACKEND_HANDOFF.md) and [45-operation OpenAPI](docs/openapi.yaml). **NOT DEPLOYED.** Hosting still requires the documented [configuration changes](docs/DEPLOYMENT_READINESS.md).
+A multi-tenant team workspace with a complete authenticated frontend and an approved public landing page. **Phase 9B — complete frontend pass:** real Supabase authentication, workspace switching, projects/tasks/comments/board, dependency graph/risks, human-reviewed AI plans, documents/indexing/cited Q&A, team/invitations, activity and settings use the verified backend. The app follows Shadcn Dashboard Modern dark with neutral black/graphite surfaces. The entire landing remains frozen. Start with the [application design](docs/APP_DESIGN.md), [routes/startup/QA guide](docs/FRONTEND_IMPLEMENTATION.md), [progress and test evidence](docs/PROGRESS.md), [backend handoff](docs/BACKEND_HANDOFF.md) and [45-operation OpenAPI](docs/openapi.yaml). **Hosted portfolio demo:** [open AI Work OS](https://ai-work-os-pulkit-4084.vercel.app), with mock generation/embeddings.
 
 Deployment phase: [Vercel configuration, Auth trade-offs and verification status](docs/DEPLOYMENT.md).
-Hosting preparation is implemented; a working hosted release is not yet claimed.
+Hosted Auth/persistence/features/security checks pass. Email ownership is unverified;
+open signup is owner-accepted for this Free-tier demo. No email service or SLA.
 
 ## Stack and prerequisites
 

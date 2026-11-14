@@ -1,10 +1,16 @@
 # Hosting assessment — Phase 8
 
-**Verdict: READY WITH DOCUMENTED CONFIGURATION CHANGES. Status: NOT DEPLOYED.** Reviewed 2026-11-07 against the official sources linked below. Backend acceptance does not imply a deployed service or a production SLA. No Vercel account/project was connected, no secrets uploaded, no public deployment triggered and no billing enabled.
+**Current status: HOSTED ACCEPTANCE PASS — 2026-11-15.** The [release record](DEPLOYMENT.md)
+contains the actual URL, configuration, Auth decision and HTTPS test evidence.
+Vercel Hobby/Supabase Free, Node24/Fluid/Mumbai, matching transaction pooling6543,
+mock generation/embeddings and no-email signup are verified. No production SLA.
+
+Historical Phase 8 verdict (2026-11-07): ready with documented configuration changes,
+not deployed at that boundary. The assessment below describes that earlier review.
 
 Deployment-phase update (2026-11-15): [current deployment record](DEPLOYMENT.md).
 Node 24/Mumbai/Fluid configuration and the lazy pool lifecycle hook are implemented.
-Hosted acceptance is pending; the Phase 8 assessment remains historical evidence.
+Hosted acceptance now passes; the Phase 8 assessment remains historical evidence.
 
 ## Runtime and request budgets
 
