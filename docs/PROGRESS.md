@@ -1,5 +1,13 @@
 ﻿# Progress
 
+## 2026-11-14 - sharper generated authentication background - PASS
+
+- Generated a new original grayscale lookout-tower, layered-mountain and evergreen-forest landscape with the built-in image-generation tool. Actual output is **1672 by 941px**, about **5.8 times** the pixel count of the supplied JPEG; no 4K claim or synthetic upscaling. The **1,492,980-byte lossless WebP** decodes to exactly the generated PNG's RGB pixels. [Exact prompt, dimensions and provenance](AUTH_ARTWORK.md).
+- Replaced `public/images/auth-watchtower.jpeg` with `public/images/auth-watchtower.webp`; changed only the background URL in `src/components/workspace/auth.css` and the matching existing assertion in `src/tests/frontend-browser/auth-redesign.spec.ts`. Updated `docs/auth/DESIGN.md`, `public/images/README.md`, added `docs/AUTH_ARTWORK.md`, and this progress entry. All card styling, forms, behavior and other surfaces remain as before.
+- Verification passed: production build, full lint, explicit typecheck, changed-file Prettier and `git diff --check`; all **10 existing auth/public browser tests** passed, including seven axe audits with zero violations. Twelve production login/signup captures across 1440/1920px desktop, tablet, 390/320px phone and short-height sizes show no horizontal overflow; reviewed desktop/mobile visuals. The HTTP-served asset matches the lossless file byte-for-byte. Evidence: ignored `.local/auth-generated/`. Chromium emulation only, without Safari/physical-device claims.
+- Implementation **`1d42d81c791e66a218a05ed65e489c6f3b18dabc`** pushed to `origin/main`; remote SHA verified. This documentation follow-up records the result. Only `.env.example` is tracked among env files; `.env.local` is ignored and untouched. Existing owner config/pnpm changes remain excluded.
+- One built-in image-generation call; no project API key, paid API/CLI fallback, migrations, backend/auth logic changes, real signup/email, Gemini calls, dependencies or deployment. The local production preview is available on port 3000 for review. Next scope: the owner's next specific login/signup design change; stop here.
+
 ## 2026-11-14 - owner-supplied full-page authentication background - PASS
 
 - Replaced the auth-only mountain/white-sky background with the owner's grayscale watchtower/forest JPEG across the full fixed viewport. Centered `cover` preserves aspect ratio and crops side edges on phones. The original 736 by 370px / 18,087-byte file is served without recompression, added background blur, generated detail or a page-wide overlay; SHA-256 matches the supplied file exactly. Source resolution limits large-display sharpness.
