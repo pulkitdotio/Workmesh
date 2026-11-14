@@ -20,10 +20,19 @@ test("auth shell keeps split/stacked layouts, readable controls and the white up
         document.querySelector(s)!.getBoundingClientRect();
       const art = box(".aw-auth-artwork"),
         form = box(".aw-auth-form-panel"),
+        card = box(".aw-auth-glass"),
         mountains = box(".aw-auth-landscape");
       return {
         art: { x: art.x, y: art.y, right: art.right, bottom: art.bottom },
         form: { x: form.x, y: form.y },
+        card: { x: card.x, y: card.y, width: card.width, height: card.height },
+        mainPadding: parseFloat(
+          getComputedStyle(document.querySelector(".aw-auth-main")!).paddingTop,
+        ),
+        formBackdrop: getComputedStyle(
+          document.querySelector(".aw-auth-form-panel")!,
+          "::after",
+        ).backdropFilter,
         mountainTop: mountains.y,
         overflow: document.documentElement.scrollWidth > innerWidth,
         inputs: [...document.querySelectorAll("input")].map((el) => ({
@@ -39,6 +48,14 @@ test("auth shell keeps split/stacked layouts, readable controls and the white up
       };
     });
     expect(geometry.overflow).toBe(false);
+    expect(geometry.formBackdrop).not.toBe("none");
+    expect(
+      Math.abs(geometry.card.x + geometry.card.width / 2 - width! / 2),
+    ).toBeLessThan(0.1);
+    if (geometry.card.height + geometry.mainPadding * 2 <= height!)
+      expect(
+        Math.abs(geometry.card.y + geometry.card.height / 2 - height! / 2),
+      ).toBeLessThan(0.1);
     expect(Math.abs(geometry.mountainTop - height! * 0.45)).toBeLessThan(0.02);
     if (width! > 700)
       expect(geometry.art.right).toBeLessThanOrEqual(geometry.form.x + 1);

@@ -1,16 +1,16 @@
 {
   "scope": "auth-only: app/(auth), .aw-auth-surface",
-  "authority": "Owner's 2026-11-14 glass-reference correction",
+  "authority": "Owner's supplied liquid-glass code and right-panel-only correction",
   "colors": {
     "sky": "#FAF9F8",
-    "glass": "#0D101014",
+    "glass": "transparent",
     "glassBorder": "#FFFFFF30",
-    "glassFallback": "#343737",
-    "text": "#FAFAFA",
-    "muted": "#F2F3F2",
-    "label": "#FAFAFA",
-    "input": "#0E12121F",
-    "inputBorder": "#BABEBE",
+    "glassFallback": "#F1F1EF",
+    "text": "#171B1B",
+    "muted": "#343737",
+    "label": "#242626",
+    "input": "#FFFFFF26",
+    "inputBorder": "#606666",
     "primary": "#0B0E0EE6"
   },
   "typography": {
@@ -32,7 +32,9 @@
       "columns": "1fr 1fr",
       "maxWidthPx": 820,
       "minHeightPx": 430,
-      "formPaddingPx": [32, 34]
+      "formPaddingPx": [32, 34],
+      "mainPaddingPx": [88, 40, 88],
+      "alignment": "viewport center; header outside flow"
     },
     "breakpointsPx": {
       "compact": 1000,
@@ -44,7 +46,9 @@
       "artworkHeightPx": 92,
       "shortArtworkHeightPx": 64,
       "formPaddingPx": [24, 24, 24],
-      "gutterPx": 20
+      "gutterPx": 20,
+      "mainPaddingPx": [96, 20, 96],
+      "alignment": "viewport center when content fits; scroll normally when short"
     },
     "landscapeStart": "45svh",
     "formGapPx": 14,
@@ -54,15 +58,30 @@
   "material": {
     "radiusPx": 16,
     "mobileRadiusPx": 16,
-    "blurPx": 12,
-    "overlay": "linear-gradient(110deg, #0C0E0ECC, #151818B8 43%, #171B1B99 58%)",
+    "blurPx": 0,
+    "overlay": "linear-gradient(#FFFFFF28, #FFFFFF80)",
     "shadow": "0 12px 32px #0000001A, inset 0 1px 0 #FFFFFF24",
-    "controls": "pill"
+    "controls": "pill",
+    "panelSeam": "gradient fade: 64px artwork / 32px form; stacked 24px / 32px",
+    "formEdgeHighlight": "inset 0 0 5px -2px #FFFFFFB3",
+    "distortion": {
+      "scope": "right form backdrop only",
+      "filterId": "auth-glass-distortion",
+      "type": "fractalNoise",
+      "baseFrequency": "0.012 0.012",
+      "numOctaves": 2,
+      "seed": 92,
+      "noiseBlurPx": 2,
+      "scale": 85,
+      "channels": "R G"
+    }
   },
   "artwork": {
     "mark": "/images/auth-mark.svg",
     "landscape": "/images/auth-mountains.svg",
-    "motion": "static"
+    "motion": "static",
+    "backdropBlurPx": 12,
+    "distortion": "none"
   },
   "constraints": "Preserve existing Supabase auth behavior; no global theme, backend, provider or library changes."
 }

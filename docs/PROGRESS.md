@@ -1,5 +1,13 @@
 ﻿# Progress
 
+## 2026-11-14 - supplied liquid glass on the form panel - PASS
+
+Applied the owner's SVG turbulence/blur/displacement code only behind the right authentication form. The shared frame has no filter; the left artwork retains static smoke/frost without displacement. Replaced the divider with a directional gradient fade (vertical when stacked). Clearer form glass uses charcoal text, input borders and keyboard focus for readability. Header is out of flow and main padding is symmetric: both login and signup have zero horizontal/vertical center error in all six fitting viewport sizes. Short screens scroll below the header. Card dimensions, artwork assets and mountain background are unchanged. [Current design/tokens](auth/DESIGN.md).
+
+- **Verification:** production build, explicit typecheck, affected-file lint, formatting and four focused browser checks pass. Checks cover seven-width layouts, centering, a surviving production backdrop layer, touch targets, mocked signup/confirmation, validation, password visibility, pending/errors and keyboard focus; five existing axe checks report zero violations. Normal/disabled-filter captures show right-panel refraction with the left panel unchanged. Static effect also renders under reduced motion. Chromium emulation only; no Safari/physical-device or frame-rate claims.
+- **Implementation:** `app/(auth)/layout.tsx` adds one decorative SVG definition with the supplied values (0.012 frequency, 2 octaves, seed 92, noise blur 2, displacement 85, R/G). `auth.css` scopes filtering to the empty backdrop pseudo-element so form content stays above it. Standard declarations follow vendor prefixes, preserving the active backdrop in production CSS. The existing layout test now guards centering and that production behavior; auth design records are updated.
+- **Handoff:** final desktop/mobile and reduced-motion captures are ignored under `.local/auth-liquid/final-v3/`. Auth logic/client, backend, marketing/footer, app styles and image bytes are untouched. No migrations, live Auth/email, database/Gemini calls, new dependencies, full suites or deployment. Based on `700bea2`; one commit and verified `origin/main` SHA are reported at completion. Private environment stays ignored; owner config/pnpm changes stay excluded. Stop for owner review.
+
 ## 2026-11-14 - compact translucent authentication card - PASS
 
 Corrected only the auth card's proportions, material and internal spacing against the owner's glass reference. At 1440 by 900, login is **820 by 430px** and signup **820 by 441px**, down from about **1000 by 561px**. The smaller card sits slightly lower over the unchanged landscape. [Current auth design and tokens](auth/DESIGN.md).
