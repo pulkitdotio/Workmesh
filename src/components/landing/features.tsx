@@ -27,9 +27,9 @@ export function Planning() {
       <div className="mm-plan-stage">
         <div className="mm-plan-intro">
           <h2 id="planning-heading">
-            AI drafts the plan.
+            <span className="mm-ai-draft">AI drafts the plan</span>
             <br />
-            <span>Your team decides.</span>
+            <span className="mm-human-decision">Your team decides</span>
           </h2>
           <p>
             Start with a brief. Review the proposed tasks and dependencies.
@@ -57,13 +57,6 @@ export function Planning() {
                 “Plan an onboarding launch with an authentication API, frontend
                 integration, QA, and a release.”
               </p>
-              <div className="mm-brief-foot">
-                <FileTextIcon aria-hidden="true" />
-                <span>
-                  One brief.
-                  <br />A connected starting point.
-                </span>
-              </div>
             </div>
             <div className="mm-plan-proposal">
               <div className="mm-proposal-title">
@@ -78,9 +71,7 @@ export function Planning() {
                 {previewTasks.map((task, i) => (
                   <li key={task.id}>
                     <div>
-                      <span className="mm-proposal-index">
-                        {String(i + 1).padStart(2, "0")}
-                      </span>
+                      <span className="mm-proposal-index">{i + 1}</span>
                       <strong>{task.title}</strong>
                       <span className="mm-task-priority">{task.priority}</span>
                     </div>
@@ -111,23 +102,22 @@ export function Planning() {
         </figure>
         <ol className="mm-plan-steps" aria-label="Planning workflow">
           <li>
-            <span>01</span> Write a brief
+            <span>1</span> Write a brief
           </li>
           <li>
             <ArrowRightIcon aria-hidden="true" />
-            <span>02</span> Review the proposal
+            <span>2</span> Review the proposal
           </li>
           <li>
             <ArrowRightIcon aria-hidden="true" />
-            <span>03</span> Approve or reject
+            <span>3</span> Approve or reject
           </li>
         </ol>
       </div>
       <div className="mm-container mm-plan-principle">
-        <LockSimpleIcon aria-hidden="true" />
         <p>
-          AI proposes the structure. An authorized person makes the call.
-          Approved work is applied together, with a record of the decision.
+          Approval applies the project, tasks and dependencies together and
+          records the decision.
         </p>
         <a className="mm-text-link" href="/signup">
           Start your first plan <ArrowRightIcon aria-hidden="true" />
@@ -148,9 +138,9 @@ export function Dependencies() {
       <div className="mm-container">
         <div className="mm-section-head">
           <h2 id="risks-heading">
-            See how one task
+            Trace a delayed task
             <br />
-            <span>can hold up the rest.</span>
+            <span>to the work it holds up</span>
           </h2>
           <p>
             A late prerequisite reaches beyond its own due date. Trace the path
@@ -225,27 +215,27 @@ export function Dependencies() {
             <strong>
               Backend API
               <br />
-              is overdue.
+              is overdue
             </strong>
             <p>Due Nov 14. Still in progress at the Nov 15 snapshot.</p>
             <div className="mm-affected">
               <span className="mm-meta">Affected work</span>
               <div>
-                <span>01</span>
+                <span>1</span>
                 <p>
                   <b>Frontend Integration</b>
                   <small>Direct dependency</small>
                 </p>
               </div>
               <div>
-                <span>02</span>
+                <span>2</span>
                 <p>
                   <b>QA</b>
                   <small>Through frontend integration</small>
                 </p>
               </div>
               <div>
-                <span>03</span>
+                <span>3</span>
                 <p>
                   <b>Launch</b>
                   <small>Through QA</small>
@@ -262,9 +252,8 @@ export function Dependencies() {
           </figcaption>
         </figure>
         <div className="mm-risk-explainer">
-          <GitBranchIcon aria-hidden="true" />
           <p>
-            Task status. Due dates. Explicit dependencies.
+            Risk follows the task graph
             <br />
             <span>
               The graph establishes the risk. AI can explain the evidence.
@@ -289,7 +278,7 @@ export function Knowledge() {
           <h2 id="knowledge-heading">
             Answers grounded
             <br />
-            <span>in your team’s documents.</span>
+            <span>in your team’s documents</span>
           </h2>
           <p>
             Your workspace documents hold the context. Find the relevant passage
@@ -319,7 +308,6 @@ export function Knowledge() {
                 <blockquote>{knowledgeExcerpt}</blockquote>
                 <a className="mm-citation" href="#sample-source">
                   <span>[1]</span>
-                  <FileTextIcon aria-hidden="true" />
                   <span>Launch brief · Release criteria</span>
                   <ArrowUpRightIcon aria-hidden="true" />
                 </a>
@@ -384,7 +372,7 @@ export function Knowledge() {
           <div>
             <FileTextIcon aria-hidden="true" />
             <h3>Your documents</h3>
-            <p>Write and maintain the context your team actually uses.</p>
+            <p>Write and maintain the context your team uses.</p>
           </div>
           <div>
             <ListChecksIcon aria-hidden="true" />
@@ -420,7 +408,7 @@ export function TeamExecution() {
           <h2 id="team-heading">
             Keep your team
             <br />
-            <span>on the same project.</span>
+            <span>on the same project</span>
           </h2>
           <p>
             Work together in the same project. Give each task an owner, keep the

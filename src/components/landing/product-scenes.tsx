@@ -18,9 +18,8 @@ import { previewTasks } from "./fixtures";
 export function DemoStamp({ proposal = false }: { proposal?: boolean }) {
   return (
     <p className="mm-demo-label">
-      Synthetic {proposal ? "proposal" : "product"} demo{" "}
-      <span aria-hidden="true">·</span> Onboarding launch{" "}
-      <span aria-hidden="true">·</span> Nov 15
+      Synthetic {proposal ? "proposal" : "project"}{" "}
+      <span aria-hidden="true">·</span> Snapshot Nov 15
     </p>
   );
 }
@@ -89,37 +88,48 @@ export function ProjectWindow({ compact = false }: { compact?: boolean }) {
           <span>Risks</span>
         </div>
         {compact ? (
-          <div className="mm-mini-board">
-            <div>
-              <span className="mm-board-label">
-                <CircleHalfIcon aria-hidden="true" /> In progress <span>1</span>
-              </span>
-              <div className="mm-board-task">
-                <span className="mm-meta">ONB-01</span>
-                <strong>Backend API</strong>
-                <p>Authentication and session validation.</p>
-                <span className="mm-board-task-bottom">
-                  <span className="mm-warning">Nov 14</span>
-                  <span className="mm-avatar">RK</span>
+          <>
+            <div
+              className="mm-mini-board"
+              aria-label="Two selected tasks from the four-task project"
+            >
+              <div>
+                <span className="mm-board-label">
+                  <CircleHalfIcon aria-hidden="true" /> In progress{" "}
+                  <span>1</span>
                 </span>
-              </div>
-            </div>
-            <div>
-              <span className="mm-board-label">
-                <CircleIcon aria-hidden="true" /> To do <span>3</span>
-              </span>
-              {previewTasks.slice(1).map((task) => (
-                <div className="mm-board-task" key={task.id}>
-                  <span className="mm-meta">{task.id}</span>
-                  <strong>{task.title}</strong>
+                <div className="mm-board-task">
+                  <span className="mm-meta">ONB-01</span>
+                  <strong>Backend API</strong>
                   <span className="mm-board-task-bottom">
-                    <span>{task.date}</span>
-                    <span className="mm-avatar">{task.assignee}</span>
+                    <span className="mm-warning">Nov 14</span>
+                    <span className="mm-avatar">RK</span>
                   </span>
                 </div>
-              ))}
+              </div>
+              <div>
+                <span className="mm-board-label">
+                  <CircleIcon aria-hidden="true" /> To do <span>3</span>
+                </span>
+                {previewTasks.slice(1, 2).map((task) => (
+                  <div className="mm-board-task" key={task.id}>
+                    <span className="mm-meta">{task.id}</span>
+                    <strong>{task.title}</strong>
+                    <span className="mm-board-task-bottom">
+                      <span>{task.date}</span>
+                      <span className="mm-avatar">{task.assignee}</span>
+                    </span>
+                  </div>
+                ))}
+              </div>
             </div>
-          </div>
+            <div className="mm-preview-relationship">
+              <GitBranchIcon aria-hidden="true" />
+              <p>
+                <strong>Frontend Integration</strong> is waiting for Backend API
+              </p>
+            </div>
+          </>
         ) : (
           <div className="mm-app-work">
             <div className="mm-app-task-list">
@@ -201,7 +211,7 @@ export function ProjectWindow({ compact = false }: { compact?: boolean }) {
           <span>
             <CheckCircleIcon aria-hidden="true" />{" "}
             {compact
-              ? "4 tasks · 3 dependencies"
+              ? "2 of 4 tasks shown"
               : "Shared project · 4 tasks · 3 dependency edges"}
           </span>
           <span>Synthetic demo</span>

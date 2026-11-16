@@ -5,7 +5,6 @@ import {
   CircleIcon,
   FileTextIcon,
   GitBranchIcon,
-  ListChecksIcon,
 } from "@phosphor-icons/react/ssr";
 import { previewTasks } from "./fixtures";
 import { DemoStamp, ProjectWindow } from "./product-scenes";
@@ -23,12 +22,11 @@ export function ProductPreview() {
           <h2 id="product-heading">
             Keep the plan
             <br />
-            <span>connected to the work.</span>
+            <span>connected to the work</span>
           </h2>
           <p>
-            A brief becomes a proposal. A decision becomes shared work. Keep the
-            tasks, dependencies and knowledge connected to the project they
-            belong to.
+            Projects, tasks and source documents in one workspace. Propose a
+            plan, review it, then work through its dependencies together.
           </p>
         </div>
         <DemoStamp />
@@ -39,9 +37,9 @@ export function ProductPreview() {
             </div>
             <figcaption>
               <a href="#team-work">
-                A shared project <ArrowUpRightIcon aria-hidden="true" />
+                Project board <ArrowUpRightIcon aria-hidden="true" />
               </a>
-              <p>One view of the work your team is moving forward.</p>
+              <p>The task at hand and the work that follows</p>
             </figcaption>
           </figure>
           <figure className="mm-showcase-item mm-task-tile">
@@ -49,7 +47,6 @@ export function ProductPreview() {
               <div className="mm-task-fragment mm-ui">
                 <span className="mm-meta">ONB-01</span>
                 <strong>Backend API</strong>
-                <p>Connect authentication and session validation.</p>
                 <dl>
                   <div>
                     <dt>Status</dt>
@@ -80,9 +77,9 @@ export function ProductPreview() {
             </div>
             <figcaption>
               <a href="#team-work">
-                Work, with context <ArrowUpRightIcon aria-hidden="true" />
+                Task details <ArrowUpRightIcon aria-hidden="true" />
               </a>
-              <p>Owners, status and the next step.</p>
+              <p>Owners, status and due dates</p>
             </figcaption>
           </figure>
           <figure className="mm-showcase-item mm-proposal-tile">
@@ -101,18 +98,13 @@ export function ProductPreview() {
                     </li>
                   ))}
                 </ol>
-                <p>
-                  Proposed work.
-                  <br />
-                  Your decision.
-                </p>
               </div>
             </div>
             <figcaption>
               <a href="#how-it-works">
-                A considered plan <ArrowUpRightIcon aria-hidden="true" />
+                Plan proposal <ArrowUpRightIcon aria-hidden="true" />
               </a>
-              <p>AI proposes. A human approves.</p>
+              <p>Review before any task is created</p>
             </figcaption>
           </figure>
           <figure className="mm-showcase-item mm-knowledge-tile">
@@ -121,27 +113,26 @@ export function ProductPreview() {
                 <FileTextIcon size={20} aria-hidden="true" />
                 <strong>Launch brief</strong>
                 <span className="mm-meta">Release criteria</span>
-                <p>
-                  Authentication API, frontend integration, and end-to-end QA.
-                </p>
+                <ul className="mm-fragment-criteria">
+                  <li>Authentication API</li>
+                  <li>Frontend integration</li>
+                  <li>End-to-end QA</li>
+                </ul>
                 <div className="mm-fragment-source">
-                  <span>[1]</span> A source behind
-                  <br />
-                  every answer.
+                  <span>[1]</span> Release criteria
                 </div>
               </div>
             </div>
             <figcaption>
               <a href="#knowledge">
-                Knowledge, grounded <ArrowUpRightIcon aria-hidden="true" />
+                Workspace documents <ArrowUpRightIcon aria-hidden="true" />
               </a>
-              <p>Answers linked to your documents.</p>
+              <p>Read the passage behind the answer</p>
             </figcaption>
           </figure>
         </div>
         <a className="mm-text-link mm-product-next" href="#how-it-works">
-          <ListChecksIcon aria-hidden="true" /> See how a brief becomes a plan{" "}
-          <ArrowRightIcon aria-hidden="true" />
+          See how a brief becomes a plan <ArrowRightIcon aria-hidden="true" />
         </a>
       </div>
     </section>

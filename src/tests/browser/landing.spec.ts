@@ -48,12 +48,12 @@ for (const viewport of viewports) {
       page.getByText("No tasks created until an owner or admin approves."),
     ).toBeVisible();
     await expect(page.locator("#product .mm-demo-label")).toContainText(
-      "Synthetic product demo",
+      "Synthetic project",
     );
     await expect(page.locator(".mm-plan-steps li")).toHaveText([
-      "01 Write a brief",
-      "02 Review the proposal",
-      "03 Approve or reject",
+      "1 Write a brief",
+      "2 Review the proposal",
+      "3 Approve or reject",
     ]);
     await expect(
       page.locator(
@@ -61,7 +61,7 @@ for (const viewport of viewports) {
       ),
     ).toHaveCount(0);
     await expect(page.locator("#planning-heading")).toHaveText(
-      "AI drafts the plan.Your team decides.",
+      "AI drafts the planYour team decides",
     );
     const footer = page.getByRole("contentinfo");
     await expect(footer.locator(".brand")).toHaveText("AI Work OS");

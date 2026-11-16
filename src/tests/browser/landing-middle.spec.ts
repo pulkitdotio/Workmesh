@@ -31,15 +31,74 @@ for (const width of [1440, 1280, 768, 390, 360, 320, 720]) {
     await expect(page.locator(".mm-app-compact .mm-view-current")).toHaveText(
       "Board",
     );
+    const preview = page.locator(".mm-app-compact");
+    await expect(preview.locator(".mm-board-task > strong")).toHaveText([
+      "Backend API",
+      "Frontend Integration",
+    ]);
+    await expect(preview.locator(".mm-app-bottom")).toContainText(
+      "2 of 4 tasks shown",
+    );
+    await expect(preview.locator(".mm-preview-relationship")).toHaveText(
+      "Frontend Integration is waiting for Backend API",
+    );
+    // A deliberately partial preview must show its selected tasks in full.
+    // The earlier composition silently clipped QA and Launch inside its frame.
+    const clipped = await preview.evaluate((window) => {
+      const frame = window.closest(".mm-tile-art")!.getBoundingClientRect();
+      return Array.from(
+        window.querySelectorAll(
+          ".mm-board-task, .mm-board-task > strong, .mm-preview-relationship, .mm-app-bottom",
+        ),
+      )
+        .filter((element) => {
+          const box = element.getBoundingClientRect();
+          return (
+            box.top < frame.top - 1 ||
+            box.bottom > frame.bottom + 1 ||
+            box.left < frame.left - 1 ||
+            box.right > frame.right + 1
+          );
+        })
+        .map((element) => element.textContent);
+    });
+    expect(clipped).toEqual([]);
+    const clippedDetails = await page
+      .locator(".mm-showcase .mm-tile-art")
+      .evaluateAll((frames) =>
+        frames.flatMap((frame) => {
+          const bounds = frame.getBoundingClientRect();
+          if (!bounds.width || !bounds.height) return [];
+          return Array.from(
+            frame.querySelectorAll(
+              ".mm-task-fragment, .mm-proposal-fragment, .mm-document-fragment",
+            ),
+          )
+            .filter((fragment) => {
+              const box = fragment.getBoundingClientRect();
+              return (
+                box.top < bounds.top - 1 ||
+                box.bottom > bounds.bottom + 1 ||
+                box.left < bounds.left - 1 ||
+                box.right > bounds.right + 1
+              );
+            })
+            .map((fragment) => fragment.className);
+        }),
+      );
+    expect(clippedDetails).toEqual([]);
     await expect(
       page.locator(".mm-workspace-stage .mm-view-current"),
     ).toHaveText("Tasks");
+    await expect(
+      page.locator(".mm-workspace-stage tbody td:first-child strong"),
+    ).toHaveText(["Backend API", "Frontend Integration", "QA", "Launch"]);
     await expect(page.locator(".mm-ending a").first()).toHaveAttribute(
       "href",
       "/signup",
     );
     await expect(page.locator(".mm-plan-window .mm-demo-label")).toContainText(
-      "Synthetic proposal demo",
+      "Synthetic proposal",
     );
     await expect(page.locator(".mm-knowledge-stage")).not.toContainText(
       /predictive|autonomous|99.9%|trusted by/i,
@@ -77,7 +136,7 @@ for (const width of [1440, 1280, 768, 390, 360, 320, 720]) {
         () => document.documentElement.scrollWidth <= innerWidth,
       ),
     ).toBe(true);
-    const root = ".local/heroui-middle/after";
+    const root = ".local/unslop-middle/browser-checks";
     await mkdir(root, { recursive: true });
     for (const id of [
       "product",
@@ -108,6 +167,9 @@ test("marketing motion stays optional and every real action has immediate keyboa
     await expect(link).toHaveCSS("outline-style", "solid");
     await expect(link).toHaveCSS("transition-duration", "0s");
   }
+  const primary = page.locator(".mm-ending .mm-primary-link");
+  await primary.hover();
+  await expect(primary).toHaveCSS("transform", "none");
   const animations = await page
     .locator(".landing-dark")
     .evaluate((el) => el.getAnimations({ subtree: true }).length);
