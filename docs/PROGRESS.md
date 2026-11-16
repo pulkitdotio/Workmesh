@@ -1,5 +1,15 @@
 ﻿# Progress
 
+## 2026-11-17 — HeroUI marketing-middle rebuild PASS
+
+- Rebuilt five middle compositions: unequal product showcase, immersive human-reviewed Plan Studio, paired dependency display/evidence inspector, source-backed answer overlay and shared-workspace landscape. Only `app/page.tsx` middle composition, scoped landing components/CSS, related browser tests and documentation changed. Full inventory and evidence: [verification](HEROUI_MIDDLE_VERIFICATION.md); measured reference/source provenance: [audit](HEROUI_MIDDLE_REFERENCE_AUDIT.md).
+- Studied live HeroUI and the existing live/local project in real Chromium at desktop/tablet/mobile sizes. Inspected public `v3` component/theme source and Apache-2.0 license; independently reconstructed the separate marketing compositions. No HeroUI source, branding, media, testimonials or metrics were copied. No dependency or global styling system added.
+- Original header, hero/headline, global styles/fonts, mountain art, footer/transition/CSS, seascape art and behavior retain their source hashes. Original/current region comparisons, hover/menu tests and exact footer geometry pass. Fractional footer-origin normalization and historical raster differences are documented; no historical golden was deleted or overwritten. An isolated Git-original control at `70b275dad4f0d1e34ed5e51ceb72298d2693edbf` proves the older golden mismatch predates this work.
+- Validation passed: `npm run lint`, `npm run typecheck`, final `npm run build`, 543 offline tests in 33 files, all 47 production landing browser tests with documented original-control overrides, and all 5 login-to-home CSS preservation tests. Nine viewport axe checks report zero violations; keyboard, reduced motion, 320px and 200% reflow equivalent pass. Impeccable detector `[]`; Taste copy checker 0 FAIL / 2 explained sequence-number WARN. Formatting and diff whitespace checks pass.
+- Source implementation commit: `af31778257559ee6d847b4c376852e8fe75731b8` (`feat(landing): rebuild middle sections from HeroUI compositions`). Local only. No push, deployment, infrastructure/auth/backend/database change, migration or live AI call. `.env.local` is ignored, untracked and untouched. Pre-existing `next.config.ts` and untracked pnpm files remain outside the commits.
+- Clean final page/section/reference comparison captures are retained in ignored `.local/heroui-middle/after/` and `comparisons/`; the ordinary local production preview is available at `http://127.0.0.1:3000`. Original control server stopped. Physical mobile devices and non-Chromium engines were not tested.
+- Scope complete; no implementation blocker. Next request: visual review of this middle rebuild, then targeted refinements or separately authorized publication. No further phase starts automatically.
+
 ## 2026-11-15 - real Gemini activation PASS
 
 - Existing Vercel Production now uses `gemini-3.5-flash-lite` generation and
