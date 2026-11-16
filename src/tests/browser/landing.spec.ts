@@ -35,6 +35,11 @@ for (const viewport of viewports) {
     });
     await page.goto("/");
     await page.evaluate(() => document.fonts.ready);
+    // Contrast must be measured after the preserved hero's opacity entrance.
+    await expect(page.locator("#hero-heading")).toHaveAttribute(
+      "data-opening-complete",
+      "true",
+    );
     await expect(page.getByRole("heading", { level: 1 })).toHaveCount(1);
     await expect(page.getByRole("heading", { level: 1 })).toHaveText(
       "Turn ideas into execution with AI.",
@@ -42,16 +47,21 @@ for (const viewport of viewports) {
     await expect(
       page.getByText("No tasks created until an owner or admin approves."),
     ).toBeVisible();
-    await expect(page.getByText("Illustrative preview · Nov 15")).toBeVisible();
-    await expect(page.locator(".review-sequence li")).toHaveText([
-      "1Brief",
-      "2Proposal",
-      "3Review",
-      "4Approval",
+    await expect(page.locator("#product .mm-demo-label")).toContainText(
+      "Synthetic product demo",
+    );
+    await expect(page.locator(".mm-plan-steps li")).toHaveText([
+      "01 Write a brief",
+      "02 Review the proposal",
+      "03 Approve or reject",
     ]);
-    await expect(page.locator(".review-scene button")).toHaveCount(0);
+    await expect(
+      page.locator(
+        ".landing-dark button, .landing-dark input, .landing-dark textarea",
+      ),
+    ).toHaveCount(0);
     await expect(page.locator("#planning-heading")).toHaveText(
-      "A plan worth reviewing. A decision that stays yours.",
+      "AI drafts the plan.Your team decides.",
     );
     const footer = page.getByRole("contentinfo");
     await expect(footer.locator(".brand")).toHaveText("AI Work OS");
@@ -82,7 +92,7 @@ for (const viewport of viewports) {
       )
       .toBe(true);
     await page.evaluate(() => window.scrollTo({ top: 0, behavior: "instant" }));
-    await expect(page.locator(".dependency-path > li")).toHaveCount(4);
+    await expect(page.locator(".mm-dependency-path > li")).toHaveCount(4);
     await expect(page.locator(".landing-dark").first()).toHaveCSS(
       "background-color",
       "rgb(9, 9, 9)",
@@ -236,6 +246,10 @@ test("lower-page keyboard navigation reveals every focused link immediately", as
   for (const width of [1440, 390, 320]) {
     await page.setViewportSize({ width, height: 900 });
     await page.goto("/");
+    await expect(page.locator("#hero-heading")).toHaveAttribute(
+      "data-opening-complete",
+      "true",
+    );
     await page.locator(".hero-actions .button").last().focus();
     const links = page.locator(
       ".landing-dark a:visible, .seascape-footer a:visible",

@@ -1,148 +1,148 @@
 import {
   ArrowRightIcon,
-  CaretRightIcon,
+  ArrowUpRightIcon,
   CircleHalfIcon,
   CircleIcon,
   FileTextIcon,
-  FolderSimpleIcon,
+  GitBranchIcon,
   ListChecksIcon,
-  StackIcon,
 } from "@phosphor-icons/react/ssr";
 import { previewTasks } from "./fixtures";
+import { DemoStamp, ProjectWindow } from "./product-scenes";
 
 export function ProductPreview() {
   return (
     <section
-      className="product-reveal"
+      className="mm-section mm-product"
       id="product"
       aria-labelledby="product-heading"
       tabIndex={-1}
     >
-      <div className="landing-container">
-        <div className="product-lead">
+      <div className="mm-container">
+        <div className="mm-section-head">
           <h2 id="product-heading">
-            Your project,
+            Keep the plan
             <br />
-            in working order.
+            <span>connected to the work.</span>
           </h2>
           <p>
-            Keep the brief, the work, and what’s blocking it in one shared
-            workspace. Everyone can see the next move.
+            A brief becomes a proposal. A decision becomes shared work. Keep the
+            tasks, dependencies and knowledge connected to the project they
+            belong to.
           </p>
         </div>
-        <figure
-          className="work-scene"
-          aria-label="Illustrative preview: synthetic onboarding project, snapshot November 15"
-        >
-          <div className="scene-topline">
-            <span className="scene-breadcrumb">
-              Product team <CaretRightIcon size={14} aria-hidden="true" />{" "}
-              Projects
-            </span>
-            <span className="scene-disclosure">
-              Illustrative preview · Nov 15
-            </span>
-          </div>
-          <div className="work-layout">
-            <aside
-              className="work-sidebar"
-              aria-label="Example workspace context"
-            >
-              <span className="team-identity">
-                <span>P</span> Product team
-              </span>
-              <div className="workspace-entry selected">
-                <FolderSimpleIcon size={17} aria-hidden="true" /> Projects
-              </div>
-              <div className="workspace-entry">
-                <FileTextIcon size={17} aria-hidden="true" /> Knowledge
-              </div>
-              <div className="sidebar-project">
-                <span /> Onboarding launch
-              </div>
-              <div className="sidebar-foot">
-                <StackIcon size={16} aria-hidden="true" /> Team workspace
-              </div>
-            </aside>
-            <div className="work-main">
-              <div className="work-project-title">
-                <h3>Onboarding launch</h3>
-                <span className="scene-status">
-                  <CircleHalfIcon size={15} aria-hidden="true" /> Active
-                </span>
-              </div>
-              <p className="project-purpose">
-                From sign-in to a team’s first project.
-              </p>
-              <div className="work-view-label">
-                <ListChecksIcon size={17} aria-hidden="true" /> Tasks{" "}
-                <span>4 work items</span>
-              </div>
-              <table className="work-table">
-                <caption className="sr-only">
-                  Four synthetic tasks with current status, owner and due date
-                </caption>
-                <thead>
-                  <tr>
-                    <th scope="col">Task</th>
-                    <th scope="col">Status</th>
-                    <th scope="col">Owner</th>
-                    <th scope="col">Due date</th>
-                  </tr>
-                </thead>
-                <tbody>
-                  {previewTasks.map((task, index) => (
-                    <tr
-                      key={task.id}
-                      className={index === 0 ? "context-row" : undefined}
-                    >
-                      <td>
-                        <span className="work-task-id">{task.id}</span>
-                        {task.kind === "progress" ? (
-                          <CircleHalfIcon size={17} aria-hidden="true" />
-                        ) : (
-                          <CircleIcon size={17} aria-hidden="true" />
-                        )}
-                        <span>{task.title}</span>
-                      </td>
-                      <td>{task.status}</td>
-                      <td>
-                        <span className="task-owner">{task.assignee}</span>
-                      </td>
-                      <td className={index === 0 ? "overdue-date" : undefined}>
-                        {task.date}
-                        {index === 0 && (
-                          <span className="overdue-note">Overdue</span>
-                        )}
-                      </td>
-                    </tr>
-                  ))}
-                </tbody>
-              </table>
-              <div className="work-context">
-                <div>
-                  <span className="scene-label">Selected task · ONB-01</span>
-                  <h4>Backend API</h4>
-                  <p>Connect authentication and session validation.</p>
-                </div>
-                <div className="work-next">
-                  <span className="scene-label">Next dependency</span>
-                  <p>
-                    <ArrowRightIcon size={18} aria-hidden="true" /> Frontend
-                    Integration
-                  </p>
-                  <span>Waiting for Backend API to finish</span>
+        <DemoStamp />
+        <div className="mm-showcase">
+          <figure className="mm-showcase-item mm-project-tile">
+            <div className="mm-tile-art">
+              <ProjectWindow compact />
+            </div>
+            <figcaption>
+              <a href="#team-work">
+                A shared project <ArrowUpRightIcon aria-hidden="true" />
+              </a>
+              <p>One view of the work your team is moving forward.</p>
+            </figcaption>
+          </figure>
+          <figure className="mm-showcase-item mm-task-tile">
+            <div className="mm-tile-art">
+              <div className="mm-task-fragment mm-ui">
+                <span className="mm-meta">ONB-01</span>
+                <strong>Backend API</strong>
+                <p>Connect authentication and session validation.</p>
+                <dl>
+                  <div>
+                    <dt>Status</dt>
+                    <dd>
+                      <CircleHalfIcon aria-hidden="true" /> In progress
+                    </dd>
+                  </div>
+                  <div>
+                    <dt>Owner</dt>
+                    <dd>
+                      <span className="mm-avatar">RK</span>
+                    </dd>
+                  </div>
+                  <div>
+                    <dt>Due date</dt>
+                    <dd className="mm-warning">Nov 14 · Overdue</dd>
+                  </div>
+                </dl>
+                <div className="mm-fragment-after">
+                  <GitBranchIcon aria-hidden="true" />
+                  <span>
+                    Precedes
+                    <br />
+                    <b>Frontend Integration</b>
+                  </span>
                 </div>
               </div>
             </div>
-          </div>
-        </figure>
-        <div className="product-footline">
-          <p>A shared place for projects, tasks and team knowledge.</p>
-          <a href="#how-it-works">
-            Start with a plan <ArrowRightIcon size={17} aria-hidden="true" />
-          </a>
+            <figcaption>
+              <a href="#team-work">
+                Work, with context <ArrowUpRightIcon aria-hidden="true" />
+              </a>
+              <p>Owners, status and the next step.</p>
+            </figcaption>
+          </figure>
+          <figure className="mm-showcase-item mm-proposal-tile">
+            <div className="mm-tile-art">
+              <div className="mm-proposal-fragment mm-ui">
+                <span className="mm-meta">Plan Studio</span>
+                <strong>Onboarding launch</strong>
+                <span className="mm-pending">
+                  <CircleIcon aria-hidden="true" /> Pending review
+                </span>
+                <ol>
+                  {previewTasks.map((task, i) => (
+                    <li key={task.id}>
+                      <span>{i + 1}</span>
+                      {task.title}
+                    </li>
+                  ))}
+                </ol>
+                <p>
+                  Proposed work.
+                  <br />
+                  Your decision.
+                </p>
+              </div>
+            </div>
+            <figcaption>
+              <a href="#how-it-works">
+                A considered plan <ArrowUpRightIcon aria-hidden="true" />
+              </a>
+              <p>AI proposes. A human approves.</p>
+            </figcaption>
+          </figure>
+          <figure className="mm-showcase-item mm-knowledge-tile">
+            <div className="mm-tile-art">
+              <div className="mm-document-fragment mm-ui">
+                <FileTextIcon size={20} aria-hidden="true" />
+                <strong>Launch brief</strong>
+                <span className="mm-meta">Release criteria</span>
+                <p>
+                  Authentication API, frontend integration, and end-to-end QA.
+                </p>
+                <div className="mm-fragment-source">
+                  <span>[1]</span> A source behind
+                  <br />
+                  every answer.
+                </div>
+              </div>
+            </div>
+            <figcaption>
+              <a href="#knowledge">
+                Knowledge, grounded <ArrowUpRightIcon aria-hidden="true" />
+              </a>
+              <p>Answers linked to your documents.</p>
+            </figcaption>
+          </figure>
         </div>
+        <a className="mm-text-link mm-product-next" href="#how-it-works">
+          <ListChecksIcon aria-hidden="true" /> See how a brief becomes a plan{" "}
+          <ArrowRightIcon aria-hidden="true" />
+        </a>
       </div>
     </section>
   );

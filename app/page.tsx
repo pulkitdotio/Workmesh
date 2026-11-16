@@ -5,6 +5,7 @@ import {
   Planning,
   Dependencies,
   Knowledge,
+  TeamExecution,
 } from "@/components/landing/features";
 import { FooterTransition, LandingFooter } from "@/components/landing/footer";
 import { DarkSurface } from "@/components/landing/dark-surface";
@@ -23,6 +24,7 @@ export default function Home() {
           <Planning />
           <Dependencies />
           <Knowledge />
+          <TeamExecution />
         </DarkSurface>
         <FooterTransition />
       </main>
