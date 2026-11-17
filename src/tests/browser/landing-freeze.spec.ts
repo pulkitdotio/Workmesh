@@ -27,15 +27,15 @@ test("original header, hero, footer, fonts and global sources retain their histo
       // The owner reopened only the fade's desktop/mobile height declarations.
       // Canonicalize those two values; every other footer byte stays protected.
       const css = source.toString("utf8");
-      expect(css).toContain("height: clamp(208px, 15vw, 252px);");
-      expect(css).toContain("height: 148px;");
+      expect(css).toContain("height: clamp(312px, 22.5vw, 378px);");
+      expect(css).toContain("height: 222px;");
       source = Buffer.from(
         css
           .replace(
-            "height: clamp(208px, 15vw, 252px);",
+            "height: clamp(312px, 22.5vw, 378px);",
             "height: clamp(180px, 13vw, 220px);",
           )
-          .replace("height: 148px;", "height: 128px;"),
+          .replace("height: 222px;", "height: 128px;"),
       );
     }
     expect(createHash("sha256").update(source).digest("hex"), file).toBe(
@@ -146,7 +146,7 @@ for (const [width, height] of [
       const old = await locator.getAttribute("style");
       if (region === "transition") {
         const expectedHeight =
-          width > 700 ? Math.min(252, Math.max(208, width * 0.15)) : 148;
+          width > 700 ? Math.min(378, Math.max(312, width * 0.225)) : 222;
         expect((await locator.boundingBox())!.height).toBeCloseTo(
           expectedHeight,
           1,

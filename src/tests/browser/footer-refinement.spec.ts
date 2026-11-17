@@ -85,7 +85,7 @@ test("balanced footer keeps the complete sailboat and usable links at required w
     expect(geometry.height).toBeGreaterThanOrEqual(width > 700 ? 580 : 610);
     expect(geometry.height).toBeLessThanOrEqual(width > 700 ? 620 : 650);
     expect(geometry.transition).toBeCloseTo(
-      width > 700 ? Math.min(252, Math.max(208, width * 0.15)) : 148,
+      width > 700 ? Math.min(378, Math.max(312, width * 0.225)) : 222,
       1,
     );
     expect(geometry.boat.left).toBeGreaterThanOrEqual(0);

@@ -1,6 +1,6 @@
 /* The footer returns to the hero's neutral paper white. All type stays local. */
 .footer-transition {
-  height: clamp(208px, 15vw, 252px);
+  height: clamp(312px, 22.5vw, 378px);
   background: linear-gradient(
     to bottom,
     #090909 0%,
@@ -242,7 +242,7 @@ html:has(.seascape-footer :focus-visible) {
     max-width: 620px;
   }
   .footer-transition {
-    height: 148px;
+    height: 222px;
   }
   .seascape-footer .brand {
     gap: 10px;
