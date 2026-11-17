@@ -1,5 +1,12 @@
 ﻿# Progress
 
+## 2026-11-17 — Footer fade extended further
+
+- Increased the existing fade height another 50%: desktop `clamp(312px,22.5vw,378px)`, phone 222px. Actual heights at 1440/768/390 are 324/312/222px. Colors/stops, headline and surrounding measured styles remain unchanged; only two shipping CSS declarations changed.
+- Files: `src/components/landing/footer.css`; existing height expectations in `src/tests/browser/landing-freeze.spec.ts` and `footer-refinement.spec.ts`; this progress record. Original source/pixel guards still protect every other footer detail and normalize only the explicitly authorized fade height.
+- Lint, typecheck, build, formatting/diff checks and all 11 focused footer/preservation browser tests pass. Three-width captures/measurements are retained in ignored `.local/landing-small-edits/more/`. No migration, backend/auth/secret/infrastructure change or paid/live-AI call; owner config/pnpm edits excluded.
+- Implementation commit `2dd2b08164a0840f3b0e641a760a8934be3c96f1`, local only; no push or deployment. Preview at `http://127.0.0.1:3000`. Next scope: visual review; no further changes started automatically.
+
 ## 2026-11-17 — Small headline and footer-fade adjustments verified
 
 - Removed the visible “Onboarding launch · Synthetic project · Nov 15 snapshot” line and its unused component/styles. Reduced only the opening headline's font size: desktop 48→44px, phone 36→34px, narrow 32→30px. Existing header/stage/team/footer margins, padding and gaps are unchanged, verified from computed styles at 1440/768/390px. Removing the requested text naturally removes its line box; no replacement spacer was added.
