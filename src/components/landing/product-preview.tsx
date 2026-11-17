@@ -1,12 +1,4 @@
-import {
-  ArrowRightIcon,
-  ArrowUpRightIcon,
-  CircleHalfIcon,
-  CircleIcon,
-  FileTextIcon,
-  GitBranchIcon,
-} from "@phosphor-icons/react/ssr";
-import { previewTasks } from "./fixtures";
+import { ArrowUpRightIcon } from "@phosphor-icons/react/ssr";
 import { DemoStamp, ProjectWindow } from "./product-scenes";
 
 export function ProductPreview() {
@@ -18,122 +10,27 @@ export function ProductPreview() {
       tabIndex={-1}
     >
       <div className="mm-container">
-        <div className="mm-section-head">
-          <h2 id="product-heading">
-            Keep the plan
-            <br />
-            <span>connected to the work</span>
-          </h2>
-          <p>
-            Projects, tasks and source documents in one workspace. Propose a
-            plan, review it, then work through its dependencies together.
-          </p>
+        <header className="mm-product-heading">
+          <h2 id="product-heading">Your project after approval</h2>
+          <DemoStamp />
+        </header>
+        <div className="mm-product-stage">
+          <ProjectWindow />
         </div>
-        <DemoStamp />
-        <div className="mm-showcase">
-          <figure className="mm-showcase-item mm-project-tile">
-            <div className="mm-tile-art">
-              <ProjectWindow compact />
-            </div>
-            <figcaption>
-              <a href="#team-work">
-                Project board <ArrowUpRightIcon aria-hidden="true" />
-              </a>
-              <p>The task at hand and the work that follows</p>
-            </figcaption>
-          </figure>
-          <figure className="mm-showcase-item mm-task-tile">
-            <div className="mm-tile-art">
-              <div className="mm-task-fragment mm-ui">
-                <span className="mm-meta">ONB-01</span>
-                <strong>Backend API</strong>
-                <dl>
-                  <div>
-                    <dt>Status</dt>
-                    <dd>
-                      <CircleHalfIcon aria-hidden="true" /> In progress
-                    </dd>
-                  </div>
-                  <div>
-                    <dt>Owner</dt>
-                    <dd>
-                      <span className="mm-avatar">RK</span>
-                    </dd>
-                  </div>
-                  <div>
-                    <dt>Due date</dt>
-                    <dd className="mm-warning">Nov 14 · Overdue</dd>
-                  </div>
-                </dl>
-                <div className="mm-fragment-after">
-                  <GitBranchIcon aria-hidden="true" />
-                  <span>
-                    Precedes
-                    <br />
-                    <b>Frontend Integration</b>
-                  </span>
-                </div>
-              </div>
-            </div>
-            <figcaption>
-              <a href="#team-work">
-                Task details <ArrowUpRightIcon aria-hidden="true" />
-              </a>
-              <p>Owners, status and due dates</p>
-            </figcaption>
-          </figure>
-          <figure className="mm-showcase-item mm-proposal-tile">
-            <div className="mm-tile-art">
-              <div className="mm-proposal-fragment mm-ui">
-                <span className="mm-meta">Plan Studio</span>
-                <strong>Onboarding launch</strong>
-                <span className="mm-pending">
-                  <CircleIcon aria-hidden="true" /> Pending review
-                </span>
-                <ol>
-                  {previewTasks.map((task, i) => (
-                    <li key={task.id}>
-                      <span>{i + 1}</span>
-                      {task.title}
-                    </li>
-                  ))}
-                </ol>
-              </div>
-            </div>
-            <figcaption>
-              <a href="#how-it-works">
-                Plan proposal <ArrowUpRightIcon aria-hidden="true" />
-              </a>
-              <p>Review before any task is created</p>
-            </figcaption>
-          </figure>
-          <figure className="mm-showcase-item mm-knowledge-tile">
-            <div className="mm-tile-art">
-              <div className="mm-document-fragment mm-ui">
-                <FileTextIcon size={20} aria-hidden="true" />
-                <strong>Launch brief</strong>
-                <span className="mm-meta">Release criteria</span>
-                <ul className="mm-fragment-criteria">
-                  <li>Authentication API</li>
-                  <li>Frontend integration</li>
-                  <li>End-to-end QA</li>
-                </ul>
-                <div className="mm-fragment-source">
-                  <span>[1]</span> Release criteria
-                </div>
-              </div>
-            </div>
-            <figcaption>
-              <a href="#knowledge">
-                Workspace documents <ArrowUpRightIcon aria-hidden="true" />
-              </a>
-              <p>Read the passage behind the answer</p>
-            </figcaption>
-          </figure>
-        </div>
-        <a className="mm-text-link mm-product-next" href="#how-it-works">
-          See how a brief becomes a plan <ArrowRightIcon aria-hidden="true" />
-        </a>
+        <nav
+          className="mm-product-links"
+          aria-label="Explore the product examples"
+        >
+          <a href="#how-it-works">
+            Review a proposal <ArrowUpRightIcon aria-hidden="true" />
+          </a>
+          <a href="#features">
+            Trace dependencies <ArrowUpRightIcon aria-hidden="true" />
+          </a>
+          <a href="#knowledge">
+            Read a source passage <ArrowUpRightIcon aria-hidden="true" />
+          </a>
+        </nav>
       </div>
     </section>
   );

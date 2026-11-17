@@ -61,7 +61,7 @@ for (const viewport of viewports) {
       ),
     ).toHaveCount(0);
     await expect(page.locator("#planning-heading")).toHaveText(
-      "AI drafts the planYour team decides",
+      "Review the proposed work",
     );
     const footer = page.getByRole("contentinfo");
     await expect(footer.locator(".brand")).toHaveText("AI Work OS");
