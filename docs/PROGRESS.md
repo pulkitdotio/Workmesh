@@ -1,5 +1,12 @@
 ﻿# Progress
 
+## 2026-11-17 — Publish all accumulated changes
+
+- Owner explicitly requested pushing all changes to GitHub. The ten existing landing/refinement commits through `6e95ada` are ready for publication on `origin/main`; fetch confirms no remote divergence.
+- Included the pending `pnpm-lock.yaml` and completed `pnpm-workspace.yaml`: allow esbuild's binary setup, skip protobufjs's optional version-warning script, and mirror the existing npm dependency overrides. Direct dependency versions are unchanged. Restored the final newline in `next.config.ts`, leaving it identical to the committed file. Vercel continues to use its existing `npm ci` install command.
+- Validation: pnpm 12.14.0 lock generation in an isolated ignored directory; manifest/lock consistency and unchanged direct resolutions; offline frozen lockfile checks; Prettier and whitespace checks. Earlier landing lint/typecheck/build, 543 offline tests, 49 landing browser checks and five login-to-home preservation checks remain recorded below; the latest fade passed its 11 focused checks.
+- No migrations, live AI/database calls, paid services or manual deployment. Private environment files and generated local artifacts remain ignored and untracked. Final commit and verified remote push result are reported in the run response. Next scope: owner-directed review or refinement; no further implementation phase starts.
+
 ## 2026-11-17 — Footer fade extended further
 
 - Increased the existing fade height another 50%: desktop `clamp(312px,22.5vw,378px)`, phone 222px. Actual heights at 1440/768/390 are 324/312/222px. Colors/stops, headline and surrounding measured styles remain unchanged; only two shipping CSS declarations changed.
