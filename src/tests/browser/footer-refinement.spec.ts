@@ -73,16 +73,21 @@ test("balanced footer keeps the complete sailboat and usable links at required w
         overflow: document.documentElement.scrollWidth > innerWidth,
       };
     });
+    const originalFade =
+      width > 700 ? Math.min(220, Math.max(180, width * 0.13)) : 128;
+    // Only the owner-requested fade extension may enlarge the ending.
     expect(
-      geometry.total,
-      `${width}px ending fits one reference viewport`,
+      geometry.total - (geometry.transition - originalFade),
+      `${width}px footer geometry remains within its reference viewport`,
     ).toBeLessThanOrEqual(height);
     // The owner rejected both the earlier oversized and compressed endings.
     // Keep a bounded middle ground while preserving every boat/tap/overflow check.
     expect(geometry.height).toBeGreaterThanOrEqual(width > 700 ? 580 : 610);
     expect(geometry.height).toBeLessThanOrEqual(width > 700 ? 620 : 650);
-    expect(geometry.transition).toBeGreaterThanOrEqual(width > 700 ? 180 : 120);
-    expect(geometry.transition).toBeLessThanOrEqual(width > 700 ? 220 : 140);
+    expect(geometry.transition).toBeCloseTo(
+      width > 700 ? Math.min(252, Math.max(208, width * 0.15)) : 148,
+      1,
+    );
     expect(geometry.boat.left).toBeGreaterThanOrEqual(0);
     expect(geometry.boat.right).toBeLessThanOrEqual(width);
     expect(geometry.boat.top).toBeGreaterThanOrEqual(0);

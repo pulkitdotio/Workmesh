@@ -22,12 +22,25 @@ const redesigned = new Set([
 test("original header, hero, footer, fonts and global sources retain their historical hashes", async () => {
   for (const [file, digest] of Object.entries(historical)) {
     if (redesigned.has(file)) continue;
-    expect(
-      createHash("sha256")
-        .update(await readFile(file))
-        .digest("hex"),
-      file,
-    ).toBe(digest);
+    let source = await readFile(file);
+    if (file === "src/components/landing/footer.css") {
+      // The owner reopened only the fade's desktop/mobile height declarations.
+      // Canonicalize those two values; every other footer byte stays protected.
+      const css = source.toString("utf8");
+      expect(css).toContain("height: clamp(208px, 15vw, 252px);");
+      expect(css).toContain("height: 148px;");
+      source = Buffer.from(
+        css
+          .replace(
+            "height: clamp(208px, 15vw, 252px);",
+            "height: clamp(180px, 13vw, 220px);",
+          )
+          .replace("height: 148px;", "height: 128px;"),
+      );
+    }
+    expect(createHash("sha256").update(source).digest("hex"), file).toBe(
+      digest,
+    );
   }
   const composition = await readFile("app/page.tsx", "utf8");
   expect(composition).toMatch(
@@ -56,7 +69,7 @@ for (const [width, height] of [
   [360, 800],
   [320, 800],
 ] as const) {
-  test(`pre-redesign hero, footer and transition stay pixel-identical at ${width}px`, async ({
+  test(`hero/footer stay identical and fade only stretches at ${width}px`, async ({
     page,
   }) => {
     test.skip(
@@ -131,6 +144,22 @@ for (const [width, height] of [
       ["transition", page.locator(".footer-transition")],
     ] as const) {
       const old = await locator.getAttribute("style");
+      if (region === "transition") {
+        const expectedHeight =
+          width > 700 ? Math.min(252, Math.max(208, width * 0.15)) : 148;
+        expect((await locator.boundingBox())!.height).toBeCloseTo(
+          expectedHeight,
+          1,
+        );
+        // Compare the unchanged gradient colors/stops at the original height.
+        // The stretched shipping height is asserted independently above.
+        const originalHeight = originalGeometry.find(
+          (g) => g.width === width && g.region === region,
+        )!.geometry.height;
+        await locator.evaluate((el, height) => {
+          el.style.height = height + "px";
+        }, originalHeight);
+      }
       await locator.evaluate((el) => {
         el.style.position = "fixed";
         el.style.top = "0";

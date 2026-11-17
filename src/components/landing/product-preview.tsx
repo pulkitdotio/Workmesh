@@ -1,5 +1,5 @@
 import { ArrowUpRightIcon } from "@phosphor-icons/react/ssr";
-import { DemoStamp, ProjectWindow } from "./product-scenes";
+import { ProjectWindow } from "./product-scenes";
 
 export function ProductPreview() {
   return (
@@ -12,7 +12,6 @@ export function ProductPreview() {
       <div className="mm-container">
         <header className="mm-product-heading">
           <h2 id="product-heading">Your project after approval</h2>
-          <DemoStamp />
         </header>
         <div className="mm-product-stage">
           <ProjectWindow />

@@ -6,15 +6,6 @@ import {
 } from "@phosphor-icons/react/ssr";
 import { previewTasks } from "./fixtures";
 
-export function DemoStamp() {
-  return (
-    <p className="mm-demo-label">
-      Onboarding launch <span aria-hidden="true">·</span> Synthetic project{" "}
-      <span aria-hidden="true">·</span> Nov 15 snapshot
-    </p>
-  );
-}
-
 export function ProjectWindow() {
   return (
     <div className="mm-project-window mm-ui">

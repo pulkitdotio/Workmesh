@@ -30,10 +30,7 @@ for (const width of [1672, 1440, 1280, 1024, 768, 390, 360, 320, 720]) {
       "/signup",
     );
     await expect(page.locator(".mm-pending")).toHaveText("Pending review");
-    await expect(page.locator(".mm-demo-label")).toHaveCount(1);
-    await expect(page.locator(".mm-demo-label")).toContainText(
-      "Synthetic project",
-    );
+    await expect(page.locator(".mm-demo-label")).toHaveCount(0);
     await expect(page.locator(".mm-knowledge-stage")).not.toContainText(
       /predictive|autonomous|99.9%|trusted by/i,
     );

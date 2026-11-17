@@ -137,17 +137,9 @@ html:has(.landing-dark :focus-visible) {
 }
 .landing-dark #product-heading {
   max-width: 20ch;
-  font-size: 48px;
+  font-size: 44px;
   line-height: 1.08;
   letter-spacing: -0.025em;
-}
-.landing-dark .mm-demo-label {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 4px 8px;
-  margin-top: 24px;
-  color: var(--mm-muted);
-  font-size: 13px;
 }
 .landing-dark .mm-product-stage {
   padding: 32px;
@@ -966,11 +958,8 @@ html:has(.landing-dark :focus-visible) {
     padding-top: 64px;
   }
   .landing-dark #product-heading {
-    font-size: 36px;
+    font-size: 34px;
     max-width: 18ch;
-  }
-  .landing-dark .mm-demo-label {
-    margin-top: 20px;
   }
   .landing-dark .mm-product-stage {
     padding: 16px;
@@ -1226,7 +1215,7 @@ html:has(.landing-dark :focus-visible) {
     width: calc(100% - 32px);
   }
   .landing-dark #product-heading {
-    font-size: 32px;
+    font-size: 30px;
   }
   .landing-dark .mm-product-stage {
     padding: 12px;

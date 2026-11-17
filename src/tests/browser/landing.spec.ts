@@ -47,9 +47,7 @@ for (const viewport of viewports) {
     await expect(
       page.getByText("No tasks created until an owner or admin approves."),
     ).toBeVisible();
-    await expect(page.locator("#product .mm-demo-label")).toContainText(
-      "Synthetic project",
-    );
+    await expect(page.locator("#product .mm-demo-label")).toHaveCount(0);
     await expect(page.locator(".mm-plan-steps li")).toHaveText([
       "1 Write a brief",
       "2 Review the proposal",
