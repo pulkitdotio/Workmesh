@@ -1,5 +1,13 @@
 ﻿# Progress
 
+## 2026-11-17 — Small headline and footer-fade adjustments verified
+
+- Removed the visible “Onboarding launch · Synthetic project · Nov 15 snapshot” line and its unused component/styles. Reduced only the opening headline's font size: desktop 48→44px, phone 36→34px, narrow 32→30px. Existing header/stage/team/footer margins, padding and gaps are unchanged, verified from computed styles at 1440/768/390px. Removing the requested text naturally removes its line box; no replacement spacer was added.
+- The owner explicitly reopened the footer transition height. Stretched it about 15%: desktop `clamp(180px,13vw,220px)`→`clamp(208px,15vw,252px)`; phone 128→148px. Gradient colors/stops, footer content/art/typography and all hero/header sources remain unchanged. The original footer hash and pixel guards retain their historical baselines, canonicalizing only the two authorized height values and independently asserting the new shipping heights.
+- Changed `src/components/landing/product-preview.tsx`, `product-scenes.tsx`, `dark.css`, `footer.css`; updated directly affected assertions in `landing.spec.ts`, `landing-middle.spec.ts`, `landing-freeze.spec.ts` and `footer-refinement.spec.ts`. Before/after captures and spacing measurements: ignored `.local/landing-small-edits/`.
+- Validation: lint, typecheck, production build, all 49 landing browser/accessibility/preservation checks, formatting and diff whitespace checks pass. No broad backend/unit/live-service tests were needed for these static presentation edits. No migration, backend/auth/infrastructure change, paid/AI call, secret-file access, push or deployment. Private env remains ignored/untracked; owner's next.config/pnpm files remain excluded.
+- Implementation commit: `b0fd345e6ebdbcda6d6cfc8ebe2172ba5da468a8` (`style(landing): adjust product heading and lengthen footer fade`), local only. Preview retained at `http://127.0.0.1:3000`. Requested edits complete; next scope is visual review, with no automatic further phase.
+
 ## 2026-11-17 — Landing composition refinement verified
 
 - Rebuilt Dependencies and Knowledge as genuine shared interfaces: in-flow graph/inspector panes, 62/38 document/answer panes, common boundaries and content-driven responsive stacks. Removed all five requested explanatory paragraphs, forced marketing H2 breaks, narrow opening fragments, duplicated closing workspace and redundant overdue band. The ending now demonstrates assigned-task discussion, followed by a purposeful invitation.
