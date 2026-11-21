@@ -1,4 +1,4 @@
-# AI Work OS — Authenticated UI Polish Brief
+# Workmesh — Authenticated UI Polish Brief
 
 **Status:** Owner-approved application, targeted refinement requested after Phase 9B.  
 **Scope:** Authenticated application routes (`/login`, `/signup`, `/check-email`, `/auth/callback`, and `/app/**`).  

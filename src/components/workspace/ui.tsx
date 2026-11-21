@@ -25,7 +25,7 @@ import { label } from "@/frontend/hooks";
 
 export function AppBrand({ href = "/app" }: { href?: string }) {
   return (
-    <Link href={href} className="aw-brand" aria-label="AI Work OS home">
+    <Link href={href} className="aw-brand" aria-label="Workmesh home">
       <Brand inverse />
     </Link>
   );

@@ -1,4 +1,4 @@
-# Backend-First Phased Implementation Plan — AI Work OS
+# Backend-First Phased Implementation Plan — Workmesh
 
 **Working mode:** The project owner will send **one phase-specific prompt at a time** to Codex in VS Code. Codex must finish that requested phase, verify it, write `docs/PROGRESS.md`, commit + push meaningful units to `pulkitdotio/AI-Work-OS`, and **stop**. Never assume the next phase is authorized.
 

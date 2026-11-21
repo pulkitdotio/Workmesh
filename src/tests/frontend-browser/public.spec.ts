@@ -20,6 +20,10 @@ for (const width of [1440, 390, 320]) {
       expect((await action.boundingBox())!.height).toBeGreaterThanOrEqual(44);
     }
     await signup.click();
+    await expect(page).toHaveTitle("Create account — Workmesh");
+    await expect(page.getByRole("link", { name: "Workmesh home" })).toHaveText(
+      "Workmesh",
+    );
     await expect(
       page.getByRole("heading", { name: "Create your account", exact: true }),
     ).toBeVisible();
@@ -29,11 +33,13 @@ for (const width of [1440, 390, 320]) {
       .getByRole("link", { name: "Log in", exact: true })
       .click();
     await expect(page).toHaveURL(/\/login$/);
+    await expect(page).toHaveTitle("Sign in — Workmesh");
+    await expect(page.getByText("New to Workmesh?")).toBeVisible();
     await expect(
-      page.getByRole("heading", { name: "Sign in to AI Work OS" }),
+      page.getByRole("heading", { name: "Sign in to Workmesh" }),
     ).toBeVisible();
     await expect(
-      page.getByRole("heading", { name: "Sign in to AI Work OS" }),
+      page.getByRole("heading", { name: "Sign in to Workmesh" }),
     ).toHaveCSS("font-size", "20px");
     expect(
       (await page
@@ -117,7 +123,7 @@ test("protected destinations cannot redirect outside the app", async ({
   await expect(page).toHaveURL(/\/login\?next=/);
   await page.goto("/login?next=https://foreign.invalid");
   await expect(
-    page.getByRole("heading", { name: "Sign in to AI Work OS" }),
+    page.getByRole("heading", { name: "Sign in to Workmesh" }),
   ).toBeVisible();
   await expect(
     page.getByRole("button", { name: "Sign in", exact: true }),

@@ -1,4 +1,4 @@
-# AI Work OS — Landing Page Redesign Brief
+# Workmesh — Landing Page Redesign Brief
 
 **Status:** Owner-authored visual direction for Phase 9A-R (landing-page redesign).  
 **Scope:** The public landing page **below the existing hero only**.  
@@ -39,7 +39,7 @@ If references conflict, preserve the nonnegotiable brief and document one intent
 
 ## 4. Product truth and audience
 
-**Product:** AI Work OS, an AI-assisted operating system for small product/engineering teams.
+**Product:** Workmesh, an AI-assisted operating system for small product/engineering teams.
 
 **Audience:** Technical founders, software builders, startup teams, engineering/product leads, and portfolio reviewers who want to understand a complex capability quickly.
 

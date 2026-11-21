@@ -6,6 +6,7 @@ import path from "node:path";
 import {
   pixelDifference,
   freezeHeadlineForScreenshot,
+  restoreHistoricalLandingWordmark,
 } from "../frontend-browser/pixels";
 
 // Approved at b8fb460, except the owner's 2026-11-10 auth CTA replacement.
@@ -20,13 +21,13 @@ const frozenFiles: Record<string, string> = {
   "app/globals.css":
     "a19cc39ae0f9fd631eb83a606c50931bff51583915a66d01a0b6f31e60ae5d13",
   "app/layout.tsx":
-    "35d23bcf9f2a53e9a14d779472f92301410264be0910ade896ca146a2257c6d5",
+    "4488842b76d08038e4a83bc0d4c39a08a3b37f540da6f15e933362e63105a3c5",
   "src/components/landing/hero.tsx":
     "5d3676382e42531c0c32b0bb80948852fa112d1f7a4636360a3e2cbb7e3ab300",
   "src/components/landing/header.tsx":
-    "1f2136b5d35d926900f76778184d1c1d75f5e1122849632005f103c1c0fcbd19",
+    "50c3fbbf37a63bf913a154e984725a80c77e6462719fe4f943c5eb3687fd1e7a",
   "src/components/landing/shared.tsx":
-    "2e2993efe14a7b5b905553c4e4d4b3989f682f0a3579d6b6fd2503be302ccaa8",
+    "1db30b44417a45630ac4eeea4e189dc6b7a643ed166f5c35e72e126520c23e86",
   "public/mountains.svg":
     "ba86c28688b3b94646ba20b11233f5b4b8f67b6b3d512b309716a8d844039e7a",
   "public/fonts/InterVariable-latin.woff2":
@@ -36,7 +37,7 @@ const baselineDir =
   process.env.HERO_BASELINE_DIR ?? ".local/hero-smooth/baseline";
 const afterDir = ".local/phase9ar/hero-regression";
 
-test("approved hero source, brand, font and terrain are unchanged", async () => {
+test("approved hero source, Workmesh brand, font and terrain match their digests", async () => {
   for (const [file, digest] of Object.entries(frozenFiles)) {
     expect(
       createHash("sha256")
@@ -93,6 +94,7 @@ for (const [width, height] of [
       "true",
     );
     await freezeHeadlineForScreenshot(page);
+    await restoreHistoricalLandingWordmark(page);
     await page.mouse.move(0, 0);
     await comparePixels(page, `hero-${width}`, await page.screenshot());
     await page.locator(".hero-actions .button").first().hover();

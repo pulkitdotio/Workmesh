@@ -102,6 +102,10 @@ for (const verifyIdentity of [true, false]) {
           exact: true,
         }),
       ).toBeVisible();
+      await expect(page).toHaveTitle("Workspace — Workmesh");
+      await expect(
+        page.getByRole("link", { name: "Workmesh home" }),
+      ).toHaveText("Workmesh");
       expect(appDocuments).toBe(1);
       expect(preHandoffRouterRequests).toBe(0);
       expect(verifiedBeforeNavigation).toBe(true);

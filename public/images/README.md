@@ -6,7 +6,7 @@ Sharp encoded the generated PNG as lossless WebP at effort 6. Decoded RGB pixels
 
 # Footer artwork
 
-`footer-seascape.webp` is an original illustration generated for AI Work OS with the built-in image-generation tool on 2026-11-13. It is **1672 × 941 pixels / 116,294 bytes**. Sharp encoded the generated PNG as WebP at quality 88, effort 6, without resizing, recoloring, cropping, or adding content. Source metadata is not retained.
+`footer-seascape.webp` is an original illustration generated for Workmesh with the built-in image-generation tool on 2026-11-13. It is **1672 × 941 pixels / 116,294 bytes**. Sharp encoded the generated PNG as WebP at quality 88, effort 6, without resizing, recoloring, cropping, or adding content. Source metadata is not retained.
 
 The owner-provided Driftline screenshot was a composition/style reference only. None of its pixels, logo, text, or artwork was extracted into this asset. The original generated PNG and both owner references remain outside the shipping assets. [Exact generation prompt and provenance](../../docs/FOOTER_ARTWORK.md).
 

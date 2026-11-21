@@ -225,14 +225,14 @@ export function SessionGate({ children }: { children: ReactNode }) {
     const onFocus = () => {
       if (active) void refresh();
     };
-    window.addEventListener("work-os:session-expired", onExpired);
+    window.addEventListener("workmesh:session-expired", onExpired);
     window.addEventListener("focus", onFocus);
     return () => {
       active = false;
       invalidateIdentityChecks();
       subscription?.unsubscribe();
       if (timer) clearTimeout(timer);
-      window.removeEventListener("work-os:session-expired", onExpired);
+      window.removeEventListener("workmesh:session-expired", onExpired);
       window.removeEventListener("focus", onFocus);
     };
   }, [cache, refresh, invalidateIdentityChecks]);

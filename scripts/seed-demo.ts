@@ -74,7 +74,10 @@ async function main() {
       userB: b.id,
     };
     await saveManifest(fixture);
-    async function workspace(name: string, token: string, known?: string) {
+    async function workspace(label: string, token: string, known?: string) {
+      const name = "Workmesh " + label;
+      // Preserve fixture ownership checks and reuse existing demo workspaces.
+      const fixtureNames = [name, "AI Work OS " + label];
       if (known) {
         const row = (
           await request<{ id: string; name: string }>(
@@ -83,7 +86,7 @@ async function main() {
           )
         ).data;
         check(
-          row.name === name,
+          fixtureNames.includes(row.name),
           "Fixture workspace was renamed; refusing to modify unknown content.",
         );
         return row.id;
@@ -93,7 +96,7 @@ async function main() {
           "/api/workspaces",
           token,
         )
-      ).filter((w) => w.name === name && w.role === "owner");
+      ).filter((w) => fixtureNames.includes(w.name) && w.role === "owner");
       check(
         matches.length <= 1,
         "Duplicate fixture workspace names; refusing ambiguous reuse.",
@@ -112,13 +115,13 @@ async function main() {
       );
     }
     fixture.workspaceA = await workspace(
-      "AI Work OS Phase7 Demo Alpha v1",
+      "Phase7 Demo Alpha v1",
       a.token,
       fixture.workspaceA,
     );
     await saveManifest(fixture);
     fixture.workspaceC = await workspace(
-      "AI Work OS Phase7 Demo Foreign v1",
+      "Phase7 Demo Foreign v1",
       b.token,
       fixture.workspaceC,
     );

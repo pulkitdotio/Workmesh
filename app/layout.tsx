@@ -11,16 +11,16 @@ const inter = localFont({
 });
 
 export const metadata: Metadata = {
-  title: "AI Work OS — Turn ideas into execution with AI",
+  title: "Workmesh — Turn ideas into execution with AI",
   description:
     "Plan work, uncover dependency risks, and find source-cited answers in one team workspace. AI proposes. Your team decides.",
   openGraph: {
-    title: "AI Work OS — Turn ideas into execution with AI",
+    title: "Workmesh — Turn ideas into execution with AI",
     description:
       "Plan work, uncover risks, and find answers in one workspace. AI planning with human approval, dependencies, and cited knowledge.",
     type: "website",
     locale: "en_US",
-    siteName: "AI Work OS",
+    siteName: "Workmesh",
   },
 };
 

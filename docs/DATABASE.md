@@ -109,12 +109,12 @@ On Windows x64:
 npm run test:integration:local
 ```
 
-The current runner downloads pinned portable PostgreSQL **16.15** binaries to ignored `.tmp/pg-vector-tools` from `@embedded-postgres/windows-x64@16.15.0-beta.19`, plus the checksum-verified pgvector 0.8.2 distribution described above. It starts a new loopback-only cluster on port 55432 with a random password, creates `ai_work_os_test`, runs all real integration cases and stops the server in `finally`. It installs no system service and never uses `DATABASE_URL`. Generated cluster files/logs remain ignored under `.tmp`. Keep port 55432 free. No portable PostgreSQL dependency is added to application installation or production. The historical pre-vector runner used PG17; the current local/live major-version difference is explicit.
+The current runner downloads pinned portable PostgreSQL **16.15** binaries to ignored `.tmp/pg-vector-tools` from `@embedded-postgres/windows-x64@16.15.0-beta.19`, plus the checksum-verified pgvector 0.8.2 distribution described above. It starts a new loopback-only cluster on port 55432 with a random password, creates `workmesh_test`, runs all real integration cases and stops the server in `finally`. It installs no system service and never uses `DATABASE_URL`. Generated cluster files/logs remain ignored under `.tmp`. Keep port 55432 free. No portable PostgreSQL dependency is added to application installation or production. The historical pre-vector runner used PG17; the current local/live major-version difference is explicit.
 
 Alternatively, provision a dedicated local database yourself and put this placeholder-shaped setting in ignored `.env.test.local`:
 
 ```dotenv
-TEST_DATABASE_URL=postgresql://postgres:local-test-password@127.0.0.1:5433/ai_work_os_test
+TEST_DATABASE_URL=postgresql://postgres:local-test-password@127.0.0.1:5433/workmesh_test
 ```
 
 Then run `npm run test:integration`. The guard accepts only localhost/loopback and database names ending in `_test`, refuses the application URL, and never resets schemas or deletes unrelated data. A minimal `auth.users` reference table and ordinary roles are bootstrapped only in this isolated database. Normal fixtures and temporary privilege changes roll back. Concurrency cases need committed fixtures visible to independent connections; they clean only their generated workspace/user IDs in `finally`. Migrations remain for reuse. Without a test URL, the separate command explicitly reports NOT RUN rather than presenting unit mocks as PostgreSQL proof.

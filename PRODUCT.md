@@ -1,4 +1,4 @@
-# AI Work OS
+# Workmesh
 
 <!-- impeccable:product-schema 1 -->
 
@@ -28,7 +28,7 @@ The approved public landing page uses fixed, labeled synthetic examples and is f
 
 ## Brand Commitments
 
-AI Work OS. Plain, accurate product language. The entire marketing page, its typography, controls, responsive behavior and assets are approved and frozen. Root design.md governs that preserved marketing surface. The operational app has separate Shadcn Dashboard references and an app-specific specification in docs/APP_DESIGN.md; do not copy the marketing preview into the working dashboard.
+Workmesh. Plain, accurate product language. The entire marketing page, its typography, controls, responsive behavior and assets are approved and frozen. Root design.md governs that preserved marketing surface. The operational app has separate Shadcn Dashboard references and an app-specific specification in docs/APP_DESIGN.md; do not copy the marketing preview into the working dashboard.
 
 ## Evidence on Hand
 

@@ -5,7 +5,7 @@ primary_target: "app/(app)/app/layout.tsx"
 related_targets: ["src/components/workspace/shell.tsx"]
 ---
 
-# Authenticated AI Work OS application
+# Authenticated Workmesh application
 
 Mode: Operate. Small product/engineering teams move from a verified session and workspace into projects, task state, dependency evidence, human plan decisions and source-grounded knowledge. All data comes from the existing authorized APIs. Empty, loading, conflict, unavailable, revoked-role and expired-session states are first-class. All marketing files and root design.md are frozen.
 

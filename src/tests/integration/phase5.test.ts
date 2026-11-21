@@ -157,7 +157,7 @@ async function simultaneous(
       await blocker.query("select pg_stat_clear_snapshot()");
       pids = (
         await blocker.query(
-          "select pid from pg_stat_activity where application_name='ai-work-os-phase3-integration' and pid<>pg_backend_pid() and wait_event_type='Lock'",
+          "select pid from pg_stat_activity where application_name='workmesh-phase3-integration' and pid<>pg_backend_pid() and wait_event_type='Lock'",
         )
       ).rows.map((row) => row.pid);
       if (pids.length < operations.length)

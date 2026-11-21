@@ -9,6 +9,26 @@ export async function freezeHeadlineForScreenshot(page: Page) {
   });
 }
 
+// Recreate the historical wordmark text while comparing pre-rename pixels.
+export async function restoreHistoricalLandingWordmark(page: Page) {
+  await page
+    .locator(
+      ".landing-header .brand, .seascape-footer .brand, .seascape-footer-copyright",
+    )
+    .evaluateAll((elements) => {
+      for (const element of elements) {
+        for (const node of element.childNodes) {
+          if (node.nodeType === Node.TEXT_NODE) {
+            node.textContent = node.textContent!.replace(
+              "Workmesh",
+              "AI Work OS",
+            );
+          }
+        }
+      }
+    });
+}
+
 // Owner-requested auth CTAs replace the original hero action pair. Preserve the
 // original goldens and compare every pixel outside that pair and its hover shadow.
 // Bounds were measured before editing; fonts, CSS, header and terrain stay frozen.

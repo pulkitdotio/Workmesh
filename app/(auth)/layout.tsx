@@ -4,7 +4,7 @@ import { AppBrand, LinkButton } from "@/components/workspace/ui";
 import "@/components/workspace/app.css";
 
 export const metadata: Metadata = {
-  title: "Account — AI Work OS",
+  title: "Account — Workmesh",
   robots: { index: false, follow: false },
 };
 

@@ -92,7 +92,7 @@ async function main() {
   else {
     const nonce = randomBytes(12).toString("hex");
     const user = (label: string) => ({
-      email: `ai-work-os-phase1-${label}-${nonce}@example.test`,
+      email: `workmesh-phase1-${label}-${nonce}@example.test`,
       password: `${randomBytes(36).toString("base64url")}aA1!`,
       id: null,
     });

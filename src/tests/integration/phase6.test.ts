@@ -432,7 +432,7 @@ describe.skipIf(!process.env.TEST_DATABASE_URL)(
             await blocker.query("select pg_stat_clear_snapshot()");
             waiting = (
               await blocker.query(
-                "select count(*)::int as n from pg_stat_activity where application_name='ai-work-os-phase3-integration' and wait_event_type='Lock' and pid<>pg_backend_pid() ",
+                "select count(*)::int as n from pg_stat_activity where application_name='workmesh-phase3-integration' and wait_event_type='Lock' and pid<>pg_backend_pid() ",
               )
             ).rows[0].n;
             if (waiting < 2)

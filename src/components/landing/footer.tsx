@@ -21,7 +21,7 @@ export function LandingFooter() {
     <footer className={`seascape-footer ${editorial.variable}`}>
       <div className="seascape-footer-content">
         <div className="seascape-footer-brand">
-          <a href="#main" aria-label="AI Work OS home">
+          <a href="#main" aria-label="Workmesh home">
             <Brand />
           </a>
           <p className="seascape-footer-statement">
@@ -29,7 +29,7 @@ export function LandingFooter() {
             <br />
             See what depends on what.
           </p>
-          <p className="seascape-footer-copyright">© 2026 AI Work OS</p>
+          <p className="seascape-footer-copyright">© 2026 Workmesh</p>
         </div>
         <nav className="seascape-footer-nav" aria-label="Footer navigation">
           <div>

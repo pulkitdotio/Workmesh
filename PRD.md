@@ -1,10 +1,10 @@
-# PRD — AI Work OS (Backend-First, Portfolio-Grade MVP)
+# PRD — Workmesh (Backend-First, Portfolio-Grade MVP)
 
 **Version:** 1.0 · **Date:** 2026-11-05 · **Status:** implementation specification · **Owner:** project repository owner
 
 ## 1. Executive summary
 
-AI Work OS is a multi-tenant, AI-assisted workspace for small product/engineering teams. It transforms a messy project brief into an **approval-ready structured execution plan**, tracks real tasks and dependencies, detects changes that threaten deadlines using **deterministic graph logic**, and provides grounded AI explanations/search over authorized workspace content.
+Workmesh is a multi-tenant, AI-assisted workspace for small product/engineering teams. It transforms a messy project brief into an **approval-ready structured execution plan**, tracks real tasks and dependencies, detects changes that threaten deadlines using **deterministic graph logic**, and provides grounded AI explanations/search over authorized workspace content.
 
 **Core demonstration:** A team creates a workspace and project. An admin submits a launch brief. Gemini proposes milestones/tasks/dependencies. A human approves, which transactionally creates tasks. Later, a backend task slips: the app computes downstream blocked/at-risk tasks and AI explains the impact from actual project records. Users can search their own team's documents/tasks using semantic retrieval without seeing another team's information.
 

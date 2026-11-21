@@ -40,7 +40,7 @@ export async function isolatedDatabase() {
   const pool = new Pool({
     ...connectionOptions(url),
     max: 4,
-    application_name: "ai-work-os-phase3-integration",
+    application_name: "workmesh-phase3-integration",
   });
   pool.on("error", () => {});
   const db = drizzle(pool, { schema });

@@ -96,7 +96,7 @@ export function AuthScreen({ mode }: { mode: "login" | "signup" }) {
         <StackSimpleIcon size={24} weight="bold" />
       </div>
       <h1>
-        {mode === "login" ? "Sign in to AI Work OS" : "Create your account"}
+        {mode === "login" ? "Sign in to Workmesh" : "Create your account"}
       </h1>
       <p className="aw-auth-intro">
         {mode === "login"
@@ -193,7 +193,7 @@ export function AuthScreen({ mode }: { mode: "login" | "signup" }) {
         </Button>
       </form>
       <p className="aw-auth-bottom">
-        {mode === "login" ? "New to AI Work OS?" : "Already have an account?"}
+        {mode === "login" ? "New to Workmesh?" : "Already have an account?"}
         <Link href={mode === "login" ? "/signup" : "/login"}>
           {mode === "login" ? "Create an account" : "Sign in"}
         </Link>

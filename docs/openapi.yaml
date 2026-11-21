@@ -1,6 +1,6 @@
 openapi: 3.1.0
 info:
-  title: AI Work OS backend
+  title: Workmesh backend
   version: 0.8.0
   description: Phases 0–8 backend. NOT DEPLOYED; no designed UI. Supabase bearer
     or SSR-cookie identity plus current workspace RBAC. Provider-backed

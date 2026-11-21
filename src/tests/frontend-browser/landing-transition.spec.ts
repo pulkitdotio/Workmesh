@@ -1,9 +1,13 @@
 import { test, expect, type Page } from "@playwright/test";
 import { existsSync } from "node:fs";
 import { mkdir, readFile, writeFile } from "node:fs/promises";
-import { pixelDifference, freezeHeadlineForScreenshot } from "./pixels";
+import {
+  pixelDifference,
+  freezeHeadlineForScreenshot,
+  restoreHistoricalLandingWordmark,
+} from "./pixels";
 
-async function captureLanding(page: Page) {
+async function captureLanding(page: Page, historical = false) {
   await page.evaluate(() => document.fonts.ready);
   await expect(page.locator("h1 .hero-word")).toHaveCount(6);
   await expect(page.locator("#hero-heading")).toHaveAttribute(
@@ -11,6 +15,7 @@ async function captureLanding(page: Page) {
     "true",
   );
   await freezeHeadlineForScreenshot(page);
+  if (historical) await restoreHistoricalLandingWordmark(page);
   await page
     .locator("footer")
     .evaluate((el) => el.scrollIntoView({ behavior: "instant" }));
@@ -52,11 +57,11 @@ for (const [width, height] of [
     const direct = await captureLanding(page);
     await page.goto("/login");
     await expect(
-      page.getByRole("heading", { name: "Sign in to AI Work OS", exact: true }),
+      page.getByRole("heading", { name: "Sign in to Workmesh", exact: true }),
     ).toBeVisible();
     await page.getByRole("link", { name: "Back to home", exact: true }).click();
     await expect(page).toHaveURL("http://127.0.0.1:3000/");
-    const current = await captureLanding(page);
+    const current = await captureLanding(page, !!file);
     await mkdir(".local/phase9b/landing-transition", { recursive: true });
     await writeFile(
       `.local/phase9b/landing-transition/direct-${width}.png`,

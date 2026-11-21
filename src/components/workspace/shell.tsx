@@ -109,9 +109,9 @@ function WorkspaceShell({
           exact: true,
         });
     };
-    window.addEventListener("work-os:permission-denied", denied);
+    window.addEventListener("workmesh:permission-denied", denied);
     return () =>
-      window.removeEventListener("work-os:permission-denied", denied);
+      window.removeEventListener("workmesh:permission-denied", denied);
   }, [workspaceId, cache]);
   useEffect(() => {
     const role = query.data?.data.role;

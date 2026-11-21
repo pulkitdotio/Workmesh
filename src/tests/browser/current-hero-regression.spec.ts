@@ -4,6 +4,7 @@ import { readFile, mkdir, writeFile } from "node:fs/promises";
 import {
   pixelDifference,
   freezeHeadlineForScreenshot,
+  restoreHistoricalLandingWordmark,
 } from "../frontend-browser/pixels";
 
 // Reviewed persistent-word headline after the owner-requested shift fix.
@@ -36,6 +37,7 @@ for (const [width, height] of [
       "true",
     );
     await freezeHeadlineForScreenshot(page);
+    await restoreHistoricalLandingWordmark(page);
     await page.mouse.move(0, 0);
     await mkdir(".local/phase9d/hero-regression", { recursive: true });
     async function compare(name: string) {

@@ -132,7 +132,7 @@ async function concurrentAtWorkspace(
       await blocker.query("select pg_stat_clear_snapshot()");
       waiting = (
         await blocker.query(
-          "select count(*)::int as count from pg_stat_activity where application_name='ai-work-os-phase2-integration' and pid<>pg_backend_pid() and wait_event_type='Lock'",
+          "select count(*)::int as count from pg_stat_activity where application_name='workmesh-phase2-integration' and pid<>pg_backend_pid() and wait_event_type='Lock'",
         )
       ).rows[0].count;
       if (waiting < operations.length)
@@ -164,7 +164,7 @@ describe.skipIf(!testUrl)(
       pool = new Pool({
         ...connectionOptions(testUrl!),
         max: 4,
-        application_name: "ai-work-os-phase2-integration",
+        application_name: "workmesh-phase2-integration",
       });
       pool.on("error", () => {});
       db = drizzle(pool, { schema });
@@ -803,7 +803,7 @@ describe.skipIf(!testUrl)(
           // observing the second backend rather than repeatedly reading the first.
           await blocker.query("select pg_stat_clear_snapshot()");
           const state = await blocker.query(
-            "select count(*)::int as count from pg_stat_activity where application_name='ai-work-os-phase2-integration' and pid<>pg_backend_pid() and wait_event_type='Lock'",
+            "select count(*)::int as count from pg_stat_activity where application_name='workmesh-phase2-integration' and pid<>pg_backend_pid() and wait_event_type='Lock'",
           );
           waiting = state.rows[0].count;
           if (waiting < 2)

@@ -110,13 +110,13 @@ const request = createRequester({
   },
   expired: () => {
     if (typeof window !== "undefined")
-      window.dispatchEvent(new Event("work-os:session-expired"));
+      window.dispatchEvent(new Event("workmesh:session-expired"));
   },
   denied: (path) => {
     const workspaceId = /^\/api\/workspaces\/([^/]+)\//.exec(path)?.[1];
     if (workspaceId && typeof window !== "undefined")
       window.dispatchEvent(
-        new CustomEvent("work-os:permission-denied", {
+        new CustomEvent("workmesh:permission-denied", {
           detail: { workspaceId },
         }),
       );

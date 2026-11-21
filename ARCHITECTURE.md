@@ -1,4 +1,4 @@
-# Architecture — AI Work OS (Backend-First)
+# Architecture — Workmesh (Backend-First)
 
 ## 1. Architecture decision summary
 

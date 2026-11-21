@@ -95,7 +95,7 @@ async function main() {
     });
     try {
       await client.connect();
-      await client.query("CREATE DATABASE ai_work_os_test");
+      await client.query("CREATE DATABASE workmesh_test");
     } finally {
       await client.end();
     }
@@ -119,7 +119,7 @@ async function main() {
         stdio: "inherit",
         env: {
           ...process.env,
-          TEST_DATABASE_URL: `postgresql://postgres:${password}@127.0.0.1:55432/ai_work_os_test`,
+          TEST_DATABASE_URL: `postgresql://postgres:${password}@127.0.0.1:55432/workmesh_test`,
         },
         timeout: 120000,
       },

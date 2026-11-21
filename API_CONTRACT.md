@@ -1,4 +1,4 @@
-# Backend REST API Contract — AI Work OS MVP
+# Backend REST API Contract — Workmesh MVP
 
 **Base path:** `/api`. JSON over HTTPS. All non-health endpoints require a verified Supabase-authenticated session. `:workspaceId`, `:projectId`, `:taskId` etc. are UUID path variables. Every workspace-scoped route must re-check membership and requested resource ownership; don't rely on the URL alone.
 

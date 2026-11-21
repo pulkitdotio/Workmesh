@@ -24,7 +24,7 @@ export function Brand({ inverse = false }: { inverse?: boolean }) {
           strokeLinejoin="round"
         />
       </svg>
-      AI Work OS
+      Workmesh
     </span>
   );
 }

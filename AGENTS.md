@@ -1,10 +1,10 @@
-# Codex Operating Instructions — AI Work OS
+# Codex Operating Instructions — Workmesh
 
 > This file is for Codex working in the root of `pulkitdotio/AI-Work-OS`. Read it first at the beginning of **every** development session, then read `PRD.md`, `ARCHITECTURE.md`, `DATA_MODEL.md`, `API_CONTRACT.md`, and `IMPLEMENTATION_PLAN.md`. These are project specifications, not permission to implement every phase in one run.
 
 ## Mission and hard constraints
 
-- Build a genuinely functional, testable **backend-first** MVP of AI Work OS: a multi-tenant, AI-assisted team-project workspace.
+- Build a genuinely functional, testable **backend-first** MVP of Workmesh: a multi-tenant, AI-assisted team-project workspace.
 - **Do not build the visual UI yet.** The owner will choose UI reference websites only *after the backend is complete*. A minimal route, health page, test harness, and necessary authentication plumbing are okay; no designed dashboard, component library, or styling system in the backend phases.
 - **Do not implement the entire roadmap in a single Codex run.** Work on the **specific phase requested by the owner**; finish, verify, document, and stop. Do not automatically start the next phase.
 - Budget is **₹0**: no paid APIs, trials that require billing, credit-card requirements, paid workers, or surprise usage. Use Supabase Free and Gemini free-tier access; implement an offline mock AI adapter for tests and development.

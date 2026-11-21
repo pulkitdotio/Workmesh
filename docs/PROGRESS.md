@@ -1,5 +1,12 @@
 ﻿# Progress
 
+## 2026-11-21 — Workmesh rename
+
+- Renamed the landing, authentication, and workspace UI, including accessible labels, page titles, and social metadata. Updated the package name, OpenAPI title, docs, and new demo labels.
+- Kept existing GitHub and hosting URLs and preserved compatibility with previously seeded demo workspaces. The rename requires no production migration.
+- Verification includes lint, type-checking, a production build, OpenAPI validation, 543 unit tests, and 238 isolated PostgreSQL integration tests. All 49 landing and 15 frontend Chromium checks passed across reruns with the installed browser and reviewed baselines. Historical pixel comparisons restore the prior wordmark, while branding assertions check the rendered Workmesh copy.
+- The rename is submitted as a single commit to main. Next scope is owner review of the rebrand.
+
 ## 2026-11-17 — Publish all accumulated changes
 
 - Owner explicitly requested pushing all changes to GitHub. The ten existing landing/refinement commits through `6e95ada` are ready for publication on `origin/main`; fetch confirms no remote divergence.
@@ -339,7 +346,7 @@ Completed only the owner's three requested refinements: a shorter final section/
 
 The focused footer redesign is implemented and pushed. **Status: INCOMPLETE against an unconditional all-checks gate**, because the preserved owner-file formatting failures and Taste whole-page heuristics remain non-clean. The illustrated footer itself is complete and visually verified. [Full design, exact changed-file manifest, reference comparison, screenshots, checks and limitations](FOOTER_REDESIGN.md).
 
-- Replaced the closing CTA and dark footer with a spacious editorial footer: original shared AI Work OS mark, footer-only self-hosted STIX Two Text, the short “Plan together. / See what depends on what.” statement, truthful Product/Workspace links, and copyright. Omitted fake social/legal pages and the private repository link. The light footer is outside `DarkSurface`; a neutral 180–280px transition connects actual `#090909` to the hero-family `#FAF9F8`.
+- Replaced the closing CTA and dark footer with a spacious editorial footer: original shared Workmesh mark, footer-only self-hosted STIX Two Text, the short “Plan together. / See what depends on what.” statement, truthful Product/Workspace links, and copyright. Omitted fake social/legal pages and the private repository link. The light footer is outside `DarkSurface`; a neutral 180–280px transition connects actual `#090909` to the hero-family `#FAF9F8`.
 - Original built-in-generated pencil seascape: detailed clouds, calm fine-lined ocean and a recognizable lower-right sailboat, locally compressed as 1672 × 941 / **116,294-byte WebP**. Font is **28,544 bytes** with its SIL OFL. No reference screenshot pixels or branding ship. Explicit dimensions, lazy responsive Next Image, a paper-edge fade and decorative semantics keep the asset integrated and accessible. No runtime external image/font host or new dependency.
 - **Checks pass:** lint, explicit typecheck, production build, **537 offline tests /32 files**, **32 landing browser tests**, **12 frontend browser tests**, changed-file Prettier, staged exact-scope/credential-pattern/source-preservation guards, and Impeccable exact footer scan (`[]`). Landing axe A/AA checks find zero violations. Runtime review at nine desktop/tablet/phone/reflow widths finds no overflow, text/art collisions, page errors, landing API calls or external requests; observed local CLS **0**. All six footer navigation destinations were clicked successfully at 1440/390px.
 - **Regression protection:** original hero source/goldens remain intact; established idle/hover/mobile-disclosure pixel tests pass without refreshed baselines. Additional pre/post capture covers eight widths. All four middle sections retain identical interior pixels; two Knowledge captures differ only on the single fractional clip row sampling the new adjacent transition. All non-footer dark CSS is unchanged. Authenticated app and backend source bytes are untouched; existing auth/navigation tests pass. Only authorized footer/transition full-page expectations change, with explicit lazy-image readiness before comparisons.

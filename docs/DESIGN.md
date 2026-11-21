@@ -1,5 +1,5 @@
 ---
-name: AI Work OS — post-hero landing system
+name: Workmesh — post-hero landing system
 description: Inspectable product stories on a continuous black ground
 colors:
   ground: "#090a0c"

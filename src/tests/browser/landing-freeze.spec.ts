@@ -5,6 +5,7 @@ import { createHash } from "node:crypto";
 import {
   pixelDifference,
   freezeHeadlineForScreenshot,
+  restoreHistoricalLandingWordmark,
 } from "../frontend-browser/pixels";
 
 // Retain the complete historical manifest. The owner reopened exactly these
@@ -84,6 +85,7 @@ for (const [width, height] of [
       "true",
     );
     await freezeHeadlineForScreenshot(page);
+    await restoreHistoricalLandingWordmark(page);
     await page.addStyleTag({
       content: "nextjs-portal { display: none !important; }",
     });

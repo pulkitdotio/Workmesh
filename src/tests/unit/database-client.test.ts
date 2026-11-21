@@ -15,14 +15,14 @@ vi.mock("drizzle-orm/node-postgres", () => ({ drizzle: doubles.drizzle }));
 vi.mock("@/lib/env", () => ({ getDatabaseConfig: doubles.config }));
 vi.mock("@/lib/db/connection", () => ({ connectionOptions: doubles.options }));
 
-const state = globalThis as typeof globalThis & { aiWorkDb?: unknown };
+const state = globalThis as typeof globalThis & { workmeshDb?: unknown };
 beforeEach(() => {
   vi.resetModules();
   vi.clearAllMocks();
-  delete state.aiWorkDb;
+  delete state.workmeshDb;
 });
 afterEach(() => {
-  delete state.aiWorkDb;
+  delete state.workmeshDb;
   vi.unstubAllEnvs();
 });
 

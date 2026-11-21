@@ -1,4 +1,4 @@
-# Data Model — AI Work OS MVP
+# Data Model — Workmesh MVP
 
 This is the logical relational schema. Codex will implement a consistent Drizzle schema plus versioned PostgreSQL migrations. Names may vary slightly if documented, but **tenant invariants and constraints are non-negotiable**.
 

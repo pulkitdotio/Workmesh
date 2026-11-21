@@ -57,7 +57,7 @@ describe("database safety configuration", () => {
     expect((options.ssl as { ca: string }).ca).toContain("BEGIN CERTIFICATE");
     expect(
       connectionOptions(
-        "postgresql://test:placeholder@127.0.0.1:5432/ai_work_os_test",
+        "postgresql://test:placeholder@127.0.0.1:5432/workmesh_test",
       ).ssl,
     ).toBe(false);
   });

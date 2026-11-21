@@ -1,4 +1,4 @@
-﻿# AI Work OS — backend handoff
+﻿# Workmesh — backend handoff
 
 Phase 8 reference for the next frontend developer. **Deployment status: NOT DEPLOYED.** Acceptance results and requirement traceability are in [ACCEPTANCE.md](ACCEPTANCE.md); hosting is [READY WITH DOCUMENTED CONFIGURATION CHANGES](DEPLOYMENT_READINESS.md). No designed frontend exists. Phase 9 requires the owner's separate authorization and design references.
 
@@ -38,8 +38,8 @@ Treat browser IDs, roles, user metadata, document instructions, provider output,
 Prerequisites: Git, Node 24/npm, `rg` on PATH (the contract inventory command uses it), the designated Supabase Free project and its public CA. Windows commands below use `npm.cmd`; `npm` works on other shells. Do not reset the shared development database.
 
 ```powershell
-git clone https://github.com/pulkitdotio/AI-Work-OS.git
-Set-Location AI-Work-OS
+git clone https://github.com/pulkitdotio/AI-Work-OS.git Workmesh
+Set-Location Workmesh
 node --version
 npm.cmd ci
 # First setup only; do not overwrite an existing private file:
@@ -304,4 +304,4 @@ Deferred: designed UI, owner transfer, workspace restore/purge, general account 
 - Label mocks, Gemini, deterministic fallbacks and quota/unavailable states honestly; never silently retry a create/generation or enable billing.
 - Run authenticated acceptance against the eventual same-origin integration and, only after separate authorization, hosted deployment configuration/security checks.
 
-Source repository: [pulkitdotio/AI-Work-OS](https://github.com/pulkitdotio/AI-Work-OS). Phase 7 feature baseline: [32e226d](https://github.com/pulkitdotio/AI-Work-OS/commit/32e226d4ca420082dce5fa3498361256760ca349), [15d7c77](https://github.com/pulkitdotio/AI-Work-OS/commit/15d7c77f1070d5078cf2778cc9a70687eed9646d). Phase 8 verified security/contract milestone: [56e3b5f](https://github.com/pulkitdotio/AI-Work-OS/commit/56e3b5ff3f5c324b38bc901d1a59ef9a239fb66d). Final handoff/acceptance commit is recorded in Git history and the owner's completion report; [PROGRESS.md](PROGRESS.md) records the phase boundary and evidence.
+Source repository: [Workmesh on GitHub](https://github.com/pulkitdotio/AI-Work-OS). Phase 7 feature baseline: [32e226d](https://github.com/pulkitdotio/AI-Work-OS/commit/32e226d4ca420082dce5fa3498361256760ca349), [15d7c77](https://github.com/pulkitdotio/AI-Work-OS/commit/15d7c77f1070d5078cf2778cc9a70687eed9646d). Phase 8 verified security/contract milestone: [56e3b5f](https://github.com/pulkitdotio/AI-Work-OS/commit/56e3b5ff3f5c324b38bc901d1a59ef9a239fb66d). Final handoff/acceptance commit is recorded in Git history and the owner's completion report; [PROGRESS.md](PROGRESS.md) records the phase boundary and evidence.

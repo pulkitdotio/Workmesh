@@ -34,6 +34,15 @@ for (const viewport of viewports) {
         apiRequests.push(request.url());
     });
     await page.goto("/");
+    await expect(page).toHaveTitle(/^Workmesh/);
+    await expect(page.locator('meta[property="og:site_name"]')).toHaveAttribute(
+      "content",
+      "Workmesh",
+    );
+    const headerBrand = page
+      .getByRole("banner")
+      .getByRole("link", { name: "Workmesh home" });
+    await expect(headerBrand).toHaveText("Workmesh");
     await page.evaluate(() => document.fonts.ready);
     // Contrast must be measured after the preserved hero's opacity entrance.
     await expect(page.locator("#hero-heading")).toHaveAttribute(
@@ -62,7 +71,12 @@ for (const viewport of viewports) {
       "Review the proposed work",
     );
     const footer = page.getByRole("contentinfo");
-    await expect(footer.locator(".brand")).toHaveText("AI Work OS");
+    await expect(
+      footer.getByRole("link", { name: "Workmesh home" }),
+    ).toHaveText("Workmesh");
+    await expect(footer.locator(".seascape-footer-copyright")).toHaveText(
+      "© 2026 Workmesh",
+    );
     await expect(
       footer.getByRole("navigation", { name: "Footer navigation" }),
     ).toBeVisible();

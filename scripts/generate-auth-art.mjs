@@ -1,4 +1,4 @@
-// Original static authentication art, derived from AI Work OS's own mark and
+// Original static authentication art, derived from Workmesh's own mark and
 // mountain paths. No reference image pixels or external assets are reproduced.
 import { mkdir, readFile, writeFile } from "node:fs/promises";
 
@@ -85,7 +85,7 @@ for (let y = 2; y < 25; y += 0.29)
       );
     }
   }
-const svg = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 500 560" fill="none"><!-- Original AI Work OS point-field artwork. Rebuild: node scripts/generate-auth-art.mjs --><defs><pattern id="field" width="5" height="5" patternUnits="userSpaceOnUse"><circle cx="2.5" cy="2.5" r=".48" fill="#dce0df" opacity=".12"/></pattern><radialGradient id="fade"><stop stop-color="white"/><stop offset="1" stop-color="white" stop-opacity="0"/></radialGradient><mask id="edge"><rect width="500" height="560" fill="url(#fade)"/></mask></defs><g mask="url(#edge)"><rect width="500" height="560" fill="url(#field)"/><g fill="#abb1af" opacity=".2">${depth.join("")}</g><g fill="#edf0ee">${front.join("")}${dust.join("")}</g></g></svg>`;
+const svg = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 500 560" fill="none"><!-- Original Workmesh point-field artwork. Rebuild: node scripts/generate-auth-art.mjs --><defs><pattern id="field" width="5" height="5" patternUnits="userSpaceOnUse"><circle cx="2.5" cy="2.5" r=".48" fill="#dce0df" opacity=".12"/></pattern><radialGradient id="fade"><stop stop-color="white"/><stop offset="1" stop-color="white" stop-opacity="0"/></radialGradient><mask id="edge"><rect width="500" height="560" fill="url(#fade)"/></mask></defs><g mask="url(#edge)"><rect width="500" height="560" fill="url(#field)"/><g fill="#abb1af" opacity=".2">${depth.join("")}</g><g fill="#edf0ee">${front.join("")}${dust.join("")}</g></g></svg>`;
 await writeFile(new URL("auth-mark.svg", out), svg);
 console.log(
   `Generated grayscale auth landscape and ${front.length}-point brand artwork.`,

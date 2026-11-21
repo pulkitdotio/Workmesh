@@ -52,7 +52,7 @@ export function LandingHeader() {
       <a
         className="brand-link"
         href="#"
-        aria-label="AI Work OS home"
+        aria-label="Workmesh home"
         onClick={() => setOpen(false)}
       >
         <Brand />

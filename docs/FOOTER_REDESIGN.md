@@ -213,11 +213,11 @@ This closely follows the reference's geometry and editorial character, with inte
 
 Actual footer content:
 
-- **AI Work OS**, using the original shared mark.
+- **Workmesh**, using the original shared mark.
 - **Plan together. / See what depends on what.**
 - **Product:** Overview (`#product`), How it works (`#how-it-works`), Dependencies (`#features`), Knowledge (`#knowledge`).
 - **Workspace:** Sign up (`/signup`), Log in (`/login`).
-- **© 2026 AI Work OS**; the wordmark links to `#main`.
+- **© 2026 Workmesh**; the wordmark links to `#main`.
 
 STIX Two Text is self-hosted under SIL OFL, 28,544 bytes, variable 400–700, scoped only to this footer. `display: swap`, no preload, and a Times fallback avoid a new external font service. Hero Inter and middle-section Instrument Sans remain unchanged. [Font source/license](../public/fonts/README.md).
 
