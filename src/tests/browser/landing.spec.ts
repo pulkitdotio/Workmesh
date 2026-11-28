@@ -55,24 +55,18 @@ for (const viewport of viewports) {
       "Turn ideas into execution with AI.",
     );
     await expect(
-      page.getByText("No tasks created until an owner or admin approves."),
+      page.getByRole("list", { name: "What you can track on a task" }),
     ).toBeVisible();
-    await expect(page.locator("#product .mm-demo-label")).toContainText(
-      "Example project",
-    );
-    await expect(page.locator(".mm-plan-steps > li > h3")).toHaveText([
-      "Write a brief",
+    await expect(page.locator(".wm-stage-note > h3")).toHaveText([
+      "Write the brief",
       "Review the proposal",
-      "Approve or reject",
+      "Make the decision",
     ]);
     await expect(
       page.locator(
         ".landing-dark button, .landing-dark input, .landing-dark textarea",
       ),
     ).toHaveCount(0);
-    await expect(page.locator("#planning-heading")).toHaveText(
-      "Review the proposed work",
-    );
     const footer = page.getByRole("contentinfo");
     await expect(
       footer.getByRole("link", { name: "Workmesh home" }),
@@ -107,7 +101,7 @@ for (const viewport of viewports) {
       )
       .toBe(true);
     await page.evaluate(() => window.scrollTo({ top: 0, behavior: "instant" }));
-    await expect(page.locator(".mm-dependency-path > li")).toHaveCount(4);
+    await expect(page.locator(".wm-path-art svg text")).toHaveText("Task");
     await expect(page.locator(".landing-dark").first()).toHaveCSS(
       "background-color",
       "rgb(9, 9, 9)",
@@ -219,7 +213,7 @@ test("exploration and source citation work without application or AI requests", 
   await expect(page).toHaveURL(/#product$/);
   await expect(page.locator("#product")).toBeInViewport();
   await page
-    .getByRole("link", { name: "Launch brief · Release criteria" })
+    .getByRole("link", { name: "Planning rules · Source passage" })
     .click();
   await expect(page).toHaveURL(/#sample-source$/);
   await expect(page.locator("#sample-source")).toBeFocused();

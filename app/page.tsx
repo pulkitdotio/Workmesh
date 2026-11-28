@@ -1,12 +1,8 @@
 import { LandingHeader } from "@/components/landing/header";
 import { Hero } from "@/components/landing/hero";
 import { ProductPreview } from "@/components/landing/product-preview";
-import {
-  Planning,
-  Dependencies,
-  Knowledge,
-  TeamExecution,
-} from "@/components/landing/features";
+import { Planning } from "@/components/landing/planning";
+import { Execution } from "@/components/landing/features";
 import { FooterTransition, LandingFooter } from "@/components/landing/footer";
 import { DarkSurface } from "@/components/landing/dark-surface";
 
@@ -22,9 +18,7 @@ export default function Home() {
         <DarkSurface>
           <ProductPreview />
           <Planning />
-          <Dependencies />
-          <Knowledge />
-          <TeamExecution />
+          <Execution />
         </DarkSurface>
         <FooterTransition />
       </main>

@@ -1,5 +1,21 @@
 ﻿# Progress
 
+## 2026-11-28 — Landing copy and scroll revision
+
+- Replaced dated task cards and contributor initials with Owners, Timing, Progress and Handoffs. The planning illustrations, discussion and audit panels now describe the product. The knowledge citation links to a verbatim passage from the Workmesh API contract.
+- Measured Outcrowd’s desktop card offsets and character opacity in Chromium. Implemented staggered opposing card slides, per-letter scroll reveal, secondary heading fades and a shorter pinned planning sequence. The first and last illustrations center at the entry and exit. The dependency diagram’s Task label fits inside its pill.
+- Added Lenis 1.3.29 for wheel input within the landing middle and synchronized both lockfiles. Touch, keyboard and reduced motion retain native navigation. The original header, hero and footer checks pass.
+- Lint, type checking, production build, 543 offline tests and all 56 landing browser tests passed. Desktop and emulated phone captures, a wheel recording and the test log are indexed in `.local/outcrowd-middle/revision/REVIEW.md`.
+- Ready for local owner review at http://127.0.0.1:3000/#product. No staging, commit, push, deployment or database change.
+
+## 2026-11-28 ? Outcrowd landing middle, local owner review
+
+- Rebuilt the public middle around the synthetic onboarding launch. Outcrowd?s editorial statement and four figures became a project overview and deadlines. Its three-stage wheel presents the brief, AI proposal and authorized decision. Its Services composition presents dependency evidence, task comments, cited passages and project history.
+- The planning sequence follows scroll in both directions on desktop. Small screens and reduced-motion readers get stages in document order. All art is original and the type uses the existing local Instrument Sans. The protected header, hero, transition and footer passed their existing source, geometry, pixel and interaction checks.
+- Local production build, lint and type checking passed. Vitest passed 543 tests across 33 files. All 52 landing browser tests passed using the recorded Chromium 1248 renderer and reviewed original baselines. Additional Chrome checks exercised touch scrolling, direct-anchor reloads, JavaScript-disabled reading, orientation changes and both auth destinations.
+- Review at http://127.0.0.1:3000/. The ignored evidence index is `.local/outcrowd-middle/REVIEW.md`. It links the reference audit, side-by-side captures, protected baselines, forward/reverse recordings and verification log. The phone and tablet checks used emulation.
+- Delivery is local for owner review. This phase added no dependency or migration and used no paid service. No staging, commit, remote write or deployment.
+
 ## 2026-11-27 — Refero landing middle redesign
 
 - Rebuilt the five reopened sections around one labeled Onboarding launch example. The sequence uses a due-date schedule, a brief-to-decision review, a directed dependency path, an answer beside its cited passage, and two comments attached to the overdue task. The five sections render on the server and use native links for navigation and source focus.
