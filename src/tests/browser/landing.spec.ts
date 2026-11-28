@@ -4,6 +4,7 @@ import { mkdir } from "node:fs/promises";
 
 const reviewDirectory = ".local/ui-review";
 const viewports = [
+  { width: 1920, height: 1080 },
   { width: 1672, height: 941 },
   { width: 1440, height: 900 },
   { width: 1280, height: 800 },
@@ -56,11 +57,13 @@ for (const viewport of viewports) {
     await expect(
       page.getByText("No tasks created until an owner or admin approves."),
     ).toBeVisible();
-    await expect(page.locator("#product .mm-demo-label")).toHaveCount(0);
-    await expect(page.locator(".mm-plan-steps li")).toHaveText([
-      "1 Write a brief",
-      "2 Review the proposal",
-      "3 Approve or reject",
+    await expect(page.locator("#product .mm-demo-label")).toContainText(
+      "Example project",
+    );
+    await expect(page.locator(".mm-plan-steps > li > h3")).toHaveText([
+      "Write a brief",
+      "Review the proposal",
+      "Approve or reject",
     ]);
     await expect(
       page.locator(

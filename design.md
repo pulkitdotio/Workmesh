@@ -1,188 +1,480 @@
-# Workmesh — Landing Page Redesign Brief
+# Linear — Style Reference
+> midnight precision instrument
 
-**Status:** Owner-authored visual direction for Phase 9A-R (landing-page redesign).  
-**Scope:** The public landing page **below the existing hero only**.  
-**Priority:** This file plus the owner's reference screenshots govern visual decisions. Backend and hero preservation override everything else.
+**Theme:** dark
 
-## 1. The brief in one sentence
+Source measurements are normalized; roles and recommendations are interpreted. Font summary lists are independent, not paired by position. HTML examples are reconstructions, not source components.
 
-Keep the existing grayscale mountain hero **exactly as it is**; replace everything beneath it with a sophisticated, predominantly black, editorial, product-led SaaS landing page whose quality, restraint, typography, and detail are comparable to the supplied Polar, Linear, and EasyUI screenshots.
+Linear's design system is a midnight command center built on near-black surfaces (#08090a) with paper-white type and one electric acid-lime accent (#e4f222) that functions as a functional flashlight — small, high-contrast, and used sparingly to signal action. The interface treats darkness as a substrate rather than a theme: text is crisp white at tight tracking (-0.022em), weights sit in a low 400–510 band rather than bold, and borders are hairline-thin (0.5px) to let geometry do the work that shadows usually would. Components feel precision-machined — 6px and 12px radii, compact 8–12px paddings, and almost no decorative ornament — letting the product UI (issue cards, kanban boards, AI agent panels) be the only visual texture in an otherwise quiet system.
 
-This is a **redesign**, not a polish pass on the existing below-the-fold sections. The current lower page is an anti-reference for typography, section rhythm, and light-background treatment. Preserve product truth and useful functionality; rebuild the visual language.
 
-## 2. What is already approved — DO NOT CHANGE
 
-The current hero is approved. Its visual composition and behavior are **frozen** on desktop, tablet, and mobile:
+## Tokens — Colors
 
-- Floating white pill navigation, brand, links, GitHub/Explore actions, mobile disclosure.
-- Announcement pill, exact H1 text, subtitle, CTAs, typography and their wrapping.
-- Hero height, top spacing, white/soft-gray background, alignment, shadows, and all responsive rules.
-- Original layered mountain SVG artwork, positioning, tone, scaling, transition into the next section.
-- Existing hero semantics, accessibility, and interaction behavior.
+| Name | Value | Token | Role |
+|------|-------|-------|------|
+| Void | `#08090a` | `--color-void` | Page canvas, full-bleed backgrounds — the default everything sits on |
+| Carbon | `#0f1011` | `--color-carbon` | Card surfaces, nav bars — one step above canvas for contained content |
+| Obsidian | `#161718` | `--color-obsidian` | Elevated surfaces, deeper card panels |
+| Graphite | `#23252a` | `--color-graphite` | Subtle borders, dividers, ghost button outlines — low-contrast structural edges |
+| Smoke | `#383b3f` | `--color-smoke` | Hairline borders at higher contrast than graphite — section separators |
+| Ash | `#62666d` | `--color-ash` | Muted body text, inactive icons, secondary metadata |
+| Fog | `#8a8f98` | `--color-fog` | Tertiary text, placeholder copy, icon fills |
+| Mist | `#d0d6e0` | `--color-mist` | Secondary headings, button text on dark surfaces |
+| Bone | `#e5e5e6` | `--color-bone` | Near-white surface fills, high-contrast button text |
+| Paper | `#ffffff` | `--color-paper` | Primary headings, hero type, max-contrast emphasis text |
+| Acid Lime | `#e4f222` | `--color-acid-lime` | Primary action buttons, active nav indicators — electric accent that breaks the monochrome system |
+| Pulse Green | `#27a644` | `--color-pulse-green` | Green outline accent for tags, dividers, and focused UI edges. Use as a supporting accent, not as a status color |
+| Coral Red | `#eb5757` | `--color-coral-red` | Red wash for highlight backgrounds, decorative bands, and soft emphasis behind content. Use as a supporting accent, not as a status color |
+| Signal Teal | `#02b8cc` | `--color-signal-teal` | Decorative accent, informational icon fills |
+| Iris Violet | `#6366f1` | `--color-iris-violet` | Tag/badge fills — soft chromatic punctuation on tags and labels |
+| Lavender | `#8b5cf6` | `--color-lavender` | Secondary tag fills, category indicators |
 
-This freeze includes `Hero`, its header, all hero/header CSS rules, and `/mountains.svg`. **Do not change global fonts, reset rules, colors, tokens, buttons, or layout rules if doing so changes the hero.** Scope new styling within a below-the-fold wrapper. The only permitted code-level changes near the hero are nonvisual composition changes that keep it **pixel-equivalent**; document these if unavoidable.
+## Tokens — Typography
 
-Before editing: capture baseline desktop/mobile hero screenshots and the current Git diff. After editing: compare the same viewport sizes and verify the hero remains visually unchanged. A better-looking revised hero is still a failure.
+### Inter Variable — Primary UI and heading typeface — used across nav, body, headings, buttons, cards · `--font-inter-variable`
+- **Substitute:** Inter (variable), or system-ui as fallback
+- **Weights:** 300, 400, 510, 590
+- **Sizes:** 10, 11, 12, 13, 14, 15, 16, 17, 20, 24, 32, 48, 64, 72
+- **Line height:** 1.0–2.75
+- **Letter spacing:** -0.022em at 48–72px, -0.012em at 20–32px, -0.011em at 15px, -0.010em at 13–16px
+- **OpenType features:** `"cv01" on, "ss03" on, "zero" on`
+- **Role:** Primary UI and heading typeface — used across nav, body, headings, buttons, cards
 
-## 3. Source-of-truth hierarchy
+### Berkeley Mono — Code-adjacent UI text — issue IDs (ENG-2703), keyboard shortcuts, monospaced metadata · `--font-berkeley-mono`
+- **Substitute:** JetBrains Mono, IBM Plex Mono, or ui-monospace
+- **Weights:** 400
+- **Sizes:** 12, 14
+- **Line height:** 1.40–1.71
+- **Letter spacing:** -0.013em
+- **OpenType features:** `"cv01" on, "ss03" on`
+- **Role:** Code-adjacent UI text — issue IDs (ENG-2703), keyboard shortcuts, monospaced metadata
 
-1. **Explicit user direction**, especially hero preservation and black background below the hero.
-2. **Owner-supplied full-page screenshots** of `polar.sh`, `linear.app`, and `easyui.site`, placed in the repository root. Inspect the actual images; filenames/extensions may vary.
-3. **The existing approved hero** as a preserved boundary and brand transition.
-4. **Live rendered reference websites**, inspected in a browser for layout, pacing, behavior, mobile treatment, and detail. Their current pages may differ from the supplied screenshots; do not silently substitute today's live site for the owner's chosen screenshot.
-5. **This design.md** for product framing, constraints, design principles, and acceptance criteria.
-6. Existing Phase 9A components as product/implementation evidence, **not** as a required lower-page layout.
+### Type Scale
 
-The additional image labeled or identifiable as a SaaS landing-page **anatomy diagram** is an optional *structural diagnostic*, not a mandatory section list or art direction. We do **not** need pricing, partners, testimonials, FAQs, customer counters, or a newsletter because the diagram includes them. Use only sections justified by this product.
+| Role | Family | Weight | Size | Line Height | Letter Spacing | Token |
+|------|--------|--------|------|-------------|----------------|-------|
+| caption | — | — | 13px | 1.2 | — | `--text-caption` |
+| body-sm | — | — | 15px | 1.6 | -0.165px | `--text-body-sm` |
+| body-lg | — | — | 20px | 1.33 | -0.24px | `--text-body-lg` |
+| subheading | — | — | 24px | 1.33 | -0.288px | `--text-subheading` |
+| heading-sm | — | — | 32px | 1.13 | -0.704px | `--text-heading-sm` |
+| heading | — | — | 48px | 1 | -1.056px | `--text-heading` |
+| heading-lg | — | — | 64px | 1 | -1.408px | `--text-heading-lg` |
+| display | — | — | 72px | 1 | -1.584px | `--text-display` |
 
-If references conflict, preserve the nonnegotiable brief and document one intentional design decision. Do not combine conflicting reference styles into a generic compromise.
+## Tokens — Spacing & Shapes
 
-## 4. Product truth and audience
+**Base unit:** 4px
 
-**Product:** Workmesh, an AI-assisted operating system for small product/engineering teams.
+**Density:** compact
 
-**Audience:** Technical founders, software builders, startup teams, engineering/product leads, and portfolio reviewers who want to understand a complex capability quickly.
+### Spacing Scale
 
-**Actual capabilities:**
+| Name | Value | Token |
+|------|-------|-------|
+| 4 | 4px | `--spacing-4` |
+| 8 | 8px | `--spacing-8` |
+| 12 | 12px | `--spacing-12` |
+| 16 | 16px | `--spacing-16` |
+| 20 | 20px | `--spacing-20` |
+| 24 | 24px | `--spacing-24` |
+| 28 | 28px | `--spacing-28` |
+| 32 | 32px | `--spacing-32` |
+| 36 | 36px | `--spacing-36` |
+| 40 | 40px | `--spacing-40` |
+| 48 | 48px | `--spacing-48` |
+| 56 | 56px | `--spacing-56` |
+| 64 | 64px | `--spacing-64` |
+| 80 | 80px | `--spacing-80` |
+| 96 | 96px | `--spacing-96` |
+| 128 | 128px | `--spacing-128` |
 
-- Authenticated multi-tenant team workspaces and role-managed collaboration.
-- Projects, tasks, priorities, assignments, comments, due dates, and dependencies.
-- An AI plan proposed from a brief, **explicitly reviewed and approved by a human** before creating tasks.
-- Deterministic blocked/overdue/dependency-path risk computation, plus grounded health statements.
-- Markdown/plain-text team documents, manual embedding/reindexing, tenant-scoped semantic search, and cited/quoted answers.
-- Transactional audit history and permission enforcement.
+### Border Radius
 
-**What is NOT available:** paid plans, active customer logos/testimonials, public production hosting, autonomous AI task execution, predictive risk percentages, chat/video, PDF import, built-in notifications, enterprise compliance certifications, automatic background indexing, unlimited usage, real-time collaborative editing.
+| Element | Value |
+|---------|-------|
+| cards | 12px |
+| pills | 9999px |
+| small | 2px |
+| badges | 4px |
+| inputs | 6px |
+| buttons | 6px |
 
-Do not suggest the product is publicly hosted or available to customers. Static, clearly synthetic demo previews are acceptable. Functional CTAs must link to existing anchors or the real GitHub repository until authentication UI exists.
+### Shadows
 
-## 5. Visual identity — after the hero
+| Name | Value | Token |
+|------|-------|-------|
+| sm | `rgba(0, 0, 0, 0.4) 0px 2px 4px 0px` | `--shadow-sm` |
+| md | `rgba(0, 0, 0, 0.2) 0px 0px 12px 0px inset` | `--shadow-md` |
+| subtle | `rgb(35, 37, 42) 0px 0px 0px 1px inset` | `--shadow-subtle` |
+| subtle-2 | `rgba(0, 0, 0, 0.2) 0px 0px 0px 1px` | `--shadow-subtle-2` |
+| subtle-3 | `rgba(0, 0, 0, 0.01) 0px 5px 2px 0px, rgba(0, 0, 0, 0.04) ...` | `--shadow-subtle-3` |
+| xl | `rgba(8, 9, 10, 0.6) 0px 4px 32px 0px` | `--shadow-xl` |
+| subtle-4 | `rgba(255, 255, 255, 0.03) 0px 0px 0px 1px inset, rgba(255...` | `--shadow-subtle-4` |
+| subtle-5 | `rgba(0, 0, 0, 0.1) 0px 0px 0px 2px` | `--shadow-subtle-5` |
 
-**Core direction:** Black, precise, cinematic, product-first, technical but not cyberpunk. The dark world should feel designed, not like default `background: #000` with cards pasted over it.
+### Layout
 
-**Ground:** near-black `#090A0C` or `#0B0C0E`; very dark graphite sections such as `#101114`, with occasional slightly raised panels `#15171B`. The page background stays black/dark all the way through the final CTA and footer. No large white, cream, light gray, or off-white **section** backgrounds after the hero.
+- **Page max-width:** 1200px
+- **Section gap:** 96px
+- **Card padding:** 24px
+- **Element gap:** 8px
 
-**Text:** principal near-white `#F5F5F3`; supporting silver-gray around `#B1B5BE`; restrained tertiary gray only for truly tertiary roles. Maintain WCAG contrast on actual rendered surfaces; these are starting points, not blind hardcoded values.
+## Components
 
-**Borders:** 1px low-contrast graphite (`#27292E`), used only to define meaningful surfaces. Avoid an all-cards page and excess outlines.
+### Primary Action Button (Acid Lime)
+**Role:** High-emphasis CTA — the one chromatic button in the system
 
-**Accent:** primarily monochrome. Use a tiny controlled neutral-white/silver highlight or carefully justified status colors **inside illustrative product UI only**. Do not introduce a trendy purple gradient, fluorescent palette, or a different brand accent in every section.
+Background #e4f222, text #08090a, border-radius 6px, padding 10px 16px, Inter 14px / weight 510, letter-spacing -0.011em. Sits as the sole filled chromatic element — every other button on the site is neutral.
 
-**Depth:** layering through controlled lighting, image crops, fine borders, overlap, background falloff, and content scale. No stacks of glowing cards or ubiquitous blurry halos.
+### Nav Text Button
+**Role:** Top navigation items
 
-**Hero handoff:** the hero ends in dark mountain terrain. Continue that darkness into the first post-hero section as a deliberate, seamless transition. Do not replace, recolor, clip, or overlay the mountains; solve the transition in the content that follows.
+Transparent background, text #d0d6e0, padding 8px 12px, Inter 13px / weight 400. No border, no fill — pure typographic nav with underline on hover.
 
-All new colors and tokens must be **scoped to the post-hero marketing content**, e.g. `.landing-dark`. Do not reset root tokens, global text sizes, or selectors shared with the approved hero.
+### Pill Button
+**Role:** Tag chips, status pills, compact action triggers
 
-## 6. Typography: a primary design problem to solve
+Background rgba(255,255,255,0.05), text #d0d6e0, border-radius 9999px, padding 4px 12px, Inter 12–13px / weight 400.
 
-The current lower page feels templated partly because it repeats small eyebrow labels, soft-weight headlines, gray second-line spans, muted explanations, and tiny dashboard text. Break those habits.
+### Ghost / Outline Button
+**Role:** Secondary actions, less prominent CTAs
 
-- Use an intentional, excellent-quality open-license sans family for below-the-fold editorial typography. **Instrument Sans** is a candidate, subject to real font/metric inspection; another coherent face chosen from reference study is acceptable. One primary family is preferred. Keep the hero's existing Inter and metrics **unchanged**.
-- Treat type as a compositional element: decisive large headings, strong but not over-heavy weight, clear line lengths, simple rhythm, and expressive sizing where earned.
-- Avoid arbitrary `font-weight: 560/580` as the default headline look. Establish a few purposeful roles (display / section / product title / body / UI label / metadata).
-- Example desktop section headline range: `clamp(2.75rem, 4.8vw, 4.75rem)`; adjust optically to actual family and content. Mobile scales must preserve word shapes and line lengths.
-- Use purposeful negative letter spacing for large type only; start near `-0.035em` and tune to the face. Do not over-tighten paragraph or small UI text.
-- Body prose typically `16–18px`, comfortable leading, roughly 48–72 characters per line; important interface text must not be unreadably small.
-- Product preview hierarchy must remain legible at common laptop widths, not only when zoomed into a full-page screenshot. No wall of 9–11px labels.
-- Do not build every section heading from a black/white line followed by a faded-gray line. Use one strong readable headline and let the composition create contrast.
-- **Delete most eyebrow/kicker labels.** Do not add a micro-label above every headline. Only use a label when it is real UI metadata or an essential accessibility/organizational cue.
-- Avoid gratuitous all caps, faux-terminal/monospaced labels, excessive tracking, decorative italics, forced line breaks, and gradient type.
-- Verify typography at 200% browser zoom and narrow widths; check fallback behavior and webfont loading. Avoid layout shifts.
+Transparent background, border 1px #23252a, text #d0d6e0, border-radius 6px, padding 8px 12px, Inter 13px / weight 400.
 
-## 7. Visual storytelling and structure
+### Sign-up Button (Rounded Pill, Neutral)
+**Role:** High-emphasis nav CTA
 
-This is **not** a landing-page template checklist. Each section must demonstrate a different product truth and justify the vertical space it occupies.
+Background #ffffff, text #08090a, border-radius 9999px, padding 8px 16px, Inter 13px / weight 510. White pill against the dark nav bar — the second highest-contrast element after the acid-lime CTA.
 
-### 0. Existing hero — LOCKED
+### Card (Product Screenshot Frame)
+**Role:** Large showcase surface for product UI screenshots
 
-No changes. Same appearance and behavior at every breakpoint.
+Background #0f1011, border-radius 12px, inset shadow rgb(35,37,42) 0 0 0 1px, padding 24px. Hairline inner border defines the card edge — no outer shadow, no glow.
 
-### 1. Product in context — the immersive reveal
+### Card (Subtle)
+**Role:** Small content cards, nested panels
 
-First dark section directly beneath the mountains. Use one large, genuinely legible **dark-theme software preview** occupying much of the visual field, composed with precise browser chrome and believable task/project data. Pair it with one exceptionally concise editorial headline and minimal copy.
+Background rgba(255,255,255,0.02), border-radius 6px, shadow rgba(0,0,0,0.4) 0 2px 4px, padding 8px. Almost invisible — the card barely separates from the canvas.
 
-Do not put a huge white dashboard window onto a black section. Rework the preview design into a dark software interface. Prefer authentic information architecture, task hierarchy, meaningful status states, and substantial negative space over card-shaped placeholders or decorative numbers. This preview should be the strongest piece of evidence that the product exists.
+### Text Input
+**Role:** Form fields, search inputs
 
-### 2. Plan with AI, decide as a team
+Background rgba(255,255,255,0.02), border 1px rgba(255,255,255,0.08), text #d0d6e0, border-radius 6px, padding 12px 14px, Inter 14px / weight 400. Focus ring: border brightens to #d0d6e0.
 
-Show the actual **brief → proposed structured tasks/dependencies → explicit approval** workflow. A sophisticated dual-pane or progressive composition is appropriate, but it must not repeat Section 1's giant screenshot layout. Reveal the transaction's meaning: nothing becomes a real work item until an authorized human approves.
+### Badge / Status Tag
+**Role:** Issue status, category labels, inline metadata
 
-Keep it calm, legible, and accurate. Use no fake interactive buttons unless they genuinely work; static visual previews must not masquerade as operational app controls.
+Background rgba(255,255,255,0.05), text #8a8f98, border-radius 4px, padding 0px 6px, Inter 12px / weight 400. Color-coded variants use Pulse Green, Coral Red, Iris Violet, or Lavender fills.
 
-### 3. Dependencies and execution risks
+### Logo Mark
+**Role:** Brand identification in nav
 
-Give the dependency relationship its own distinct visual grammar. A clear directed path such as **Backend API → Frontend Integration → QA → Launch** is appropriate. Show why a delayed prerequisite matters through an emphasized path and concise explanation. Use actual dependency edges and directional semantics, not a generic vertical stack of identical rounded cards. No synthetic 'AI risk score' or predictive percentages.
+Linear wordmark + geometric glyph, Inter 16px / weight 510, color #ffffff. Glyph rendered as inline SVG in white.
 
-### 4. Knowledge, with provenance
+### Logo Bar (Customer Strip)
+**Role:** Social proof — customer logos in a horizontal row
 
-A precise document-search and answer/citation visual. Show a realistic snippet, a well-formed query, and a traceable source reference. Feature the citation relationship rather than decorative chat bubbles. This is source-grounded retrieval, not an omniscient AI chatbot.
+Neutral grey logos (Vercel, Cursor, Oscar, OpenAI, Coinbase, Cash App, Boom, Ramp) at #8a8f98–#d0d6e0, evenly spaced with 48–64px gaps, no card backgrounds.
 
-### 5. Final invitation and footer
+### Hero Gradient Floor
+**Role:** Atmospheric base under the product screenshot
 
-End with one short, confident closing statement and one **real** primary action, usually linking to GitHub until a legitimate sign-in route is available. Keep the final band and footer dark. Use a purposeful ending, not a giant generic gradient CTA card.
+Linear gradient from rgb(8,9,10) at 10% to rgb(208,214,224) at 100% — a subtle light wash that grounds the floating product UI against the void.
 
-**Editorial discretion:** You may combine or trim sections if the finished page is stronger and each actual core capability is still communicated. Do not add new sections to fill a template. No pricing, logos, testimonials, FAQ, fictitious metrics, compliance badges, blog, or newsletter.
+## Do's and Don'ts
 
-## 8. Layout and pacing
+### Do
+- Use Inter Variable with font-feature-settings 'cv01' on, 'ss03' on, 'zero' on — these alternate glyphs define Linear's typographic identity
+- Use #e4f222 exclusively for the single primary action per view — never for decoration, never for secondary buttons
+- Set body text at 16px Inter weight 400 with line-height 1.5 — larger reading sizes (17px+ at weight 590) are reserved for body emphasis blocks
+- Use letter-spacing -0.022em at 48px and above — tight tracking is non-negotiable for display type
+- Set card radius to 12px, button radius to 6px, pill radius to 9999px — three radii is the entire radius vocabulary
+- Use 0.5px hairline borders (#23252a or #383b3f) instead of shadows for surface separation — Linear's elevation comes from borders and subtle inner shadows
+- Keep section gaps at 96px and element gaps at 8px — the 8/12/24/96 spacing ladder is the rhythm
 
-- The first post-hero section may be more immersive and asymmetrical than the old page. Do not default to identical `heading left / helper text right / giant card below` on every section.
-- Create a recognizable rhythm of **open space → one dominant product visual → closely related explanatory detail → next visual story**.
-- Each section should have a distinct information hierarchy: product reveal, transaction/workflow, causal dependency story, document/evidence story, close.
-- Use a stable max-width grid (approximately 1180–1280px depending on browser research) but allow purposeful bleed, asymmetric cropping and offsets.
-- Vertical space is deliberate, not an excuse for underdeveloped content. Avoid enormous empty gaps and uniform 128px padding everywhere.
-- Full-bleed or large product visuals may anchor dark sections; do not repeat screenshot-in-rounded-white-card presentations.
-- Avoid nested cards, tiled feature grids, repetitive icon boxes, gradient blobs, random floating chips, synthetic metrics, and status-badge soup.
-- Keep main reading paths obvious at a glance. Every visual should serve a product claim.
+### Don't
+- Do not use bold weights (700+) — Linear's type scale caps at weight 590, the system deliberately avoids heavy display weights
+- Do not use decorative gradients on buttons, cards, or text — gradients are reserved for the hero atmospheric floor only
+- Do not introduce additional chromatic accent colors as actions — the acid-lime button is the only chromatic UI element
+- Do not use large radii (16px+) on cards or panels — 12px is the max card radius in this system
+- Do not use shadows to separate cards from the canvas — use hairline borders (#23252a) and inner inset shadows instead
+- Do not use chromatic text colors for body copy — all body text sits in the #d0d6e0 / #8a8f98 / #62666d grey scale
+- Do not use Berkeley Mono for headings or marketing copy — it is reserved for issue IDs, keyboard shortcuts, and technical metadata
 
-## 9. Motion and components
+## Surfaces
 
-- Motion should communicate entrance, change, or spatial relationship; use few purposeful moments, not an identical scroll animation in every section.
-- Prefer CSS for simple hover/focus and reveal behavior. Use EasyUI components only after examining actual source/license/dependencies and when they tangibly improve the specific interaction. Do not install a large animation stack just to satisfy a component-library name.
-- Honor reduced motion and keyboard navigation. Never hide required content behind interaction or animation.
-- Product mockups can be static, but apparent controls must be clearly illustrative or actually functional.
-- Every live CTA/anchor works. Preserve existing Product/Features/How it Works navigation targets or remap section IDs **without altering the approved nav's markup or visual appearance**.
+| Level | Name | Value | Purpose |
+|-------|------|-------|---------|
+| 0 | Void | `#08090a` | Page canvas — the default full-bleed background |
+| 1 | Carbon | `#0f1011` | Card surfaces, product screenshot frames, nav containers |
+| 2 | Obsidian | `#161718` | Elevated panels, deeper nested surfaces |
+| 3 | Slate | `#23252a` | Interactive surface tint, ghost button fills, border-adjacent backgrounds |
 
-## 10. Impeccable skill — required workflow
+## Elevation
 
-The owner has installed **pbakaus/impeccable** in VS Code. It must be **used**, not merely cited.
+Elevation in Linear's system is achieved almost entirely through hairline borders (0.5px #23252a or 1px inset #23252a) and subtle dark drop shadows (rgba(0,0,0,0.4) 0 2px 4px) rather than layered shadow stacks. The visual hierarchy comes from the surface-level progression (#08090a → #0f1011 → #161718 → #23252a) and border definition, not from ambient shadow. The acid-lime CTA button uses an inset shadow stack (0px 5px 2px / 0px 3px 2px / 0px 1px 1px) — the only place in the system where a real shadow is applied to a chrome element.
 
-- Discover the installed version and read the actual `SKILL.md`. For Codex, the entry point is normally **`$impeccable`**, not an assumed Claude-style slash command.
-- From the project root, run the skill's **context setup once per session**, using its own installed launcher and OS-specific instructions. On Windows the skill describes `scripts/impeccable.cmd` as a fallback when `sh` is unavailable.
-- Explicitly read this **root `design.md`** and the supplied screenshots before planning. Impeccable commonly uses uppercase `DESIGN.md` and `PRODUCT.md`: if the installed version requires uppercase files, safely supply this user-owned brief as its durable visual authority. Never auto-generate a conflicting old-design `DESIGN.md` over this direction; do not overwrite the user-provided `design.md`.
-- Use the **Persuade** visitor mode for this landing page. The brief clearly calls for a **replacement visual world below the hero**, not a whole-site redesign.
-- Run a real **critique** of the current **below-the-fold** page using browser and detector evidence; keep the hero out of redesign scope.
-- Work through typography (`typeset`) and composition/spacing (`layout`) with the relevant installed playbooks. Read `craft-floor.md` immediately before UI edits as the skill directs.
-- Use `distill` to remove redundant copy, labels, card scaffolding and gratuitous sections; `quieter` only where visual noise remains; `polish` for finish; and `audit` for responsiveness, accessibility and performance. Run skills according to their instructions and target paths, not by simulating command names in the final report.
-- Run Impeccable's deterministic anti-slop detector on the changed UI files and, where supported, the rendered local URL. Act on real findings, recording narrow intentional exceptions only with reason.
-- Avoid Impeccable live-mode auto-apply or other workflows that launch a second unrestricted coding agent; normal Codex browser inspection is sufficient. Do not relax repository permissions or transmit secrets to browser/skill tooling.
-- Verification must include a **hero before/after screenshot comparison** and at least one batched post-hero desktop/mobile review.
+## Imagery
 
-## 11. Implementation and quality boundaries
+Linear's visual language is product-screenshot-first: the hero and section illustrations are real Linear app UI captured at full fidelity — issue cards, kanban boards, AI agent panels, command palettes — placed inside framed card containers with hairline borders. No stock photography, no lifestyle imagery, no abstract illustration. Logos appear as a customer strip in neutral grey (#8a8f98) at uniform size. Icons are minimal line-art SVGs in single-color grey scale. The hero screenshot floats on a subtle linear gradient (dark-to-light) that creates atmospheric depth without literal scenery. Every visual element is a functional artifact of the product itself.
 
-- Next.js App Router, existing React/TypeScript stack. Keep static marketing rendering server-first.
-- No backend changes: 45 existing API operations, Auth, Drizzle, migrations, Gemini, and Supabase remain untouched.
-- Avoid modifying the original hero, navbar, shared global tokens or SVG. Isolate new typography and dark surfaces under a new wrapper.
-- Use the minimum viable component structure with clear responsibilities; do not overengineer or add unnecessary dependencies.
-- No new authenticated frontend screens; no fake auth or dashboard links.
-- No real Gemini calls, Supabase mutations, or billing changes for this redesign.
-- All preview data remains synthetic and clearly presented as such.
-- Accessibility: WCAG AA text contrast, proper landmarks, keyboard/focus, no hidden product content, reduced-motion, zoom and touch responsiveness.
-- Performance: responsive vector/images, stable dimensions, minimal client JS, no layout shift, sensible text loading.
-- QA desktop 1440x900 and 1280x800, tablet 768x1024, phone 390x844 and a narrow phone; inspect the hero separately at identical viewport size pre/post.
-- Run lint, typecheck, offline tests (existing baseline 499), build, formatting, relevant browser/accessibility tests and OpenAPI route checks. Do not claim unchanged hero without visual proof.
-- Record actual reference screenshot filenames, chosen design decisions, Impeccable invocation/results, visual QA evidence, and any remaining gaps in documentation.
+## Layout
 
-## 12. Approval gate
+Layout is max-width contained at ~1200px, centered, with full-bleed dark backgrounds extending to viewport edges. The hero is a left-aligned oversized headline (64–72px) paired with a right-aligned link CTA, followed by a large product screenshot that bleeds beyond the max-width slightly. Section rhythm alternates between text-left/image-right 2-column compositions and full-width product showcase bands, separated by 96px vertical gaps. The customer logo strip is a single horizontal row. The page never uses 3-column card grids or masonry — information density stays low, with most sections using generous whitespace and a single focal point per screen. Navigation is a fixed top bar with left-aligned logo and right-aligned links, no sidebar, no mega-menu.
 
-This redesign is acceptable when a reviewer sees:
+## Agent Prompt Guide
 
-1. **The hero is visually unchanged**, including header/navigation, mountain landscape, typography, desktop and mobile composition.
-2. **Everything below the hero is consistently black/dark**, through the footer, with no large light sections or white dashboard preview.
-3. Typography reads like a deliberate editorial brand, not generic stacked AI template sections.
-4. Each product capability is shown through a different, credible, well-composed product visual.
-5. Reference screenshots visibly inform hierarchy, spacing, crops and details, without copied logos/assets or irrelevant sections.
-6. Impeccable was genuinely run, and its critique, typography, layout, distillation and audit findings were applied where relevant.
-7. The site works, remains accessible and fast, and the **completed backend is untouched**.
+**Quick Color Reference:**
+- text (primary heading): #ffffff
+- text (body): #d0d6e0
+- text (muted): #8a8f98
+- background (canvas): #08090a
+- background (card): #0f1011
+- border (hairline): #23252a
+- accent (CTA): #e4f222
+- primary action: #e4f222 (filled action)
 
-**A Lighthouse score is not proof of visual quality. Visual judgment and side-by-side reference comparison are mandatory.**
+**3-5 Example Component Prompts:**
+
+1. **Hero headline block:** Full-bleed #08090a canvas. Headline at 64px Inter Variable weight 510, color #ffffff, letter-spacing -0.022em, line-height 1.0. Subtext at 16px Inter weight 400, color #8a8f98. No button — secondary link text in #d0d6e0 with arrow glyph.
+
+2. **Product screenshot card:** Background #0f1011, border-radius 12px, inset border 1px #23252a via box-shadow, padding 24px. Contains a simulated app UI at full opacity over the card surface. No outer drop shadow.
+
+3. **Acid-lime primary action button:** Background #e4f222, text #08090a, border-radius 6px, padding 10px 16px, Inter 14px weight 510, letter-spacing -0.011em. Only one per view.
+
+4. **Nav top bar:** Background #08090a (transparent over canvas), padding 16px horizontal, max-width 1200px centered. Logo wordmark #ffffff at 16px weight 510 left-aligned. Nav links #d0d6e0 at 13px weight 400, 8px gaps. Right-aligned white pill sign-up button: bg #ffffff, text #08090a, border-radius 9999px, padding 8px 16px.
+
+5. **Status badge row:** Horizontal flex, 8px gap. Each badge: background rgba(255,255,255,0.05), text #8a8f98, border-radius 4px, padding 0px 6px, Inter 12px weight 400. Color-coded variants: #27a644 for success, #eb5757 for error, #6366f1 for tags.
+
+## Type Scale Detail
+
+Display: 72px / 510 / lh 1.0 / ls -0.022em
+Hero: 64px / 510 / lh 1.0 / ls -0.022em
+Section heading: 48px / 510 / lh 1.0 / ls -0.022em
+Subheading: 32px / 400 / lh 1.13 / ls -0.022em
+Heading: 24px / 400 / lh 1.33 / ls -0.012em
+Body emphasis: 20px / 590 / lh 1.33 / ls -0.012em
+Body large: 17px / 590 / lh 1.6 / ls default
+Body: 16px / 400 / lh 1.5 / ls default
+Body small: 15px / 400 / lh 1.6 / ls -0.011em
+Caption: 13px / 400 / lh 1.2 / ls default
+Label: 12px / 400 / lh 1.4 / ls default
+Micro: 10px / 510 / lh 1.5 / ls default
+
+## Similar Brands
+
+- **Vercel** — Same dark-canvas-first approach with hairline borders, tight Inter typography, and product-screenshot-as-hero layout — both treat the product UI as the visual content rather than illustration
+- **Cursor** — Identical midnight dark mode with acid-lime accent CTA, compact Inter type at 400–510 weights, and product-screenshot showcase cards at 12px radius
+- **Raycast** — Shared dark precision-instrument aesthetic — compact spacing, 6px button radius, monochromatic chrome with a single functional accent color for active states
+- **Framer** — Same dark-canvas layout language with large 48–64px Inter headings at tight tracking, product-screenshot hero cards, and minimal ornament between sections
+
+## Quick Start
+
+### CSS Custom Properties
+
+```css
+:root {
+  /* Colors */
+  --color-void: #08090a;
+  --color-carbon: #0f1011;
+  --color-obsidian: #161718;
+  --color-graphite: #23252a;
+  --color-smoke: #383b3f;
+  --color-ash: #62666d;
+  --color-fog: #8a8f98;
+  --color-mist: #d0d6e0;
+  --color-bone: #e5e5e6;
+  --color-paper: #ffffff;
+  --color-acid-lime: #e4f222;
+  --color-pulse-green: #27a644;
+  --color-coral-red: #eb5757;
+  --color-signal-teal: #02b8cc;
+  --color-iris-violet: #6366f1;
+  --color-lavender: #8b5cf6;
+
+  /* Typography — Font Families */
+  --font-inter-variable: 'Inter Variable', ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+  --font-berkeley-mono: 'Berkeley Mono', ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+
+  /* Typography — Scale */
+  --text-caption: 13px;
+  --leading-caption: 1.2;
+  --text-body-sm: 15px;
+  --leading-body-sm: 1.6;
+  --tracking-body-sm: -0.165px;
+  --text-body-lg: 20px;
+  --leading-body-lg: 1.33;
+  --tracking-body-lg: -0.24px;
+  --text-subheading: 24px;
+  --leading-subheading: 1.33;
+  --tracking-subheading: -0.288px;
+  --text-heading-sm: 32px;
+  --leading-heading-sm: 1.13;
+  --tracking-heading-sm: -0.704px;
+  --text-heading: 48px;
+  --leading-heading: 1;
+  --tracking-heading: -1.056px;
+  --text-heading-lg: 64px;
+  --leading-heading-lg: 1;
+  --tracking-heading-lg: -1.408px;
+  --text-display: 72px;
+  --leading-display: 1;
+  --tracking-display: -1.584px;
+
+  /* Typography — Weights */
+  --font-weight-light: 300;
+  --font-weight-regular: 400;
+  --font-weight-w510: 510;
+  --font-weight-w590: 590;
+
+  /* Spacing */
+  --spacing-unit: 4px;
+  --spacing-4: 4px;
+  --spacing-8: 8px;
+  --spacing-12: 12px;
+  --spacing-16: 16px;
+  --spacing-20: 20px;
+  --spacing-24: 24px;
+  --spacing-28: 28px;
+  --spacing-32: 32px;
+  --spacing-36: 36px;
+  --spacing-40: 40px;
+  --spacing-48: 48px;
+  --spacing-56: 56px;
+  --spacing-64: 64px;
+  --spacing-80: 80px;
+  --spacing-96: 96px;
+  --spacing-128: 128px;
+
+  /* Layout */
+  --page-max-width: 1200px;
+  --section-gap: 96px;
+  --card-padding: 24px;
+  --element-gap: 8px;
+
+  /* Border Radius */
+  --radius-sm: 2px;
+  --radius-md: 6px;
+  --radius-xl: 12px;
+  --radius-2xl: 16px;
+  --radius-2xl-2: 22px;
+  --radius-full: 400px;
+  --radius-full-2: 9999px;
+
+  /* Named Radii */
+  --radius-cards: 12px;
+  --radius-pills: 9999px;
+  --radius-small: 2px;
+  --radius-badges: 4px;
+  --radius-inputs: 6px;
+  --radius-buttons: 6px;
+
+  /* Shadows */
+  --shadow-sm: rgba(0, 0, 0, 0.4) 0px 2px 4px 0px;
+  --shadow-md: rgba(0, 0, 0, 0.2) 0px 0px 12px 0px inset;
+  --shadow-subtle: rgb(35, 37, 42) 0px 0px 0px 1px inset;
+  --shadow-subtle-2: rgba(0, 0, 0, 0.2) 0px 0px 0px 1px;
+  --shadow-subtle-3: rgba(0, 0, 0, 0.01) 0px 5px 2px 0px, rgba(0, 0, 0, 0.04) 0px 3px 2px 0px, rgba(0, 0, 0, 0.07) 0px 1px 1px 0px, rgba(0, 0, 0, 0.08) 0px 0px 1px 0px;
+  --shadow-xl: rgba(8, 9, 10, 0.6) 0px 4px 32px 0px;
+  --shadow-subtle-4: rgba(255, 255, 255, 0.03) 0px 0px 0px 1px inset, rgba(255, 255, 255, 0.04) 0px 1px 0px 0px inset, rgba(0, 0, 0, 0.6) 0px 0px 0px 1px, rgba(0, 0, 0, 0.1) 0px 4px 4px 0px;
+  --shadow-subtle-5: rgba(0, 0, 0, 0.1) 0px 0px 0px 2px;
+
+  /* Surfaces */
+  --surface-void: #08090a;
+  --surface-carbon: #0f1011;
+  --surface-obsidian: #161718;
+  --surface-slate: #23252a;
+}
+```
+
+### Tailwind v4
+
+```css
+@theme {
+  /* Colors */
+  --color-void: #08090a;
+  --color-carbon: #0f1011;
+  --color-obsidian: #161718;
+  --color-graphite: #23252a;
+  --color-smoke: #383b3f;
+  --color-ash: #62666d;
+  --color-fog: #8a8f98;
+  --color-mist: #d0d6e0;
+  --color-bone: #e5e5e6;
+  --color-paper: #ffffff;
+  --color-acid-lime: #e4f222;
+  --color-pulse-green: #27a644;
+  --color-coral-red: #eb5757;
+  --color-signal-teal: #02b8cc;
+  --color-iris-violet: #6366f1;
+  --color-lavender: #8b5cf6;
+
+  /* Typography */
+  --font-inter-variable: 'Inter Variable', ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+  --font-berkeley-mono: 'Berkeley Mono', ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+
+  /* Typography — Scale */
+  --text-caption: 13px;
+  --leading-caption: 1.2;
+  --text-body-sm: 15px;
+  --leading-body-sm: 1.6;
+  --tracking-body-sm: -0.165px;
+  --text-body-lg: 20px;
+  --leading-body-lg: 1.33;
+  --tracking-body-lg: -0.24px;
+  --text-subheading: 24px;
+  --leading-subheading: 1.33;
+  --tracking-subheading: -0.288px;
+  --text-heading-sm: 32px;
+  --leading-heading-sm: 1.13;
+  --tracking-heading-sm: -0.704px;
+  --text-heading: 48px;
+  --leading-heading: 1;
+  --tracking-heading: -1.056px;
+  --text-heading-lg: 64px;
+  --leading-heading-lg: 1;
+  --tracking-heading-lg: -1.408px;
+  --text-display: 72px;
+  --leading-display: 1;
+  --tracking-display: -1.584px;
+
+  /* Spacing */
+  --spacing-4: 4px;
+  --spacing-8: 8px;
+  --spacing-12: 12px;
+  --spacing-16: 16px;
+  --spacing-20: 20px;
+  --spacing-24: 24px;
+  --spacing-28: 28px;
+  --spacing-32: 32px;
+  --spacing-36: 36px;
+  --spacing-40: 40px;
+  --spacing-48: 48px;
+  --spacing-56: 56px;
+  --spacing-64: 64px;
+  --spacing-80: 80px;
+  --spacing-96: 96px;
+  --spacing-128: 128px;
+
+  /* Border Radius */
+  --radius-sm: 2px;
+  --radius-md: 6px;
+  --radius-xl: 12px;
+  --radius-2xl: 16px;
+  --radius-2xl-2: 22px;
+  --radius-full: 400px;
+  --radius-full-2: 9999px;
+
+  /* Shadows */
+  --shadow-sm: rgba(0, 0, 0, 0.4) 0px 2px 4px 0px;
+  --shadow-md: rgba(0, 0, 0, 0.2) 0px 0px 12px 0px inset;
+  --shadow-subtle: rgb(35, 37, 42) 0px 0px 0px 1px inset;
+  --shadow-subtle-2: rgba(0, 0, 0, 0.2) 0px 0px 0px 1px;
+  --shadow-subtle-3: rgba(0, 0, 0, 0.01) 0px 5px 2px 0px, rgba(0, 0, 0, 0.04) 0px 3px 2px 0px, rgba(0, 0, 0, 0.07) 0px 1px 1px 0px, rgba(0, 0, 0, 0.08) 0px 0px 1px 0px;
+  --shadow-xl: rgba(8, 9, 10, 0.6) 0px 4px 32px 0px;
+  --shadow-subtle-4: rgba(255, 255, 255, 0.03) 0px 0px 0px 1px inset, rgba(255, 255, 255, 0.04) 0px 1px 0px 0px inset, rgba(0, 0, 0, 0.6) 0px 0px 0px 1px, rgba(0, 0, 0, 0.1) 0px 4px 4px 0px;
+  --shadow-subtle-5: rgba(0, 0, 0, 0.1) 0px 0px 0px 2px;
+}
+```

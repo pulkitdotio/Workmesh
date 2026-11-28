@@ -1,5 +1,5 @@
 import { ArrowUpRightIcon } from "@phosphor-icons/react/ssr";
-import { ProjectWindow } from "./product-scenes";
+import { ProjectSchedule } from "./product-scenes";
 
 export function ProductPreview() {
   return (
@@ -9,13 +9,15 @@ export function ProductPreview() {
       aria-labelledby="product-heading"
       tabIndex={-1}
     >
-      <div className="mm-container">
-        <header className="mm-product-heading">
+      <div className="mm-shell">
+        <header className="mm-overview-intro">
           <h2 id="product-heading">Your project after approval</h2>
+          <p className="mm-lead">
+            Give each task an owner and a due date, then follow the work through
+            to release.
+          </p>
         </header>
-        <div className="mm-product-stage">
-          <ProjectWindow />
-        </div>
+        <ProjectSchedule />
         <nav
           className="mm-product-links"
           aria-label="Explore the product examples"

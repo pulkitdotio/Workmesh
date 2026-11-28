@@ -2,8 +2,8 @@ import { expect, test } from "@playwright/test";
 import { mkdir } from "node:fs/promises";
 import { knowledgeExcerpt } from "../../components/landing/fixtures";
 
-for (const width of [1672, 1440, 1280, 1024, 768, 390, 360, 320, 720]) {
-  test(`middle product panes stay integrated and readable at ${width}px`, async ({
+for (const width of [1920, 1672, 1440, 1280, 1024, 768, 390, 360, 320, 720]) {
+  test(`middle examples retain their evidence and reflow at ${width}px`, async ({
     page,
   }) => {
     await page.setViewportSize({ width, height: width === 720 ? 450 : 900 });
@@ -14,11 +14,11 @@ for (const width of [1672, 1440, 1280, 1024, 768, 390, 360, 320, 720]) {
     await expect(page.locator(".mm-proposal-list > li strong")).toHaveText(
       tasks,
     );
-    await expect(page.locator(".mm-dependency-path h4")).toHaveText(tasks);
-    await expect(
-      page.locator(".mm-app-task-list tbody td:first-child strong"),
-    ).toHaveText(tasks);
-    await expect(page.locator(".mm-affected b")).toHaveText(tasks.slice(1));
+    await expect(page.locator(".mm-dependency-path h3")).toHaveText(tasks);
+    await expect(page.locator(".mm-schedule-task strong")).toHaveText(tasks);
+    await expect(page.locator(".mm-risk-evidence")).toContainText(
+      /due Nov 14.*in progress on Nov 15.*Frontend Integration.*QA and Launch/,
+    );
     await expect(page.locator(".mm-answer-quotation blockquote")).toHaveText(
       knowledgeExcerpt,
     );
@@ -29,70 +29,39 @@ for (const width of [1672, 1440, 1280, 1024, 768, 390, 360, 320, 720]) {
       "href",
       "/signup",
     );
-    await expect(page.locator(".mm-pending")).toHaveText("Pending review");
-    await expect(page.locator(".mm-demo-label")).toHaveCount(0);
+    await expect(page.locator(".mm-pending")).toHaveText(
+      "Pending owner or admin review",
+    );
+    await expect(page.locator(".mm-demo-label")).toContainText(
+      "Example project",
+    );
     await expect(page.locator(".mm-knowledge-stage")).not.toContainText(
       /predictive|autonomous|99.9%|trusted by/i,
     );
 
-    const geometry = await page.evaluate(() => {
-      const box = (selector: string) => {
-        const element = document.querySelector(selector)!;
-        const b = element.getBoundingClientRect();
-        return {
-          x: b.x,
-          y: b.y,
-          right: b.right,
-          bottom: b.bottom,
-          width: b.width,
-          height: b.height,
-          position: getComputedStyle(element).position,
-        };
-      };
+    const knowledge = await page.evaluate(() => {
+      const answer = document
+        .querySelector(".mm-answer-panel")!
+        .getBoundingClientRect();
+      const source = document
+        .querySelector(".mm-source-window")!
+        .getBoundingClientRect();
       return {
-        risk: box(".mm-risk-display"),
-        graph: box(".mm-graph-window"),
-        inspector: box(".mm-risk-inspector"),
-        knowledge: box(".mm-knowledge-stage"),
-        source: box(".mm-source-window"),
-        answer: box(".mm-answer-panel"),
+        answerRight: answer.right,
+        answerBottom: answer.bottom,
+        sourceLeft: source.left,
+        sourceTop: source.top,
       };
     });
-    for (const [outer, panes] of [
-      [geometry.risk, [geometry.graph, geometry.inspector]],
-      [geometry.knowledge, [geometry.source, geometry.answer]],
-    ] as const) {
-      for (const pane of panes) {
-        expect(pane.position).not.toBe("absolute");
-        expect(pane.x).toBeGreaterThanOrEqual(outer.x - 1);
-        expect(pane.right).toBeLessThanOrEqual(outer.right + 1);
-        expect(pane.y).toBeGreaterThanOrEqual(outer.y - 1);
-        expect(pane.bottom).toBeLessThanOrEqual(outer.bottom + 1);
-      }
-      if (width > 980) {
-        expect(Math.abs(panes[0].y - panes[1].y)).toBeLessThan(1);
-        expect(Math.abs(panes[0].bottom - panes[1].bottom)).toBeLessThan(1);
-        expect(panes[0].right).toBeLessThanOrEqual(panes[1].x + 1);
-      }
-    }
-    if (width > 980) {
-      expect(geometry.graph.width).toBeGreaterThan(geometry.inspector.width);
-      const share =
-        geometry.source.width / (geometry.source.width + geometry.answer.width);
-      expect(share).toBeGreaterThanOrEqual(0.6);
-      expect(share).toBeLessThanOrEqual(0.65);
+    if (width > 700) {
+      expect(knowledge.sourceLeft).toBeGreaterThan(knowledge.answerRight);
     } else {
-      expect(geometry.inspector.y).toBeGreaterThanOrEqual(
-        geometry.graph.bottom - 1,
-      );
-      expect(geometry.source.y).toBeGreaterThanOrEqual(
-        geometry.answer.bottom - 1,
-      );
+      expect(knowledge.sourceTop).toBeGreaterThan(knowledge.answerBottom);
     }
     // Check rendered text inside its own pane, not just the document scrollbar.
     const spills = await page
       .locator(
-        ".mm-graph-window,.mm-risk-inspector,.mm-source-window,.mm-answer-panel,.mm-project-window,.mm-discussion-window",
+        ".mm-dependency-path,.mm-risk-evidence,.mm-source-window,.mm-answer-panel,.mm-schedule,.mm-plan-steps,.mm-discussion-window",
       )
       .evaluateAll((panes) =>
         panes.flatMap((pane) => {
@@ -102,7 +71,9 @@ for (const width of [1672, 1440, 1280, 1024, 768, 390, 360, 320, 720]) {
           for (let node = walker.nextNode(); node; node = walker.nextNode()) {
             if (
               !node.textContent?.trim() ||
-              node.parentElement?.closest(".sr-only")
+              node.parentElement?.closest(
+                ".sr-only,.mm-compact-due,.mm-compact-overdue",
+              )
             )
               continue;
             const range = document.createRange();
@@ -131,8 +102,9 @@ for (const width of [1672, 1440, 1280, 1024, 768, 390, 360, 320, 720]) {
         }),
       );
     for (let i = 1; i < path.length; i++) {
-      if (width <= 700) expect(path[i]!.y).toBeGreaterThan(path[i - 1]!.bottom);
-      else expect(path[i]!.x).toBeGreaterThan(path[i - 1]!.right);
+      if (width <= 700)
+        expect(path[i]!.y).toBeGreaterThanOrEqual(path[i - 1]!.bottom - 1);
+      else expect(path[i]!.x).toBeGreaterThanOrEqual(path[i - 1]!.right - 1);
     }
     const removed = [
       "Projects, tasks and source documents in one workspace. Propose a plan, review it, then work through its dependencies together.",

@@ -17,6 +17,7 @@ const redesigned = new Set([
   "app/page.tsx",
   "src/components/landing/dark.css",
   "src/components/landing/features.tsx",
+  "src/components/landing/fixtures.ts",
   "src/components/landing/product-preview.tsx",
 ]);
 

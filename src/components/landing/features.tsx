@@ -2,15 +2,13 @@ import {
   ArrowDownIcon,
   ArrowRightIcon,
   ArrowUpRightIcon,
-  CheckCircleIcon,
-  CircleIcon,
+  CheckIcon,
   FileTextIcon,
   GitBranchIcon,
-  LockSimpleIcon,
-  ShieldCheckIcon,
   WarningCircleIcon,
+  XIcon,
 } from "@phosphor-icons/react/ssr";
-import { dependencyPath, knowledgeExcerpt, previewTasks } from "./fixtures";
+import { knowledgeExcerpt, previewTasks } from "./fixtures";
 
 export function Planning() {
   return (
@@ -20,79 +18,72 @@ export function Planning() {
       aria-labelledby="planning-heading"
       tabIndex={-1}
     >
-      <div className="mm-container mm-planning-layout">
-        <div className="mm-planning-editorial">
+      <div className="mm-shell">
+        <header className="mm-section-intro">
           <h2 id="planning-heading">Review the proposed work</h2>
-          <ol className="mm-plan-steps" aria-label="Planning workflow">
-            <li>
-              <span>1</span> Write a brief
-            </li>
-            <li>
-              <span>2</span> Review the proposal
-            </li>
-            <li>
-              <span>3</span> Approve or reject
-            </li>
-          </ol>
-          <a className="mm-text-link" href="/signup">
-            Start your first plan <ArrowRightIcon aria-hidden="true" />
-          </a>
-        </div>
-        <figure
-          className="mm-plan-window mm-ui"
-          aria-label="Synthetic Plan Studio proposal awaiting an authorized human decision"
+          <p className="mm-lead">
+            AI drafts tasks and dependencies from your brief.
+          </p>
+        </header>
+        <ol
+          className="mm-plan-steps"
+          role="list"
+          aria-label="Example planning workflow"
         >
-          <div className="mm-window-bar">
-            <span>Plan Studio / Onboarding launch</span>
-            <span className="mm-pending">
-              <CircleIcon aria-hidden="true" /> Pending review
-            </span>
-          </div>
-          <div className="mm-brief">
-            <span className="mm-meta">Your brief</span>
+          <li className="mm-plan-brief">
+            <h3>Write a brief</h3>
             <blockquote>
               Plan an onboarding launch with an authentication API, frontend
               integration, QA, and a release.
             </blockquote>
-          </div>
-          <div className="mm-plan-proposal">
-            <div className="mm-proposal-title">
-              <h3>Proposed tasks</h3>
-              <span className="mm-meta">4 tasks · 3 dependencies</span>
-            </div>
-            <div className="mm-proposal-table-head" aria-hidden="true">
-              <span>Task</span>
-              <span>Prerequisite</span>
-            </div>
-            <ol className="mm-proposal-list">
-              {previewTasks.map((task, i) => (
-                <li key={task.id}>
-                  <div>
-                    <span className="mm-proposal-index">{i + 1}</span>
+          </li>
+          <li className="mm-plan-proposal">
+            <h3>Review the proposal</h3>
+            <ol
+              className="mm-proposal-list"
+              role="list"
+              aria-label="Proposed tasks and prerequisites"
+            >
+              {previewTasks.map((task, index) => {
+                const prerequisite = previewTasks[index - 1];
+                return (
+                  <li key={task.id}>
                     <strong>{task.title}</strong>
-                    <span className="mm-task-priority">{task.priority}</span>
-                  </div>
-                  <span className="mm-prerequisite">
-                    {i === 0 ? (
-                      <>
-                        <CheckCircleIcon aria-hidden="true" /> Ready to start
-                      </>
-                    ) : (
-                      <>
-                        <GitBranchIcon aria-hidden="true" />{" "}
-                        {previewTasks[i - 1]?.title}
-                      </>
-                    )}
-                  </span>
-                </li>
-              ))}
+                    <span>
+                      {prerequisite
+                        ? `After ${prerequisite.title}`
+                        : "No prerequisite"}
+                    </span>
+                  </li>
+                );
+              })}
             </ol>
-          </div>
-          <figcaption className="mm-approval-lock">
-            <LockSimpleIcon aria-hidden="true" />
-            <span>No tasks created until an owner or admin approves.</span>
-          </figcaption>
-        </figure>
+          </li>
+          <li className="mm-plan-decision">
+            <h3>Approve or reject</h3>
+            <p className="mm-pending">Pending owner or admin review</p>
+            <dl>
+              <div>
+                <dt>
+                  <CheckIcon aria-hidden="true" /> Approve
+                </dt>
+                <dd>Creates the tasks and dependencies.</dd>
+              </div>
+              <div>
+                <dt>
+                  <XIcon aria-hidden="true" /> Reject
+                </dt>
+                <dd>Closes it without creating tasks.</dd>
+              </div>
+            </dl>
+          </li>
+        </ol>
+        <div className="mm-plan-foot">
+          <p>No tasks created until an owner or admin approves.</p>
+          <a className="mm-start-plan" href="/signup">
+            Start your first plan <ArrowRightIcon aria-hidden="true" />
+          </a>
+        </div>
       </div>
     </section>
   );
@@ -106,91 +97,54 @@ export function Dependencies() {
       aria-labelledby="risks-heading"
       tabIndex={-1}
     >
-      <div className="mm-container">
-        <h2 id="risks-heading">Follow a delayed prerequisite</h2>
-        <div
-          className="mm-risk-display mm-ui"
-          role="group"
-          aria-label="Synthetic dependency graph and its risk evidence"
-        >
-          <div className="mm-window-bar mm-risk-toolbar">
-            <span>
-              <GitBranchIcon aria-hidden="true" /> Onboarding launch /
-              Dependencies
-            </span>
-            <span className="mm-meta">4 tasks · 3 edges</span>
-          </div>
-          <div className="mm-risk-panes">
-            <div className="mm-graph-window">
-              <div className="mm-pane-title">
-                <h3>The path to launch</h3>
-                <span className="mm-meta">
-                  Prerequisite <ArrowRightIcon aria-hidden="true" /> Dependent
-                </span>
-              </div>
-              <ol
-                className="mm-dependency-path"
-                aria-label="Directed prerequisite to dependent path"
+      <div className="mm-shell">
+        <header className="mm-section-intro">
+          <h2 id="risks-heading">Follow a delayed prerequisite</h2>
+          <p className="mm-lead">
+            Trace the work affected by an overdue task, one dependency at a
+            time.
+          </p>
+        </header>
+        <figure className="mm-risk-display" aria-labelledby="risk-path-heading">
+          <figcaption id="risk-path-heading">
+            Onboarding launch dependency path
+          </figcaption>
+          <ol className="mm-dependency-path" role="list">
+            {previewTasks.map((task, index) => (
+              <li
+                className={
+                  task.riskState === "Overdue" ? "mm-risk-origin" : undefined
+                }
+                key={task.title}
               >
-                {dependencyPath.map((task, i) => (
-                  <li
-                    key={task.title}
-                    className={task.source ? "mm-risk-origin" : undefined}
-                  >
-                    <div className="mm-graph-node">
-                      <span className="mm-node-id">
-                        ONB-0{i + 1}
-                        {task.source ? (
-                          <WarningCircleIcon aria-hidden="true" />
-                        ) : (
-                          <CircleIcon aria-hidden="true" />
-                        )}
-                      </span>
-                      <h4>{task.title}</h4>
-                      <p>{task.state}</p>
-                      <span className="mm-node-detail">{task.detail}</span>
-                    </div>
-                    {i < dependencyPath.length - 1 && (
-                      <span className="mm-graph-edge" aria-hidden="true">
-                        <ArrowRightIcon className="mm-arrow-horizontal" />
-                        <ArrowDownIcon className="mm-arrow-vertical" />
-                      </span>
-                    )}
-                  </li>
-                ))}
-              </ol>
-            </div>
-            <aside
-              className="mm-risk-inspector"
-              aria-labelledby="risk-inspector-heading"
-            >
-              <div className="mm-pane-title">
-                <h3 id="risk-inspector-heading">Risk evidence</h3>
-              </div>
-              <div className="mm-risk-details">
-                <span className="mm-meta">Source task · ONB-01</span>
-                <strong>Backend API is overdue</strong>
-                <p>Due Nov 14. Still in progress at the Nov 15 snapshot.</p>
-                <div className="mm-affected">
-                  <h4>Affected work</h4>
-                  {dependencyPath.slice(1).map((task, i) => (
-                    <div key={task.title}>
-                      <span>{i + 1}</span>
-                      <p>
-                        <b>{task.title}</b>
-                        <small>{task.detail}</small>
-                      </p>
-                    </div>
-                  ))}
+                <div className="mm-path-rail" aria-hidden="true">
+                  <span />
+                  {index < previewTasks.length - 1 && (
+                    <>
+                      <ArrowRightIcon className="mm-arrow-horizontal" />
+                      <ArrowDownIcon className="mm-arrow-vertical" />
+                    </>
+                  )}
                 </div>
-                <p className="mm-evidence-footer">
-                  <CheckCircleIcon aria-hidden="true" /> Computed from task
-                  dependencies
-                </p>
-              </div>
-            </aside>
+                <div className="mm-path-label">
+                  <code>{task.id}</code>
+                  <h3>{task.title}</h3>
+                  <p>{task.riskState}</p>
+                </div>
+              </li>
+            ))}
+          </ol>
+          <div className="mm-risk-evidence">
+            <h3>
+              <WarningCircleIcon aria-hidden="true" /> Risk evidence
+            </h3>
+            <p>
+              Backend API was due Nov 14 and was still in progress on Nov 15.
+              Frontend Integration depends on it directly, so QA and Launch are
+              affected further down the path.
+            </p>
           </div>
-        </div>
+        </figure>
       </div>
     </section>
   );
@@ -204,72 +158,50 @@ export function Knowledge() {
       aria-labelledby="knowledge-heading"
       tabIndex={-1}
     >
-      <div className="mm-container">
-        <h2 id="knowledge-heading">Ask the document</h2>
-        <div
-          className="mm-knowledge-stage mm-ui"
-          role="group"
-          aria-label="Synthetic question, grounded answer and exact source passage"
-        >
-          <div className="mm-window-bar mm-knowledge-toolbar">
-            <span>
-              <FileTextIcon aria-hidden="true" /> Knowledge / Launch brief
-            </span>
-            <span className="mm-meta">Document and answer</span>
-          </div>
-          <div className="mm-knowledge-panes">
-            <div className="mm-answer-panel">
-              <div className="mm-answer-content">
-                <span className="mm-meta">Question</span>
-                <h3>When is onboarding ready to launch?</h3>
-                <div className="mm-answer-quotation">
-                  <span className="mm-meta">Answer from this source</span>
-                  <blockquote>{knowledgeExcerpt}</blockquote>
-                  <a className="mm-citation" href="#sample-source">
-                    <span>[1]</span>
-                    <span>Launch brief · Release criteria</span>
-                    <ArrowUpRightIcon aria-hidden="true" />
-                  </a>
-                </div>
-              </div>
-              <p className="mm-answer-bottom">
-                <ShieldCheckIcon aria-hidden="true" /> Authorized workspace
-                sources
-              </p>
-            </div>
-            <article
-              className="mm-source-window"
-              id="sample-source"
-              tabIndex={-1}
-              aria-labelledby="source-heading"
-            >
-              <div className="mm-source-page">
-                <h3 id="source-heading">Launch brief</h3>
-                <p className="mm-source-intro">
-                  Help a new team get from sign-in to their first shared
-                  project.
-                </p>
-                <h4>
-                  Release criteria <span className="mm-source-ref">[1]</span>
-                </h4>
-                <p>
-                  <mark>{knowledgeExcerpt}</mark>
-                </p>
-                <h4>Implementation order</h4>
-                <p>Backend API → Frontend Integration → QA → Launch.</p>
-              </div>
-              <p className="mm-source-bottom">
-                Plain text · Markdown · Manual indexing
-              </p>
-            </article>
+      <div className="mm-shell mm-knowledge-stage">
+        <header className="mm-knowledge-intro">
+          <h2 id="knowledge-heading">Ask the document</h2>
+          <p className="mm-lead">
+            Find the passage behind an answer in documents you can access.
+          </p>
+        </header>
+        <div className="mm-answer-panel">
+          <h3>When is onboarding ready to launch?</h3>
+          <div className="mm-answer-quotation">
+            <blockquote>{knowledgeExcerpt}</blockquote>
+            <a className="mm-citation" href="#sample-source">
+              <span aria-hidden="true">[1]</span> Launch brief · Release
+              criteria
+              <ArrowUpRightIcon aria-hidden="true" />
+            </a>
           </div>
         </div>
+        <article className="mm-source-window" aria-labelledby="source-heading">
+          <header>
+            <FileTextIcon aria-hidden="true" />
+            <h3 id="source-heading">Launch brief</h3>
+          </header>
+          <p>Help a new team get from sign-in to their first shared project.</p>
+          <div className="mm-source-passage" id="sample-source" tabIndex={-1}>
+            <h4>
+              Release criteria <span aria-hidden="true">[1]</span>
+            </h4>
+            <p>
+              <mark>{knowledgeExcerpt}</mark>
+            </p>
+          </div>
+          <div className="mm-source-order">
+            <h4>Implementation order</h4>
+            <p>Backend API → Frontend Integration → QA → Launch.</p>
+          </div>
+        </article>
       </div>
     </section>
   );
 }
 
 export function TeamExecution() {
+  const [backend, frontend] = previewTasks;
   return (
     <section
       className="mm-section mm-team"
@@ -277,65 +209,70 @@ export function TeamExecution() {
       aria-labelledby="team-heading"
       tabIndex={-1}
     >
-      <div className="mm-container">
-        <div className="mm-team-layout">
-          <div className="mm-team-editorial">
-            <h2 id="team-heading">Keep the discussion with the task</h2>
-            <dl className="mm-team-facts">
-              <div>
-                <dt>Assigned</dt>
-                <dd>Assign work to a teammate</dd>
-              </div>
-              <div>
-                <dt>Connected</dt>
-                <dd>Prerequisites show what follows</dd>
-              </div>
-              <div>
-                <dt>Recorded</dt>
-                <dd>Changes have an audit history</dd>
-              </div>
-            </dl>
+      <div className="mm-shell mm-team-layout">
+        <header className="mm-section-intro">
+          <h2 id="team-heading">Keep the discussion with the task</h2>
+          <p className="mm-lead">
+            Record decisions on the task and see who owns the next step.
+          </p>
+        </header>
+        <article
+          className="mm-discussion-window"
+          aria-labelledby="discussion-heading"
+        >
+          <div className="mm-task-context">
+            <code>{backend.id}</code>
+            <h3 id="discussion-heading">{backend.title}</h3>
+            <p>
+              <b>{backend.assignee}</b> · {backend.status}
+            </p>
+            <p className="mm-overdue">Due {backend.date} · Overdue</p>
+            <a className="mm-discussion-next" href="#features">
+              <GitBranchIcon aria-hidden="true" />
+              <span>
+                Unblocks <strong>{frontend.title}</strong>
+              </span>
+              <ArrowUpRightIcon aria-hidden="true" />
+            </a>
           </div>
-          <article
-            className="mm-discussion-window mm-ui"
-            aria-labelledby="discussion-heading"
-          >
-            <div className="mm-window-bar">
-              <span>ONB-01</span>
-              <span className="mm-meta">In progress</span>
-            </div>
-            <div className="mm-discussion-body">
-              <h3 id="discussion-heading">Backend API</h3>
-              <div className="mm-discussion-properties">
-                <span>
-                  Owner <b className="mm-avatar">RK</b>
+          <div className="mm-thread">
+            <h4>Discussion</h4>
+            <ol role="list">
+              <li>
+                <span className="mm-avatar" aria-hidden="true">
+                  {backend.assignee}
                 </span>
-                <span>
-                  Due <b className="mm-warning">Nov 14 · Overdue</b>
-                </span>
-              </div>
-              <div className="mm-comment">
-                <span className="mm-avatar">RK</span>
                 <div>
-                  <span className="mm-comment-author">
-                    RK <small>Task owner</small>
-                  </span>
-                  <blockquote>
-                    Session validation is in progress. Frontend integration
-                    follows once the API is ready.
-                  </blockquote>
+                  <p className="mm-comment-author">
+                    <strong>{backend.assignee}</strong>
+                    <span>Task owner</span>
+                  </p>
+                  <p>
+                    Session validation is in progress. I’ll post here when the
+                    API is ready for integration.
+                  </p>
                 </div>
-              </div>
-              <a className="mm-discussion-next" href="#features">
-                <GitBranchIcon aria-hidden="true" />
-                <span>
-                  Unblocks <strong>Frontend Integration</strong>
+              </li>
+              <li>
+                <span className="mm-avatar" aria-hidden="true">
+                  {frontend.assignee}
                 </span>
-                <ArrowUpRightIcon aria-hidden="true" />
-              </a>
-            </div>
-          </article>
-        </div>
+                <div>
+                  <p className="mm-comment-author">
+                    <strong>{frontend.assignee}</strong>
+                    <span>Frontend Integration owner</span>
+                  </p>
+                  <p>
+                    The sign-in screens are ready. Please post the API update
+                    here so I can start integration.
+                  </p>
+                </div>
+              </li>
+            </ol>
+          </div>
+        </article>
+      </div>
+      <div className="mm-container">
         <div className="mm-ending">
           <h3>Start with your own brief</h3>
           <div>

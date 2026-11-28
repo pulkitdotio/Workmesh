@@ -1,95 +1,75 @@
 import {
-  ArrowRightIcon,
   CircleHalfIcon,
   CircleIcon,
-  GitBranchIcon,
+  FlagPennantIcon,
 } from "@phosphor-icons/react/ssr";
 import { previewTasks } from "./fixtures";
 
-export function ProjectWindow() {
+export function ProjectSchedule() {
   return (
-    <div className="mm-project-window mm-ui">
-      <div className="mm-project-title">
-        <h3>Onboarding launch</h3>
-        <span className="mm-meta">4 tasks</span>
-      </div>
-      <div className="mm-project-body">
-        <div className="mm-app-task-list">
-          <table>
-            <caption className="sr-only">
-              Four synthetic tasks, with owners and due dates, snapshot November
-              15
-            </caption>
-            <thead>
-              <tr>
-                <th scope="col">Task</th>
-                <th scope="col">Status</th>
-                <th scope="col">Owner</th>
-                <th scope="col">Due</th>
-              </tr>
-            </thead>
-            <tbody>
-              {previewTasks.map((task, i) => (
-                <tr
-                  key={task.id}
-                  className={i === 0 ? "mm-row-current" : undefined}
-                >
-                  <td>
-                    {i === 0 ? (
-                      <CircleHalfIcon aria-hidden="true" />
-                    ) : (
-                      <CircleIcon aria-hidden="true" />
-                    )}
-                    <strong>{task.title}</strong>
-                  </td>
-                  <td>{task.status}</td>
-                  <td>
-                    <span className="mm-avatar">{task.assignee}</span>
-                  </td>
-                  <td className={i === 0 ? "mm-warning" : undefined}>
-                    {task.date}
-                    {i === 0 && <span className="mm-overdue">Overdue</span>}
-                  </td>
-                </tr>
-              ))}
-            </tbody>
-          </table>
+    <figure className="mm-schedule" aria-labelledby="schedule-heading">
+      <figcaption className="mm-schedule-caption">
+        <h3 id="schedule-heading">Onboarding launch</h3>
+        <span className="mm-demo-label">Example project · Nov 15 snapshot</span>
+      </figcaption>
+      <div className="mm-schedule-grid mm-schedule-labels" aria-hidden="true">
+        <span>Task</span>
+        <span>Owner</span>
+        <span>Status</span>
+        <div className="mm-schedule-days">
+          {previewTasks.map(({ date }) => (
+            <span key={date}>{date}</span>
+          ))}
         </div>
-        <aside
-          className="mm-project-summary"
-          aria-label="Selected task details"
-        >
-          <span className="mm-meta">Selected task · ONB-01</span>
-          <h4>Backend API</h4>
-          <p>Connect authentication and session validation.</p>
-          <dl>
-            <div>
-              <dt>Owner</dt>
-              <dd>
-                <span className="mm-avatar">RK</span>
-              </dd>
+      </div>
+      <ul
+        className="mm-schedule-list"
+        role="list"
+        aria-label="Tasks and due dates"
+      >
+        {previewTasks.map((task) => (
+          <li className="mm-schedule-grid" key={task.id}>
+            <div className="mm-schedule-task">
+              <code>{task.id}</code>
+              <strong>{task.title}</strong>
             </div>
-            <div>
-              <dt>Due</dt>
-              <dd className="mm-warning">Nov 14 · Overdue</dd>
-            </div>
-          </dl>
-          <div className="mm-task-prerequisite">
-            <GitBranchIcon aria-hidden="true" />
-            <span>
-              Precedes <strong>Frontend Integration</strong>
+            <span className="mm-schedule-owner">
+              <span className="sr-only">Owner </span>
+              {task.assignee}
             </span>
-          </div>
-        </aside>
+            <span className="mm-schedule-status">
+              {task.kind === "progress" ? (
+                <CircleHalfIcon aria-hidden="true" />
+              ) : (
+                <CircleIcon aria-hidden="true" />
+              )}
+              {task.status}
+            </span>
+            <span className="mm-compact-due">
+              <span className="sr-only">Due </span>
+              {task.date}
+            </span>
+            <div className="mm-schedule-days" aria-hidden="true">
+              {previewTasks.map(({ id }) => (
+                <span className="mm-schedule-cell" key={id}>
+                  {id === task.id &&
+                    (task.riskState === "Overdue" ? (
+                      <span className="mm-overdue">Overdue</span>
+                    ) : (
+                      <FlagPennantIcon />
+                    ))}
+                </span>
+              ))}
+            </div>
+            {task.riskState === "Overdue" && (
+              <span className="mm-compact-overdue">Overdue</span>
+            )}
+          </li>
+        ))}
+      </ul>
+      <div className="mm-schedule-key" aria-hidden="true">
+        <FlagPennantIcon /> Due date
       </div>
-      <div className="mm-app-bottom">
-        <GitBranchIcon aria-hidden="true" />
-        <span>
-          Backend API <ArrowRightIcon aria-hidden="true" /> Frontend Integration{" "}
-          <ArrowRightIcon aria-hidden="true" /> QA{" "}
-          <ArrowRightIcon aria-hidden="true" /> Launch
-        </span>
-      </div>
-    </div>
+    </figure>
   );
 }

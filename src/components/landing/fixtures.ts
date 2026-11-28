@@ -1,10 +1,11 @@
 // Fixed synthetic marketing examples, never live workspace data.
+// Listed in prerequisite order for the proposal and dependency example.
 export const previewTasks = [
   {
     id: "ONB-01",
     title: "Backend API",
     status: "In progress",
-    priority: "High",
+    riskState: "Overdue",
     assignee: "RK",
     date: "Nov 14",
     kind: "progress",
@@ -13,7 +14,7 @@ export const previewTasks = [
     id: "ONB-02",
     title: "Frontend Integration",
     status: "To do",
-    priority: "High",
+    riskState: "Waiting on API",
     assignee: "JM",
     date: "Nov 16",
     kind: "todo",
@@ -22,7 +23,7 @@ export const previewTasks = [
     id: "ONB-03",
     title: "QA",
     status: "To do",
-    priority: "Medium",
+    riskState: "Downstream impact",
     assignee: "AL",
     date: "Nov 18",
     kind: "todo",
@@ -31,37 +32,10 @@ export const previewTasks = [
     id: "ONB-04",
     title: "Launch",
     status: "To do",
-    priority: "Medium",
+    riskState: "Downstream impact",
     assignee: "RK",
     date: "Nov 20",
     kind: "todo",
-  },
-] as const;
-
-export const dependencyPath = [
-  {
-    title: "Backend API",
-    state: "Overdue",
-    detail: "Due Nov 14",
-    source: true,
-  },
-  {
-    title: "Frontend Integration",
-    state: "Waiting on API",
-    detail: "Direct dependency",
-    source: false,
-  },
-  {
-    title: "QA",
-    state: "Downstream impact",
-    detail: "Through frontend integration",
-    source: false,
-  },
-  {
-    title: "Launch",
-    state: "Downstream impact",
-    detail: "Through QA",
-    source: false,
   },
 ] as const;
 
