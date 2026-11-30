@@ -53,10 +53,17 @@ export function CardLighting() {
         lenis.scrollTo(lenis.actualScroll, { immediate: true, force: true });
       }
     }
+    function focusLink(event: FocusEvent) {
+      interrupt();
+      const link = event.target;
+      if (link instanceof HTMLElement && link.matches(":is(.landing-dark, .seascape-footer) a:focus-visible")) {
+        link.scrollIntoView({ block: "nearest", behavior: "instant" });
+      }
+    }
     syncScrolling();
     motion.addEventListener("change", syncScrolling);
     window.addEventListener("keydown", interrupt);
-    window.addEventListener("focusin", interrupt);
+    window.addEventListener("focusin", focusLink);
     window.addEventListener("hashchange", interrupt);
 
     const observer = new IntersectionObserver(
@@ -111,7 +118,7 @@ export function CardLighting() {
       cancelAnimationFrame(lightFrame);
       motion.removeEventListener("change", syncScrolling);
       window.removeEventListener("keydown", interrupt);
-      window.removeEventListener("focusin", interrupt);
+      window.removeEventListener("focusin", focusLink);
       window.removeEventListener("hashchange", interrupt);
       lenis?.destroy();
       observer.disconnect();

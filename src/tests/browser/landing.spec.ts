@@ -105,8 +105,8 @@ for (const viewport of viewports) {
       "Task",
     );
     await expect(page.locator(".landing-dark").first()).toHaveCSS(
-      "background-color",
-      "rgb(9, 9, 9)",
+      "background-image",
+      "linear-gradient(rgb(9, 9, 9), rgb(9, 9, 9))",
     );
     await expect(page.locator(".hero-landscape")).toHaveCSS(
       "background-image",
@@ -270,29 +270,21 @@ test("lower-page keyboard navigation reveals every focused link immediately", as
       await expect(link).toBeFocused();
       // Native focus scrolling commits on the next rendering frame. Bound this
       // to 150ms so inherited long smooth scrolling cannot satisfy the check.
-      await expect
-        .poll(
-          () =>
-            link.evaluate((el) => {
-              const box = el.getBoundingClientRect();
-              // Browser scroll offsets round to whole pixels; rects are fractional.
-              const hit = document.elementFromPoint(
-                box.left + box.width / 2,
-                box.top + box.height / 2,
-              );
-              return (
-                box.top >= -1 &&
-                box.bottom <= innerHeight + 1 &&
-                el.contains(hit)
-              );
-            }),
-          {
-            timeout: 150,
-            intervals: [16, 16, 32, 64],
-            message: `${width}px: ${await link.textContent()}`,
-          },
-        )
-        .toBe(true);
+      const visible = await link.evaluate(async (el) => {
+        const deadline = performance.now() + 150;
+        do {
+          const box = el.getBoundingClientRect();
+          const hit = document.elementFromPoint(
+            box.left + box.width / 2,
+            box.top + box.height / 2,
+          );
+          if (box.top >= -1 && box.bottom <= innerHeight + 1 && el.contains(hit))
+            return true;
+          await new Promise<void>((resolve) => requestAnimationFrame(() => resolve()));
+        } while (performance.now() < deadline);
+        return false;
+      });
+      expect(visible, `${width}px: ${await link.textContent()}`).toBe(true);
       await expect(link).toHaveCSS("outline-style", "solid");
       await expect(page.locator("html")).toHaveCSS("scroll-behavior", "auto");
     }

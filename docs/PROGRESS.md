@@ -1,4 +1,46 @@
-﻿# Progress
+# Progress
+
+## Landing scroll and footer release
+
+Desktop wheel input moves 65 pixels per 100 input units and eases with a Lenis lerp of 0.08. Direction changes cancel pending travel. The pinned footer uses the original gradient spread and starts uncovering the artwork when the foreground reaches the viewport bottom. Keyboard navigation reveals the focused link immediately.
+
+The implementation commits are `b444384`, `e3c9886` and `7f34b41`. Browser regression coverage follows in `1e7bf72` and `952b3ca`. Verified the production build, TypeScript, lint and 543 unit tests. Browser checks use the original-control screenshot fixtures documented in `docs/HEROUI_MIDDLE_VERIFICATION.md`.
+
+## 2026-11-30 — Footer endpoint and closing gradient
+
+- The footer fills the final viewport up to a 4% strip, bounded between 20px and 48px when the content fits. The gradient starts at the proposal quotation and finishes in warm grey inside larger rounded corners. At 1920 × 1080 the remaining strip measured 43px, and at 390 × 844 it measured 34px. Short landscape screens continue scrolling through all footer content. Changes remain local.
+
+## 2026-11-30 — Rotating cards and curved footer reveal
+
+- Removed the planning shelf’s grey fill and gave each rotating frame a one-pixel translucent white border in `src/components/landing/dark.css`.
+- Replaced the gradient separator with a CSS sticky footer beneath the rounded middle section in `app/page.tsx`, `src/components/landing/footer.tsx` and `src/components/landing/footer.css`. Short screens can scroll through the full footer. Keyboard focus and reduced motion use normal document flow.
+- Updated the landing browser tests to check card borders, the moving foreground edge, the stationary footer, link hit targets and the original hero and footer artwork. Firefox also held the footer at the same position on forward and reverse scroll. Local recording: `.local/footer-reveal/reveal.webm`.
+- Production build, type checking, lint, 543 unit tests and 62 landing browser tests passed. Local owner preview at http://127.0.0.1:3000/#sample-source. Changes remain uncommitted.
+
+## 2026-11-30 — Execution motion and footer scrolling
+
+- Extended the landing Lenis controller through the footer transition and footer in `src/components/landing/card-lighting.tsx`. At 1440 × 900, a 320-unit wheel input inside the footer moved 224px, matching the hero and middle.
+- Inspected Outcrowd’s live Services animation. Its title and subtitle share an opacity ramp from 12% to 20% of section travel. A dark gradient moves down between 12% and 23%. `src/components/landing/execution-lead.tsx` reproduces these relationships and the reference’s scroll smoothing, with a static heading on phones and for reduced motion.
+- Rebuilt Task discussion in `src/components/landing/features.tsx` and `src/components/landing/dark.css`. Two fixed rows of project icons exchange color in diagonal pairs on the reference’s 3.8-second cycle. Source passages highlights the clause behind the citation. Project history draws a line between the reviewer, proposal and resulting work. The copy and citation stay available throughout.
+- Expanded `src/tests/browser/landing-middle.spec.ts` to check forward and reverse reveal positions, footer wheel travel, tile phases, the citation and timeline animations, and reduced motion. Local recording and reference frames are in `.local/outcrowd-middle/execution-revision/`.
+- Lint, type checking, production build, 543 unit tests and 61 landing browser tests passed. After tuning artwork visibility, the 21 middle-section browser tests passed again. Verified all 40 wheel events across the footer boundary in both directions, and the desktop reveal and reduced-motion state in Firefox. Local preview at http://127.0.0.1:3000/#features. Changes are local and uncommitted.
+
+## 2026-11-29 — Upward scrolling into the hero
+
+- Changed the task diagram labels to Owner, Deadline and Status in `src/components/landing/features.tsx`. Verified their bounds on desktop and phone layouts.
+- Updated `src/components/landing/card-lighting.tsx` so one Lenis instance handles wheel gestures across the statement, hero and landing header. Reduced-motion and touch input use native scrolling.
+- Reproduced the original problem at 1440 × 900 in Chrome. Twelve upward wheel inputs from the statement left the page 215px below the top. With the fix the same sequence reached the top smoothly in Chrome and Firefox. Added an up-and-back wheel regression to `src/tests/browser/landing-middle.spec.ts`.
+
+- Verification completed on 2026-11-30. Lint, the production build, 543 unit tests and 59 landing browser tests passed. The changes remain local for review.
+
+## 2026-11-29 — Landing wheel and section transitions
+
+- Reworked the desktop planning panel in `src/components/landing/dark.css`. The panel fills the right half of the viewport, the cards follow a wider arc, and inactive artwork fades into charcoal. Execution now has 192px of space before its heading at 1440px, and its heading and subtitle fade together. The hero-to-overview blend starts at the mountain foreground’s shade.
+- Updated `src/components/landing/features.tsx` with curved Prerequisite, Dependent and Downstream labels around Task. Expanded the geometry and motion checks in `src/tests/browser/landing-middle.spec.ts` and adjusted the center-label selector in `src/tests/browser/landing.spec.ts`.
+- Tuned `src/components/landing/card-lighting.tsx` against live Outcrowd wheel input. At 1920 × 910, a 320-unit wheel gesture traveled 224px on each site. Workmesh reached 90% travel in 450ms, compared with 433–434ms on the reference. In a separate rapid reversal, the previous build continued forward by 66px. The revised build moved upward on the first sampled frame. These are local Chrome measurements.
+- The Lenis frame loop runs during wheel motion. Mouse lighting updates are coalesced, and scenes prepare shortly before they enter the viewport. Touch and reduced-motion layouts retain native scrolling.
+- Verification passed for lint, type checking, the production build, 543 unit tests and 58 landing browser tests. A separate Chrome wheel pass scrolled 3,458px upward and back to its starting position. Across 600 measured frame intervals, the 95th percentile was 17.2ms and none exceeded 50ms. The local recording is at `.local/outcrowd-middle/wheel-polish/planning-scroll.webm`.
+- Local owner review at http://127.0.0.1:3000/#how-it-works. This revision adds no dependency or migration and uses no paid services. Changes are uncommitted and local.
 
 ## 2026-11-28 — Landing copy and scroll revision
 

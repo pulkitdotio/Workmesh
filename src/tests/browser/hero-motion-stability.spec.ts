@@ -29,8 +29,8 @@ for (const width of [1440, 390]) {
     expect(samples).toHaveLength(6);
     for (const word of samples)
       for (const frame of word) expect(frame).toEqual(word[0]);
-    await page.evaluate(() =>
-      document.getAnimations().forEach((a) => {
+    await page.locator(".hero").evaluate((hero) =>
+      hero.getAnimations({ subtree: true }).forEach((a) => {
         a.pause();
         a.currentTime = 1100;
       }),
@@ -42,15 +42,15 @@ for (const width of [1440, 390]) {
           .evaluate((el) => +getComputedStyle(el).opacity),
       ).toBeGreaterThan(0);
     }
-    await page.evaluate(() =>
-      document.getAnimations().forEach((a) => {
+    await page.locator(".hero").evaluate((hero) =>
+      hero.getAnimations({ subtree: true }).forEach((a) => {
         a.pause();
         a.currentTime = 1575;
       }),
     );
     const settled = await page.locator("h1").screenshot();
-    await page.evaluate(() =>
-      document.getAnimations().forEach((a) => {
+    await page.locator(".hero").evaluate((hero) =>
+      hero.getAnimations({ subtree: true }).forEach((a) => {
         a.pause();
         a.currentTime = 2600;
       }),

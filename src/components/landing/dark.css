@@ -30,7 +30,7 @@ html:has(.landing-dark :focus-visible) {
     .landing-dark {
       view-timeline-name: --footer-exit;
     }
-    .footer-reveal-pin::after {
+    .footer-reveal-pin:not(:has(:focus-visible))::after {
       content: "";
       position: absolute;
       inset: 0;
