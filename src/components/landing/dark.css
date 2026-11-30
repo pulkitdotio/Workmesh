@@ -8,15 +8,66 @@ html:has(.landing-dark :focus-visible) {
   --copy: #adadaa;
   --measure: min(71.5vw, 1372px);
   display: flow-root;
+  position: relative;
+  z-index: 1;
+  --footer-fade-height: clamp(312px, 22.5vw, 378px);
   isolation: isolate;
   /* Keep the pinned scene on its own paint surface, including when offscreen. */
   contain: paint;
-  background: #090909;
+  background: linear-gradient(#090909, #090909) top / 100% calc(100% - var(--footer-fade-height)) no-repeat;
   color: #fff;
   font:
     500 16px/1.5 var(--font-instrument),
     Arial,
     sans-serif;
+}
+/* The dark surface's exit starts when its bottom reaches the viewport bottom. */
+@supports (animation-timeline: view()) {
+  @media (prefers-reduced-motion: no-preference) {
+    body:has(.footer-reveal) {
+      timeline-scope: --footer-exit;
+    }
+    .landing-dark {
+      view-timeline-name: --footer-exit;
+    }
+    .footer-reveal-pin::after {
+      content: "";
+      position: absolute;
+      inset: 0;
+      z-index: 3;
+      pointer-events: none;
+      background: #090909;
+      animation: footer-uncover linear both;
+      animation-timeline: --footer-exit;
+      animation-range: exit 0% exit 32%;
+    }
+  }
+}
+@keyframes footer-uncover {
+  from { opacity: 1; }
+  to { opacity: 0; }
+}
+/* Fade the moving foreground into the pinned footer paper. */
+.landing-dark::after {
+  content: "";
+  display: block;
+  height: var(--footer-fade-height);
+  background: linear-gradient(
+    to bottom,
+    #090909 0%,
+    rgb(9 9 9 / 98%) 8%,
+    rgb(9 9 9 / 90%) 20%,
+    rgb(9 9 9 / 74%) 34%,
+    rgb(9 9 9 / 52%) 49%,
+    rgb(9 9 9 / 30%) 64%,
+    rgb(9 9 9 / 14%) 78%,
+    rgb(9 9 9 / 4%) 90%,
+    transparent 100%
+  );
+  pointer-events: none;
+}
+@media (max-width: 900px) {
+  .landing-dark { --footer-fade-height: 222px; }
 }
 .landing-dark :is(h2, h3, h4, p, blockquote, figure, ol) {
   margin: 0;

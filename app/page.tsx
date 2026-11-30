@@ -3,7 +3,7 @@ import { Hero } from "@/components/landing/hero";
 import { ProductPreview } from "@/components/landing/product-preview";
 import { Planning } from "@/components/landing/planning";
 import { Execution } from "@/components/landing/features";
-import { FooterTransition, LandingFooter } from "@/components/landing/footer";
+import { LandingFooter } from "@/components/landing/footer";
 import { DarkSurface } from "@/components/landing/dark-surface";
 
 export default function Home() {
@@ -20,9 +20,12 @@ export default function Home() {
           <Planning />
           <Execution />
         </DarkSurface>
-        <FooterTransition />
       </main>
-      <LandingFooter />
+      <div className="footer-reveal">
+        <div className="footer-reveal-pin">
+          <LandingFooter />
+        </div>
+      </div>
     </>
   );
 }

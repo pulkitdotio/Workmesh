@@ -1,18 +1,29 @@
-/* The footer returns to the hero's neutral paper white. All type stays local. */
-.footer-transition {
-  height: clamp(312px, 22.5vw, 378px);
-  background: linear-gradient(
-    to bottom,
-    #090909 0%,
-    #0d0d0d 8%,
-    #202020 20%,
-    #484848 34%,
-    #7d7d7c 49%,
-    #b2b2b1 64%,
-    #d9d8d7 78%,
-    #f0efee 90%,
-    #faf9f8 100%
-  );
+/* Overlap only the last viewport of content. The spacer preserves the footer's
+   natural scroll distance while the rounded foreground uncovers the artwork. */
+.footer-reveal {
+  position: relative;
+  background: #faf9f8;
+  display: flow-root;
+}
+@media (prefers-reduced-motion: no-preference) {
+  .footer-reveal {
+    margin-top: -100svh;
+  }
+  .footer-reveal::before {
+    content: "";
+    display: block;
+    height: 100svh;
+  }
+  .footer-reveal-pin {
+    position: sticky;
+    bottom: 0;
+    /* Taller footers continue in document flow once the foreground clears. */
+    max-height: 100svh;
+  }
+  .footer-reveal-pin:has(:focus-visible) {
+    position: relative;
+    max-height: none;
+  }
 }
 
 html:has(.seascape-footer :focus-visible) {
@@ -20,6 +31,7 @@ html:has(.seascape-footer :focus-visible) {
 }
 
 .seascape-footer {
+  min-height: calc(100dvh - clamp(20px, 4dvh, 48px));
   position: relative;
   isolation: isolate;
   overflow: hidden;
@@ -37,7 +49,7 @@ html:has(.seascape-footer :focus-visible) {
   color: #111;
 }
 
-/* Reframing moves the paper upward; blend its top back into the fade endpoint. */
+/* Soften the upper edge of the seascape artwork against the footer paper. */
 .seascape-footer::before {
   content: "";
   position: absolute;
@@ -61,7 +73,7 @@ html:has(.seascape-footer :focus-visible) {
 
 .seascape-footer-content {
   position: relative;
-  top: -32px;
+  top: calc(-32px + var(--footer-content-shift, clamp(60px, calc(8svh + 20px), 104px)));
   z-index: 2;
   display: grid;
   grid-template-columns: 0.75fr 1.25fr;
@@ -226,7 +238,7 @@ html:has(.seascape-footer :focus-visible) {
     padding-bottom: 168px;
   }
   .seascape-footer-content {
-    top: -12px;
+    top: calc(-12px + var(--footer-content-shift, 40px));
     grid-template-columns: 1fr;
     gap: 28px;
     width: calc(100% - 48px);
@@ -240,9 +252,6 @@ html:has(.seascape-footer :focus-visible) {
   }
   .seascape-footer-nav {
     max-width: 620px;
-  }
-  .footer-transition {
-    height: 222px;
   }
   .seascape-footer .brand {
     gap: 10px;

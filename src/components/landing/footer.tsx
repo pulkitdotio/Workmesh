@@ -12,10 +12,6 @@ const editorial = localFont({
   variable: "--font-footer-editorial",
 });
 
-export function FooterTransition() {
-  return <div className="footer-transition" aria-hidden="true" />;
-}
-
 export function LandingFooter() {
   return (
     <footer className={`seascape-footer ${editorial.variable}`}>
