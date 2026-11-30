@@ -3,7 +3,6 @@
 import Lenis from "lenis";
 import { useEffect, useRef } from "react";
 
-// Activate scroll timelines only while their composition is on screen.
 export function CardLighting() {
   const marker = useRef<HTMLSpanElement>(null);
   useEffect(() => {
@@ -12,19 +11,39 @@ export function CardLighting() {
     const motion = matchMedia(
       "(prefers-reduced-motion: no-preference) and (any-pointer: fine)",
     );
-    let inMiddle = false;
     let lenis: Lenis | undefined;
+    let scrollFrame = 0;
+    function advance(time: number) {
+      scrollFrame = 0;
+      lenis?.raf(time);
+      if (lenis?.isScrolling === "smooth") {
+        scrollFrame = requestAnimationFrame(advance);
+      }
+    }
     function syncScrolling() {
-      if (inMiddle && motion.matches && !lenis) {
+      if (motion.matches && !lenis) {
         lenis = new Lenis({
-          eventsTarget: root!,
           smoothWheel: true,
           syncTouch: false,
-          lerp: 0.105,
-          autoRaf: true,
+          lerp: 0.08,
+          wheelMultiplier: 0.65,
           stopInertiaOnNavigate: true,
         });
-      } else if ((!inMiddle || !motion.matches) && lenis) {
+        lenis.on("virtual-scroll", ({ event, deltaY }) => {
+          if (!lenis || event.type !== "wheel" || event.ctrlKey || !deltaY)
+            return;
+          // Cancel the old destination when a gesture changes direction.
+          if ((lenis.targetScroll - lenis.animatedScroll) * deltaY < 0)
+            interrupt();
+          if (!scrollFrame) {
+            // Rebase the clock after idle time before Lenis consumes this input.
+            lenis.raf(Number(document.timeline.currentTime));
+            scrollFrame = requestAnimationFrame(advance);
+          }
+        });
+      } else if (!motion.matches && lenis) {
+        cancelAnimationFrame(scrollFrame);
+        scrollFrame = 0;
         lenis.destroy();
         lenis = undefined;
       }
@@ -34,32 +53,50 @@ export function CardLighting() {
         lenis.scrollTo(lenis.actualScroll, { immediate: true, force: true });
       }
     }
-    // A zero-area contact at the hero seam counts as an intersection.
-    const visibility = new IntersectionObserver(
-      ([entry]) => {
-        inMiddle = !!entry?.isIntersecting;
-        syncScrolling();
-      },
-      { rootMargin: "-1px 0px" },
-    );
-    visibility.observe(root);
+    syncScrolling();
     motion.addEventListener("change", syncScrolling);
     window.addEventListener("keydown", interrupt);
     window.addEventListener("focusin", interrupt);
     window.addEventListener("hashchange", interrupt);
 
-    const observer = new IntersectionObserver((entries) => {
-      for (const entry of entries) {
-        entry.target.toggleAttribute("data-in-view", entry.isIntersecting);
-      }
-    });
+    const observer = new IntersectionObserver(
+      (entries) => {
+        for (const entry of entries) {
+          entry.target.toggleAttribute("data-in-view", entry.isIntersecting);
+        }
+      },
+      { rootMargin: "64px 0px" },
+    );
     const scenes = root.querySelectorAll(
       ".wm-statement,.wm-fact,.wm-stage-track,.wm-reveal,.wm-path-art",
     );
     scenes.forEach((scene) => observer.observe(scene));
+    // Let the reader see the illustration before its opening animation plays.
+    const artObserver = new IntersectionObserver(
+      (entries) => {
+        for (const entry of entries) {
+          if (entry.intersectionRatio >= 0.4)
+            entry.target.setAttribute("data-in-view", "");
+          else if (!entry.isIntersecting)
+            entry.target.removeAttribute("data-in-view");
+        }
+      },
+      { threshold: [0, 0.4] },
+    );
+    const illustrations = root.querySelectorAll("[data-motion-art]");
+    illustrations.forEach((art) => artObserver.observe(art));
+    let lightFrame = 0;
+    let latestPointer: PointerEvent;
     function light(event: PointerEvent) {
-      if (event.pointerType !== "mouse" || !(event.target instanceof Element))
+      if (event.pointerType !== "mouse" || lenis?.isScrolling === "smooth")
         return;
+      latestPointer = event;
+      if (!lightFrame) lightFrame = requestAnimationFrame(paintLight);
+    }
+    function paintLight() {
+      lightFrame = 0;
+      const event = latestPointer;
+      if (!(event.target instanceof Element)) return;
       const card = event.target.closest<HTMLElement>(
         ".wm-panel, .wm-fact-face",
       );
@@ -70,13 +107,16 @@ export function CardLighting() {
     }
     root.addEventListener("pointermove", light, { passive: true });
     return () => {
-      visibility.disconnect();
+      cancelAnimationFrame(scrollFrame);
+      cancelAnimationFrame(lightFrame);
       motion.removeEventListener("change", syncScrolling);
       window.removeEventListener("keydown", interrupt);
       window.removeEventListener("focusin", interrupt);
       window.removeEventListener("hashchange", interrupt);
       lenis?.destroy();
       observer.disconnect();
+      artObserver.disconnect();
+      illustrations.forEach((art) => art.removeAttribute("data-in-view"));
       scenes.forEach((scene) => scene.removeAttribute("data-in-view"));
       root.removeEventListener("pointermove", light);
     };
