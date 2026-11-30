@@ -42,7 +42,12 @@ test("balanced footer keeps the complete sailboat and usable links at required w
     await page.goto("/");
     await page.evaluate(() => document.fonts.ready);
     const footer = page.locator("footer");
-    await footer.evaluate((el) => el.scrollIntoView({ behavior: "instant" }));
+    await page.evaluate(() =>
+      scrollTo({
+        top: document.documentElement.scrollHeight,
+        behavior: "instant",
+      }),
+    );
     await footer
       .locator("img")
       .evaluate((image: HTMLImageElement) => image.decode());
@@ -52,10 +57,6 @@ test("balanced footer keeps the complete sailboat and usable links at required w
       // Bounds of the recognizable boat (mast, rigging, sail and hull) in the
       // protected original 1672x941 asset; CSS crops may remove excess water.
       return {
-        total:
-          f.height +
-          document.querySelector(".footer-transition")!.getBoundingClientRect()
-            .height,
         boat: {
           left: image.left + (image.width * 1240) / 1672 - f.left,
           right: image.left + (image.width * 1410) / 1672 - f.left,
@@ -63,9 +64,6 @@ test("balanced footer keeps the complete sailboat and usable links at required w
           bottom: image.top + (image.height * 832) / 941 - f.top,
         },
         height: f.height,
-        transition: document
-          .querySelector(".footer-transition")!
-          .getBoundingClientRect().height,
         targets: [...el.querySelectorAll("a")].map((a) => ({
           width: a.getBoundingClientRect().width,
           height: a.getBoundingClientRect().height,
@@ -73,21 +71,14 @@ test("balanced footer keeps the complete sailboat and usable links at required w
         overflow: document.documentElement.scrollWidth > innerWidth,
       };
     });
-    const originalFade =
-      width > 700 ? Math.min(220, Math.max(180, width * 0.13)) : 128;
-    // Only the owner-requested fade extension may enlarge the ending.
-    expect(
-      geometry.total - (geometry.transition - originalFade),
-      `${width}px footer geometry remains within its reference viewport`,
-    ).toBeLessThanOrEqual(height);
-    // The owner rejected both the earlier oversized and compressed endings.
-    // Keep a bounded middle ground while preserving every boat/tap/overflow check.
     expect(geometry.height).toBeGreaterThanOrEqual(width > 700 ? 580 : 610);
-    expect(geometry.height).toBeLessThanOrEqual(width > 700 ? 620 : 650);
-    expect(geometry.transition).toBeCloseTo(
-      width > 700 ? Math.min(378, Math.max(312, width * 0.225)) : 222,
-      1,
+    expect(height - geometry.height).toBeCloseTo(
+      Math.min(48, Math.max(20, height * 0.04)),
+      0,
     );
+    expect(await page.locator(".landing-dark").evaluate((el) =>
+      getComputedStyle(el, "::after").backgroundImage,
+    )).toContain("linear-gradient");
     expect(geometry.boat.left).toBeGreaterThanOrEqual(0);
     expect(geometry.boat.right).toBeLessThanOrEqual(width);
     expect(geometry.boat.top).toBeGreaterThanOrEqual(0);
@@ -108,7 +99,12 @@ test("first The Fading example uses the supplied centered gradient on hover and 
   await page.evaluate(() => document.fonts.ready);
   const link = page.locator('footer a[href="#product"]'),
     label = link.locator(".footer-link-label");
-  await link.evaluate((el) => el.scrollIntoView({ behavior: "instant" }));
+  await page.evaluate(() =>
+    scrollTo({
+      top: document.documentElement.scrollHeight,
+      behavior: "instant",
+    }),
+  );
   await page.mouse.move(0, 0);
   await mkdir(captures, { recursive: true });
   const idle = await fadingState(label);
@@ -186,9 +182,79 @@ test("touch navigation works without hover", async ({ browser }) => {
       () => matchMedia("(hover: hover) and (pointer: fine)").matches,
     ),
   ).toBe(false);
+  await page.evaluate(() =>
+    scrollTo({
+      top: document.documentElement.scrollHeight,
+      behavior: "instant",
+    }),
+  );
   await page.locator('footer a[href="/login"]').tap();
   await expect(
     page.getByRole("heading", { name: "Sign in to Workmesh", exact: true }),
   ).toBeVisible();
   await context.close();
+});
+
+test("gradient foreground uncovers a stationary footer in both directions", async ({
+  page,
+}) => {
+  for (const [width, height] of [
+    [1440, 900],
+    [390, 844],
+    [800, 450],
+  ] as const) {
+    await page.setViewportSize({ width, height });
+    await page.goto("/");
+    await page.evaluate(() => document.fonts.ready);
+    const samples = [];
+    for (const fraction of [0.22, 0.65, 0.22]) {
+      samples.push(
+        await page.evaluate(async (fraction) => {
+          const cover = document.querySelector<HTMLElement>(".landing-dark")!;
+          const footer = document.querySelector("footer")!;
+          const edge = scrollY + cover.getBoundingClientRect().bottom;
+          scrollTo({
+            top:
+              edge -
+              innerHeight +
+              fraction * Math.min(footer.offsetHeight, innerHeight),
+            behavior: "instant",
+          });
+          await new Promise<void>((resolve) =>
+            requestAnimationFrame(() => requestAnimationFrame(() => resolve())),
+          );
+          const bottom = cover.getBoundingClientRect().bottom;
+          const inside = (x: number, y: number) =>
+            document.elementFromPoint(x, y);
+          return {
+            bottom,
+            footerTop: footer.getBoundingClientRect().top,
+            darkCenter: cover.contains(inside(innerWidth / 2, bottom - 8)),
+            coveredCorner: cover.contains(inside(2, bottom - 8)),
+            revealed: footer.contains(inside(innerWidth / 2, bottom + 8)),
+          };
+        }, fraction),
+      );
+    }
+    const [first, middle, back] = samples;
+    expect(first!.footerTop).toBeCloseTo(middle!.footerTop, 0);
+    expect(middle!.bottom).toBeLessThan(first!.bottom - 100);
+    expect(back!.bottom).toBeCloseTo(first!.bottom, 0);
+    for (const sample of samples) {
+      expect(sample.darkCenter && sample.coveredCorner && sample.revealed).toBe(
+        true,
+      );
+    }
+    await page.evaluate(() =>
+      scrollTo({
+        top: document.documentElement.scrollHeight,
+        behavior: "instant",
+      }),
+    );
+    expect(
+      await page
+        .locator("footer")
+        .evaluate((el) => el.getBoundingClientRect().bottom),
+    ).toBeCloseTo(height, 0);
+  }
 });

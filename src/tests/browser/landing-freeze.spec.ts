@@ -8,8 +8,7 @@ import {
   restoreHistoricalLandingWordmark,
 } from "../frontend-browser/pixels";
 
-// Retain the complete historical manifest. The owner reopened exactly these
-// middle/composition files; every other original digest still protects its file.
+// The footer hashes include the gradient reveal. Keep the other protected sources frozen.
 const historical: Record<string, string> = JSON.parse(
   readFileSync("src/tests/browser/landing-source-digests.json", "utf8"),
 );
@@ -21,32 +20,17 @@ const redesigned = new Set([
   "src/components/landing/product-preview.tsx",
 ]);
 
-test("original header, hero, footer, fonts and global sources retain their historical hashes", async () => {
+test("original header, hero, footer, fonts and global sources retain their protected hashes", async () => {
   for (const [file, digest] of Object.entries(historical)) {
     if (redesigned.has(file)) continue;
-    let source = await readFile(file);
-    if (file === "src/components/landing/footer.css") {
-      // The owner reopened only the fade's desktop/mobile height declarations.
-      // Canonicalize those two values; every other footer byte stays protected.
-      const css = source.toString("utf8");
-      expect(css).toContain("height: clamp(312px, 22.5vw, 378px);");
-      expect(css).toContain("height: 222px;");
-      source = Buffer.from(
-        css
-          .replace(
-            "height: clamp(312px, 22.5vw, 378px);",
-            "height: clamp(180px, 13vw, 220px);",
-          )
-          .replace("height: 222px;", "height: 128px;"),
-      );
-    }
+    const source = await readFile(file);
     expect(createHash("sha256").update(source).digest("hex"), file).toBe(
       digest,
     );
   }
   const composition = await readFile("app/page.tsx", "utf8");
   expect(composition).toMatch(
-    /<LandingHeader\s*\/>[\s\S]*<Hero\s*\/>[\s\S]*<DarkSurface>[\s\S]*<\/DarkSurface>\s*<FooterTransition\s*\/>[\s\S]*<LandingFooter\s*\/>/,
+    /<LandingHeader\s*\/>[\s\S]*<Hero\s*\/>[\s\S]*<DarkSurface>[\s\S]*<\/DarkSurface>\s*<\/main>[\s\S]*<LandingFooter\s*\/>/,
   );
 });
 
@@ -71,7 +55,7 @@ for (const [width, height] of [
   [360, 800],
   [320, 800],
 ] as const) {
-  test(`hero/footer stay identical and fade only stretches at ${width}px`, async ({
+  test(`hero and fully revealed footer stay identical at ${width}px`, async ({
     page,
   }) => {
     test.skip(
@@ -135,70 +119,53 @@ for (const [width, height] of [
     await page.mouse.move(0, 0);
     await page.waitForTimeout(350);
     const footer = page.locator("footer");
-    await footer.evaluate((el) => el.scrollIntoView({ behavior: "instant" }));
+    await page.evaluate(() =>
+      scrollTo({
+        top: document.documentElement.scrollHeight,
+        behavior: "instant",
+      }),
+    );
     await footer
       .locator("img")
       .evaluate((img: HTMLImageElement) => img.decode());
     // A different middle height changes fractional document coordinates, which
     // changes raster phase even for identical footer CSS. Give both original
     // and current regions the same pixel origin; do not mask or relax pixels.
-    for (const [region, locator] of [
-      ["footer", footer],
-      ["transition", page.locator(".footer-transition")],
-    ] as const) {
-      const old = await locator.getAttribute("style");
-      if (region === "transition") {
-        const expectedHeight =
-          width > 700 ? Math.min(378, Math.max(312, width * 0.225)) : 222;
-        expect((await locator.boundingBox())!.height).toBeCloseTo(
-          expectedHeight,
-          1,
-        );
-        // Compare the unchanged gradient colors/stops at the original height.
-        // The stretched shipping height is asserted independently above.
-        const originalHeight = originalGeometry.find(
-          (g) => g.width === width && g.region === region,
-        )!.geometry.height;
-        await locator.evaluate((el, height) => {
-          el.style.height = height + "px";
-        }, originalHeight);
-      }
-      await locator.evaluate((el) => {
-        el.style.position = "fixed";
-        el.style.top = "0";
-        el.style.left = "0";
-        el.style.right = "0";
-        el.style.zIndex = "999";
-      });
-      const geometry = await locator.evaluate((el) => {
-        const r = el.getBoundingClientRect();
-        return {
-          width: r.width,
-          height: r.height,
-          children: [...el.querySelectorAll("a,img,h2")].map((c) => {
-            const b = c.getBoundingClientRect();
-            return {
-              tag: c.tagName,
-              x: b.x - r.x,
-              y: b.y - r.y,
-              width: b.width,
-              height: b.height,
-            };
-          }),
-        };
-      });
-      expect(geometry).toEqual(
-        originalGeometry.find((g) => g.width === width && g.region === region)
-          ?.geometry,
-      );
-      await compare(region, await locator.screenshot());
-      await locator.evaluate(
-        (el, style) =>
-          style === null
-            ? el.removeAttribute("style")
-            : el.setAttribute("style", style),
-        old,
-      );
-    }
+    // Remove only the reveal positioning to compare the same pixel origin.
+    await page.addStyleTag({
+      content: ".footer-reveal-pin { position: static; }",
+    });
+    await footer.evaluate((el) => {
+      // Compare the artwork at its original intrinsic size. The reveal test covers the shipping height.
+      el.style.setProperty("--footer-content-shift", "0px");
+      el.style.minHeight = "0";
+      el.style.position = "fixed";
+      el.style.top = "0";
+      el.style.left = "0";
+      el.style.right = "0";
+      el.style.zIndex = "999";
+    });
+    const geometry = await footer.evaluate((el) => {
+      const r = el.getBoundingClientRect();
+      return {
+        width: r.width,
+        height: r.height,
+        children: [...el.querySelectorAll("a,img,h2")].map((c) => {
+          const b = c.getBoundingClientRect();
+          return {
+            tag: c.tagName,
+            x: b.x - r.x,
+            y: b.y - r.y,
+            width: b.width,
+            height: b.height,
+          };
+        }),
+      };
+    });
+    expect(geometry).toEqual(
+      originalGeometry.find((g) => g.width === width && g.region === "footer")
+        ?.geometry,
+    );
+    await compare("footer", await footer.screenshot());
   });
 }
