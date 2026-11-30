@@ -22,8 +22,30 @@ for (const width of [1920, 1672, 1440, 1280, 1024, 768, 720, 390, 360, 320]) {
     await expect(page.locator(".wm-path > p")).toContainText(
       /prerequisite runs late.*directly.*downstream/,
     );
+    await expect(page.locator(".wm-path-art textPath")).toHaveText([
+      "Owner",
+      "Deadline",
+      "Status",
+    ]);
+    await expect(page.locator(".wm-stage-shelf").first()).toHaveCSS(
+      "background-color",
+      "rgba(0, 0, 0, 0)",
+    );
+    await expect(page.locator(".wm-stage-pin")).toHaveCSS(
+      "background-image",
+      "none",
+    );
+    for (const frame of await page.locator(".wm-frame").all()) {
+      await expect(frame).toHaveCSS("border-top-width", "1px");
+      await expect(frame).toHaveCSS(
+        "border-top-color",
+        "rgba(255, 255, 255, 0.36)",
+      );
+    }
     const ring = await page.locator(".wm-path-art svg").evaluate((el) => {
-      const label = el.querySelector("text")!.getBBox(),
+      const label = el
+          .querySelector<SVGTextElement>(".wm-ring-center")!
+          .getBBox(),
         pill = el.querySelector("rect")!.getBBox();
       return {
         left: label.x - pill.x,
@@ -137,6 +159,8 @@ test("desktop stage motion tracks scroll in both directions and releases at the 
       .first()
       .evaluate((el) => getComputedStyle(el).transform);
   }
+  const panel = page.locator(".wm-stage-pin");
+  expect(await panel.evaluate((el) => el.clientHeight)).toBe(900);
   const first = await sample(0.2);
   const next = await sample(0.65);
   expect(next).not.toBe(first);
@@ -148,6 +172,49 @@ test("desktop stage motion tracks scroll in both directions and releases at the 
       el.scrollIntoView({ block: "start", behavior: "instant" }),
     );
   await expect(page.locator(".wm-stage-pin")).not.toBeInViewport();
+});
+
+test("Execution has a spaced, reversible fade after the wheel", async ({
+  page,
+}) => {
+  await page.setViewportSize({ width: 1440, height: 900 });
+  await page.goto("/");
+  const lead = page.locator(".wm-execution-lead");
+  const gap = await lead.evaluate(
+    (el) =>
+      el.getBoundingClientRect().top -
+      document.querySelector(".wm-stage-track")!.getBoundingClientRect().bottom,
+  );
+  expect(gap).toBeGreaterThan(175);
+  expect(gap).toBeLessThan(225);
+  async function enter(fraction: number) {
+    await lead.evaluate(
+      (el, fraction) =>
+        scrollTo({
+          top:
+            scrollY + el.getBoundingClientRect().top - innerHeight * fraction,
+          behavior: "instant",
+        }),
+      fraction,
+    );
+  }
+  const opacity = () =>
+    lead.evaluate((el) => Number(getComputedStyle(el).opacity));
+  const shadeY = () =>
+    lead
+      .locator(".wm-execution-shade")
+      .evaluate((el) => new DOMMatrix(getComputedStyle(el).transform).m42);
+  await enter(0.85);
+  await expect.poll(opacity).toBe(0);
+  await enter(0.55);
+  await expect.poll(opacity).toBeCloseTo(0.56, 1);
+  const midSweep = await shadeY();
+  await enter(0.15);
+  await expect.poll(opacity).toBe(1);
+  await expect.poll(shadeY).toBeGreaterThan(midSweep + 80);
+  await enter(0.55);
+  await expect.poll(opacity).toBeCloseTo(0.56, 1);
+  await expect.poll(shadeY).toBeCloseTo(midSweep, -1);
 });
 
 test("reduced motion uses readable in-flow stages and immediate keyboard focus", async ({
@@ -254,6 +321,31 @@ test("the first and last stages occupy the panel at its pin boundaries", async (
   }
 });
 
+test("a reverse wheel gesture cancels pending forward travel", async ({
+  page,
+}) => {
+  await page.goto("/#how-it-works");
+  await expect(page.locator("html")).toHaveClass(/\blenis\b/);
+  await page.mouse.move(700, 400);
+  await page.mouse.wheel(0, 1000);
+  await expect(page.locator("html")).toHaveClass(/lenis-smooth/);
+  // Record the position at receipt, before the controller handles the reversal.
+  const reversedAt = page.evaluate(
+    () =>
+      new Promise<number>((resolve) =>
+        window.addEventListener("wheel", () => resolve(scrollY), {
+          once: true,
+          capture: true,
+        }),
+      ),
+  );
+  await page.mouse.wheel(0, -100);
+  const start = await reversedAt;
+  await expect
+    .poll(() => page.evaluate(() => scrollY))
+    .toBeLessThan(start - 15);
+});
+
 test("Lenis handles wheel input in the middle and releases it for reduced motion", async ({
   page,
 }) => {
@@ -267,6 +359,104 @@ test("Lenis handles wheel input in the middle and releases it for reduced motion
   await expect(page.locator("html")).not.toHaveClass(/\blenis\b/);
   await page.emulateMedia({ reducedMotion: "no-preference" });
   await expect(page.locator("html")).toHaveClass(/\blenis\b/);
-  await page.evaluate(() => scrollTo({ top: 0, behavior: "instant" }));
-  await expect(page.locator("html")).not.toHaveClass(/\blenis\b/);
+});
+
+test("an upward wheel gesture continues from the statement into the hero", async ({
+  page,
+}) => {
+  await page.setViewportSize({ width: 1440, height: 900 });
+  await page.goto("/");
+  await expect(page.locator("html")).toHaveClass(/\blenis\b/);
+  await page.locator(".wm-statement").evaluate((el) =>
+    scrollTo({
+      top: scrollY + el.getBoundingClientRect().top - 500,
+      behavior: "instant",
+    }),
+  );
+  await page.mouse.move(720, 570);
+  const region = () =>
+    page.evaluate(() =>
+      document
+        .elementFromPoint(720, 570)
+        ?.closest(".hero, .landing-dark")
+        ?.classList.contains("hero"),
+    );
+  expect(await region()).toBe(false);
+  await page.mouse.wheel(0, -550);
+  await expect.poll(region).toBe(true);
+  await page.mouse.wheel(0, -550);
+  await expect.poll(() => page.evaluate(() => scrollY)).toBe(0);
+  await page.mouse.wheel(0, 140);
+  await expect.poll(() => page.evaluate(() => scrollY)).toBe(91);
+});
+
+test("footer wheel input keeps the landing scroll speed in either direction", async ({
+  page,
+}) => {
+  await page.setViewportSize({ width: 1440, height: 900 });
+  await page.goto("/");
+  await expect(page.locator("html")).toHaveClass(/\blenis\b/);
+  await page.evaluate(() =>
+    scrollTo({
+      top: document.documentElement.scrollHeight,
+      behavior: "instant",
+    }),
+  );
+  await page.mouse.move(720, 760);
+  expect(
+    await page.evaluate(
+      () => !!document.elementFromPoint(720, 760)?.closest("footer"),
+    ),
+  ).toBe(true);
+  const bottom = await page.evaluate(() => scrollY);
+  await page.mouse.wheel(0, -260);
+  await expect.poll(() => page.evaluate(() => scrollY)).toBe(bottom - 169);
+  await page.mouse.wheel(0, 260);
+  await expect.poll(() => page.evaluate(() => scrollY)).toBe(bottom);
+});
+
+test("discussion pairs alternate and the citation and history artwork animate on entry", async ({
+  page,
+}) => {
+  await page.goto("/#features");
+  const art = page.locator(".wm-thread-tiles");
+  await art.scrollIntoViewIfNeeded();
+  await expect(art).toHaveAttribute("data-in-view", "");
+  const inks = art.locator(".wm-tile-ink");
+  await expect(inks).toHaveCount(4);
+  // Inspect both halves of the loop without depending on wall-clock scheduling.
+  const values = await inks.evaluateAll((els) =>
+    [0, 1900].map((time) =>
+      els.map((el) => {
+        const animation = el.getAnimations()[0]!;
+        animation.pause();
+        animation.currentTime = time;
+        return Number(getComputedStyle(el).opacity);
+      }),
+    ),
+  );
+  expect(values).toEqual([
+    [1, 0, 0, 1],
+    [0, 1, 1, 0],
+  ]);
+  await page.locator(".wm-answer").scrollIntoViewIfNeeded();
+  await expect(page.locator(".wm-answer mark")).toHaveCSS(
+    "animation-name",
+    "wm-highlight-pass",
+  );
+  await page.locator(".wm-log").scrollIntoViewIfNeeded();
+  await expect
+    .poll(() =>
+      page
+        .locator(".wm-log ol")
+        .evaluate((el) => getComputedStyle(el, "::before").animationName),
+    )
+    .toBe("wm-history-trace");
+  await page.emulateMedia({ reducedMotion: "reduce" });
+  await expect(inks.first()).toHaveCSS("animation-name", "none");
+  await expect(page.locator(".wm-answer mark")).toHaveCSS(
+    "animation-name",
+    "none",
+  );
+  await expect(page.locator(".wm-execution-shade")).toBeHidden();
 });

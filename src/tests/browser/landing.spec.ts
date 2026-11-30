@@ -101,7 +101,9 @@ for (const viewport of viewports) {
       )
       .toBe(true);
     await page.evaluate(() => window.scrollTo({ top: 0, behavior: "instant" }));
-    await expect(page.locator(".wm-path-art svg text")).toHaveText("Task");
+    await expect(page.locator(".wm-path-art .wm-ring-center")).toHaveText(
+      "Task",
+    );
     await expect(page.locator(".landing-dark").first()).toHaveCSS(
       "background-color",
       "rgb(9, 9, 9)",
@@ -274,7 +276,15 @@ test("lower-page keyboard navigation reveals every focused link immediately", as
             link.evaluate((el) => {
               const box = el.getBoundingClientRect();
               // Browser scroll offsets round to whole pixels; rects are fractional.
-              return box.top >= -1 && box.bottom <= innerHeight + 1;
+              const hit = document.elementFromPoint(
+                box.left + box.width / 2,
+                box.top + box.height / 2,
+              );
+              return (
+                box.top >= -1 &&
+                box.bottom <= innerHeight + 1 &&
+                el.contains(hit)
+              );
             }),
           {
             timeout: 150,
