@@ -1,5 +1,20 @@
 import { proposalSource } from "./fixtures";
-import { ChatCircleTextIcon, GitBranchIcon } from "@phosphor-icons/react/ssr";
+import {
+  ArrowBendUpRightIcon,
+  ChatTeardropDotsIcon,
+  CheckSquareIcon,
+  GitBranchIcon,
+  LinkSimpleIcon,
+  NotePencilIcon,
+  PushPinIcon,
+  QuotesIcon,
+} from "@phosphor-icons/react/ssr";
+import { ExecutionLead } from "./execution-lead";
+
+const discussionRows = [
+  [ChatTeardropDotsIcon, PushPinIcon, QuotesIcon, LinkSimpleIcon],
+  [ArrowBendUpRightIcon, GitBranchIcon, NotePencilIcon, CheckSquareIcon],
+] as const;
 
 function DependencyPath() {
   return (
@@ -12,14 +27,27 @@ function DependencyPath() {
         depend on it directly and which are affected further downstream.
       </p>
       <div className="wm-path-art">
-        <svg viewBox="0 0 300 270" aria-hidden="true">
-          <g className="wm-ring-tracer" fill="none" stroke="#676361">
-            <circle cx="150" cy="135" r="117" strokeDasharray="167 33 56 122" />
-            <circle cx="33" cy="135" r="4" fill="#d1caca" />
-            <circle cx="267" cy="135" r="4" fill="#d1caca" />
-          </g>
+        <svg viewBox="0 -15 300 300" aria-hidden="true">
+          <defs>
+            <path id="wm-orbit-label" d="M 48 76 A 118 118 0 0 1 252 76" />
+          </defs>
+          {["Owner", "Deadline", "Status"].map((label, index) => (
+            <g key={label} transform={`rotate(${index * 120} 150 135)`}>
+              <text fill="#a29d9d" fontSize="16" textAnchor="middle">
+                <textPath href="#wm-orbit-label" startOffset="50%">
+                  {label}
+                </textPath>
+              </text>
+              <path
+                d="M 202 23 A 124 124 0 0 1 270 105"
+                fill="none"
+                stroke="#4a4747"
+              />
+              <circle cx="270" cy="105" r="3" fill="#151515" stroke="#777171" />
+            </g>
+          ))}
           <g fill="none" transform="rotate(-90 150 135)">
-            {[100, 89, 78].map((r) => (
+            {[81, 71, 62].map((r) => (
               <circle
                 key={r}
                 cx="150"
@@ -29,19 +57,22 @@ function DependencyPath() {
                 strokeWidth="1"
               />
             ))}
-            {["#ff623d", "#ffbe43", "#a882ff", "#7254ff"].map((stroke, i) => (
-              <circle
-                key={stroke}
-                cx="150"
-                cy="135"
-                r="89"
-                pathLength="100"
-                stroke={stroke}
-                strokeWidth="10"
-                strokeDasharray="22 78"
-                strokeDashoffset={-25 * i}
-              />
-            ))}
+            <g className="wm-ring-tracer">
+              {["#ff623d", "#ffbe43", "#885bff"].map((stroke, i) => (
+                <circle
+                  key={stroke}
+                  cx="150"
+                  cy="135"
+                  r="82"
+                  pathLength="100"
+                  stroke={stroke}
+                  strokeWidth="10"
+                  strokeLinecap="round"
+                  strokeDasharray="31.4 68.6"
+                  strokeDashoffset={(-100 / 3) * i}
+                />
+              ))}
+            </g>
           </g>
           <rect
             x="94"
@@ -53,6 +84,7 @@ function DependencyPath() {
             stroke="#404040"
           />
           <text
+            className="wm-ring-center"
             x="150"
             y="135"
             dominantBaseline="central"
@@ -80,25 +112,25 @@ function Discussion() {
         Task discussion
       </h3>
       <p>
-        Keep decisions, questions and handoff notes on the task so the next
-        person can see why the work changed.
+        Keep questions and decisions on the task. Handoff notes give the next
+        person the context behind the work.
       </p>
-      <dl className="wm-thread">
-        <div>
-          <dt>
-            <ChatCircleTextIcon aria-hidden="true" />
-            Discussion
-          </dt>
-          <dd>Questions and decisions</dd>
-        </div>
-        <div>
-          <dt>
-            <GitBranchIcon aria-hidden="true" />
-            Handoff
-          </dt>
-          <dd>Context for the next task</dd>
-        </div>
-      </dl>
+      <div className="wm-thread-tiles" data-motion-art aria-hidden="true">
+        {discussionRows.map((row, i) => (
+          <div className="wm-tile-row" key={i}>
+            {row.map((Icon, j) => (
+              <span className="wm-thread-tile" key={j}>
+                <Icon weight="fill" />
+                {(i + j) % 2 === 0 && (
+                  <span className="wm-tile-ink">
+                    <Icon weight="fill" />
+                  </span>
+                )}
+              </span>
+            ))}
+          </div>
+        ))}
+      </div>
     </article>
   );
 }
@@ -118,9 +150,12 @@ function Knowledge() {
         Ask a question across documents you can access. Follow the citation back
         to the words behind the answer.
       </p>
-      <div className="wm-answer">
+      <div className="wm-answer" data-motion-art>
         <h4>Does drafting a plan change the project?</h4>
-        <p>A draft stays a proposal until an owner or admin approves it.</p>
+        <p>
+          A draft stays a proposal{" "}
+          <mark>until an owner or admin approves it.</mark>
+        </p>
         <a href="#sample-source">
           Planning rules · Source passage <span aria-hidden="true">↗</span>
         </a>
@@ -139,7 +174,7 @@ function History() {
         See who reviewed a plan and what changed. Approval decisions and the
         work they create have an audit trail.
       </p>
-      <div className="wm-log">
+      <div className="wm-log" data-motion-art>
         <p>Recorded on approval</p>
         <ol>
           <li>Who made the decision</li>
@@ -159,15 +194,7 @@ export function Execution() {
       className="wm-execution"
       aria-labelledby="execution-heading"
     >
-      <header className="wm-execution-lead">
-        <h2 className="wm-reveal" id="execution-heading">
-          Execution
-        </h2>
-        <p>
-          See what’s holding up a release and find the people and decisions
-          behind the work.
-        </p>
-      </header>
+      <ExecutionLead />
       <div className="wm-capabilities">
         <DependencyPath />
         <Discussion />
@@ -182,16 +209,18 @@ export function Execution() {
       >
         <p>Workmesh API contract · Plan proposals</p>
         <h3 id="source-heading">Planning rules</h3>
-        <blockquote>{proposalSource}</blockquote>
+        <div className="wm-closing">
+          <blockquote>{proposalSource}</blockquote>
+          <nav className="wm-invite" aria-label="Start using Workmesh">
+            <a href="/signup">
+              Start a workspace <span aria-hidden="true">↗</span>
+            </a>
+            <a href="/login">
+              Log in <span aria-hidden="true">↗</span>
+            </a>
+          </nav>
+        </div>
       </aside>
-      <nav className="wm-invite" aria-label="Start using Workmesh">
-        <a href="/signup">
-          Start a workspace <span aria-hidden="true">↗</span>
-        </a>
-        <a href="/login">
-          Log in <span aria-hidden="true">↗</span>
-        </a>
-      </nav>
     </section>
   );
 }

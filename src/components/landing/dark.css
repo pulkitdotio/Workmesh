@@ -38,7 +38,10 @@ html:has(.landing-dark :focus-visible) {
 }
 .landing-dark .wm-overview {
   padding: clamp(80px, 9vw, 165px) 0 clamp(90px, 9vw, 170px);
-  background: linear-gradient(#090909, var(--canvas) 90px);
+  /* Continue the dark foreground ridge down into the overview. */
+  background:
+    linear-gradient(transparent, var(--canvas) clamp(90px, 9vw, 175px)),
+    radial-gradient(ellipse 38% 160px at 51% 0, #1c1c1c, #171717);
   overflow: clip;
 }
 .landing-dark .wm-statement {
@@ -180,7 +183,6 @@ html:has(.landing-dark :focus-visible) {
 }
 
 .landing-dark .wm-stage-shelf {
-  background: #181818;
   display: grid;
   place-items: center;
   padding: 8%;
@@ -189,7 +191,7 @@ html:has(.landing-dark :focus-visible) {
   width: 100%;
   overflow: hidden;
   border-radius: clamp(9px, 1.5vw, 25px);
-  box-shadow: 0 0 0 2px #ffffff0f;
+  border: 1px solid rgb(255 255 255 / 36%);
 }
 .landing-dark .wm-stage-art {
   display: block;
@@ -213,7 +215,19 @@ html:has(.landing-dark :focus-visible) {
   color: #e9e8e6;
 }
 .landing-dark .wm-execution {
-  padding: clamp(40px, 3.7vw, 72px) 0 clamp(74px, 8vw, 145px);
+  padding: clamp(64px, 13.3vw, 260px) 0 0;
+}
+.landing-dark .wm-execution-lead {
+  position: relative;
+  overflow: clip;
+  margin-bottom: clamp(34px, 4vw, 72px);
+}
+.landing-dark .wm-execution-shade {
+  position: absolute;
+  pointer-events: none;
+  inset: max(-2.95vw, -45px) 0 auto;
+  height: min(63.25vw, 972px);
+  background: linear-gradient(transparent, var(--canvas) 43%);
 }
 .landing-dark .wm-execution-lead h2 {
   font-size: clamp(72px, 9.72vw, 188px);
@@ -222,7 +236,7 @@ html:has(.landing-dark :focus-visible) {
 }
 .landing-dark .wm-execution-lead > p {
   width: min(40vw, 770px);
-  margin: 20px auto clamp(34px, 4vw, 72px);
+  margin: 20px auto 0;
   font-size: clamp(18px, 1.4vw, 27px);
   line-height: 1.4;
   color: var(--copy);
@@ -235,8 +249,8 @@ html:has(.landing-dark :focus-visible) {
   min-width: 0;
   background: var(--panel);
   text-align: center;
-  padding: clamp(32px, 4.48vw, 84px) clamp(20px, 2.5vw, 46px)
-    clamp(24px, 2vw, 38px);
+  --panel-side: clamp(20px, 2.5vw, 46px);
+  padding: clamp(32px, 4.48vw, 84px) var(--panel-side) clamp(24px, 2vw, 38px);
   display: flex;
   flex-direction: column;
   align-items: center;
@@ -269,54 +283,61 @@ html:has(.landing-dark :focus-visible) {
   width: 100%;
 }
 .landing-dark .wm-path-art svg {
-  width: 74%;
-  max-height: 24vw;
-}
-.landing-dark .wm-thread {
-  display: grid;
-  width: 100%;
-  gap: 12px;
-  margin: clamp(28px, 4vw, 64px) 0 0;
-  text-align: left;
-}
-.landing-dark .wm-thread > div {
-  display: grid;
-  grid-template-columns: auto 1fr;
-  align-items: center;
-  gap: 12px;
-}
-.landing-dark .wm-thread > div:nth-child(2) {
-  margin-left: 9%;
-}
-.landing-dark .wm-thread dt {
-  display: grid;
-  place-items: center;
-  gap: 3px;
-  min-width: clamp(72px, 6vw, 100px);
-  padding: 10px;
-  border-radius: 13px;
-  background: #ff805d;
-  color: #31140b;
-  font-size: 13px;
-  font-weight: 600;
-}
-.landing-dark .wm-thread svg {
-  width: 28px;
-  height: 28px;
-}
-.landing-dark .wm-thread > div:nth-child(2) dt {
-  background: #b294ff;
-  color: #281249;
-}
-.landing-dark .wm-thread dd {
-  margin: 0;
-  background: #232323;
-  color: #eceae8;
-  padding: 14px;
-  border-radius: 13px;
-  font-size: clamp(14px, 1.05vw, 19px);
+  width: 86%;
+  max-height: 27vw;
 }
 
+.landing-dark .wm-panel.wm-discussion {
+  padding-bottom: 0;
+}
+.landing-dark .wm-thread-tiles {
+  --tile-gap: clamp(5px, 0.55vw, 10px);
+  align-self: center;
+  width: calc(100% + 2 * var(--panel-side));
+  padding-top: clamp(34px, 4vw, 75px);
+  margin-top: auto;
+  margin-bottom: calc(-1 * var(--tile-gap) * 2);
+}
+.landing-dark .wm-tile-row {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: var(--tile-gap);
+}
+.landing-dark .wm-tile-row:first-child {
+  translate: var(--tile-gap) 0;
+  margin-bottom: var(--tile-gap);
+}
+.landing-dark .wm-thread-tile,
+.landing-dark .wm-tile-ink {
+  display: grid;
+  place-items: center;
+  border-radius: clamp(9px, 1vw, 20px);
+}
+.landing-dark .wm-thread-tile {
+  aspect-ratio: 1;
+  position: relative;
+  background: #202020;
+  color: #0d0d0d;
+}
+.landing-dark .wm-thread-tile svg {
+  width: 48%;
+  height: 48%;
+}
+.landing-dark .wm-tile-ink {
+  position: absolute;
+  inset: 0;
+  background: #ff592e;
+  color: #fff8ed;
+}
+.landing-dark .wm-tile-row:first-child :nth-child(3) > .wm-tile-ink {
+  background: #9367f7;
+}
+.landing-dark .wm-tile-row:last-child :nth-child(2) > .wm-tile-ink {
+  background: #e43d87;
+}
+.landing-dark .wm-tile-row:last-child :nth-child(4) > .wm-tile-ink {
+  background: #40b98a;
+}
 .landing-dark .wm-answer,
 .landing-dark .wm-log {
   width: 100%;
@@ -342,6 +363,13 @@ html:has(.landing-dark :focus-visible) {
   margin: 12px 0;
   font-size: clamp(15px, 1.12vw, 21px);
 }
+.landing-dark .wm-answer mark {
+  color: inherit;
+  background: linear-gradient(#d4bdf6, #d4bdf6) left center / 100% 100%
+    no-repeat;
+  box-decoration-break: clone;
+  -webkit-box-decoration-break: clone;
+}
 .landing-dark .wm-answer a {
   display: inline-flex;
   gap: 0.3em;
@@ -356,7 +384,7 @@ html:has(.landing-dark :focus-visible) {
   background: #202024;
   color: #ecebf0;
   margin-block: auto;
-  transform: rotate(-4deg);
+  transform: rotate(-2deg);
   border: 1px solid #3a3a3f;
   box-shadow:
     5px 7px #151518,
@@ -367,14 +395,28 @@ html:has(.landing-dark :focus-visible) {
   font-size: 14px;
   margin-bottom: 18px;
 }
+.landing-dark .wm-log ol {
+  position: relative;
+  display: grid;
+  gap: 0;
+}
+.landing-dark .wm-log ol::before {
+  position: absolute;
+  content: "";
+  top: 0.7em;
+  bottom: 0.7em;
+  left: 5px;
+  width: 1px;
+  background: #bf9ef8;
+  transform-origin: top;
+}
 .landing-dark .wm-log li {
   position: relative;
   padding: 0 0 17px 24px;
-  border-left: 1px solid #716d7e;
+
   margin-left: 5px;
 }
 .landing-dark .wm-log li:last-child {
-  border-color: transparent;
   padding-bottom: 0;
 }
 .landing-dark .wm-log li::before {
@@ -390,7 +432,10 @@ html:has(.landing-dark :focus-visible) {
 .landing-dark .wm-source {
   margin: clamp(60px, 8vw, 138px) auto 0;
   text-align: center;
-  width: min(84%, 640px);
+}
+.landing-dark .wm-closing {
+  padding-bottom: clamp(96px, 10vw, 180px);
+  background: #090909;
 }
 .landing-dark .wm-source p {
   color: var(--copy);
@@ -401,6 +446,8 @@ html:has(.landing-dark :focus-visible) {
   margin: 12px 0 18px;
 }
 .landing-dark .wm-source blockquote {
+  width: min(84%, 640px);
+  margin-inline: auto;
   font-size: clamp(18px, 1.6vw, 29px);
   line-height: 1.4;
   text-wrap: balance;
@@ -448,10 +495,99 @@ html:has(.landing-dark :focus-visible) {
 }
 @media (prefers-reduced-motion: no-preference) {
   .landing-dark .wm-path-art[data-in-view] .wm-ring-tracer {
-    transform-origin: 150px 135px;
+    transform-box: fill-box;
+    transform-origin: center;
     animation: wm-trace 6s ease-in-out infinite alternate;
   }
 }
+
+@media (scripting: enabled) and (prefers-reduced-motion: no-preference) {
+  .landing-dark .wm-answer:not([data-in-view]) mark {
+    background-size: 0% 100%;
+  }
+  .landing-dark .wm-log:not([data-in-view]) ol::before {
+    transform: scaleY(0);
+  }
+}
+
+/* Two stationary pairs trade colour. Each half has a 700ms hold,
+   1200ms fade in and 1000ms fade out, matching Brand Visual. */
+@keyframes wm-tile-color {
+  0%,
+  18.42%,
+  100% {
+    opacity: 0;
+  }
+  50%,
+  68.42% {
+    opacity: 1;
+  }
+  94.74% {
+    opacity: 0;
+  }
+}
+@keyframes wm-highlight-pass {
+  from {
+    background-size: 0% 100%;
+  }
+  to {
+    background-size: 100% 100%;
+  }
+}
+@keyframes wm-history-trace {
+  from {
+    transform: scaleY(0);
+  }
+  to {
+    transform: scaleY(1);
+  }
+}
+@keyframes wm-history-node {
+  0% {
+    transform: scale(0.65);
+    opacity: 0.45;
+  }
+  60% {
+    transform: scale(1.24);
+  }
+  100% {
+    transform: scale(1);
+    opacity: 1;
+  }
+}
+@media (prefers-reduced-motion: no-preference) {
+  .landing-dark .wm-thread-tiles[data-in-view] .wm-tile-ink {
+    animation: wm-tile-color 3.8s ease infinite both;
+  }
+  .landing-dark
+    .wm-thread-tiles[data-in-view]
+    .wm-tile-row:first-child
+    :first-child
+    > .wm-tile-ink,
+  .landing-dark
+    .wm-thread-tiles[data-in-view]
+    .wm-tile-row:last-child
+    :last-child
+    > .wm-tile-ink {
+    animation-delay: -1.9s;
+  }
+  .landing-dark .wm-answer[data-in-view] mark {
+    animation: wm-highlight-pass 800ms 150ms ease-out both;
+  }
+  .landing-dark .wm-log[data-in-view] ol::before {
+    animation: wm-history-trace 1s ease-in-out both;
+  }
+  .landing-dark .wm-log[data-in-view] li::before {
+    animation: wm-history-node 360ms ease-out both;
+  }
+  .landing-dark .wm-log[data-in-view] li:nth-child(2)::before {
+    animation-delay: 400ms;
+  }
+  .landing-dark .wm-log[data-in-view] li:nth-child(3)::before {
+    animation-delay: 870ms;
+  }
+}
+
 @keyframes wm-trace {
   from {
     transform: rotate(-20deg);
@@ -482,17 +618,17 @@ html:has(.landing-dark :focus-visible) {
   /* The same view timeline drives both tracks in either scroll direction. */
   @media (scripting: enabled) and (min-width: 761px) and (min-height: 580px) and (prefers-reduced-motion: no-preference) {
     .landing-dark .wm-stage-track {
-      --pin-height: clamp(390px, 62svh, 720px);
-      height: calc(var(--pin-height) + 152svh);
-      view-timeline-inset: 0 calc(100svh - var(--pin-height));
+      height: 300svh;
+      /* The pin touches the viewport edges independently of anchor scroll padding. */
+      view-timeline-inset: 0;
       view-timeline-name: --wm-stages;
     }
     .landing-dark .wm-stage-pin {
       position: sticky;
       top: 0;
-      height: var(--pin-height);
+      height: 100svh;
       overflow: clip;
-      background: linear-gradient(to right, var(--canvas) 50%, #181818 50%);
+      background: var(--canvas);
     }
     .landing-dark .wm-stage-note {
       position: absolute;
@@ -512,15 +648,14 @@ html:has(.landing-dark :focus-visible) {
       inset: 0 0 0 50%;
       padding: 0;
       overflow: clip;
-      background: transparent;
     }
     .landing-dark .wm-frame {
       position: absolute;
-      width: min(84%, 91svh);
+      width: min(87%, 142svh);
       top: 50%;
-      left: 8%;
-      --radius: max(105vw, 125svh);
-      transform-origin: var(--radius) 50%;
+      left: 16%;
+      /* All three cards orbit the same point beyond the right edge. */
+      transform-origin: calc(50% + max(118vw, 155svh)) 50%;
       translate: 0 -50%;
     }
     .landing-dark .wm-stage-track[data-in-view] .wm-frame {
@@ -550,18 +685,18 @@ html:has(.landing-dark :focus-visible) {
     .landing-dark .wm-stage-track[data-in-view] .wm-stage-art {
       animation: wm-project-light linear both;
       animation-timeline: --wm-stages;
-      animation-range: contain calc(var(--stage) * 50% - 34%) contain
-        calc(var(--stage) * 50% + 34%);
+      animation-range: contain calc(var(--stage) * 50% - 27%) contain
+        calc(var(--stage) * 50% + 27%);
     }
   }
 }
 @keyframes wm-project-light {
   0%,
   100% {
-    opacity: 0.12;
+    opacity: 0;
   }
-  40%,
-  60% {
+  25%,
+  75% {
     opacity: 1;
   }
 }
@@ -583,18 +718,18 @@ html:has(.landing-dark :focus-visible) {
 }
 @keyframes wm-copy-track {
   from {
-    translate: 0 calc(var(--stage) * 54svh);
+    translate: 0 calc(var(--stage) * 82svh);
   }
   to {
-    translate: 0 calc((var(--stage) - 2) * 54svh);
+    translate: 0 calc((var(--stage) - 2) * 82svh);
   }
 }
 @keyframes wm-wheel {
   from {
-    transform: rotate(calc(var(--stage) * -17deg));
+    transform: rotate(calc(var(--stage) * -15.5deg));
   }
   to {
-    transform: rotate(calc(34deg - var(--stage) * 17deg));
+    transform: rotate(calc(31deg - var(--stage) * 15.5deg));
   }
 }
 @media (max-width: 760px) {
@@ -634,6 +769,9 @@ html:has(.landing-dark :focus-visible) {
   .landing-dark .wm-stage-shelf {
     padding: 10% 5%;
   }
+  .landing-dark .wm-execution {
+    padding-top: 58px;
+  }
   .landing-dark .wm-stage-note {
     padding: 30px 24px 42px;
   }
@@ -646,7 +784,8 @@ html:has(.landing-dark :focus-visible) {
   }
   .landing-dark .wm-panel {
     min-height: 0;
-    padding: 48px 22px 32px;
+    --panel-side: 22px;
+    padding: 48px var(--panel-side) 32px;
   }
   .landing-dark .wm-history {
     margin-top: 0;
