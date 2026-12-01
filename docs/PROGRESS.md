@@ -1,5 +1,9 @@
 # Progress
 
+## Execution card lighting and Task motion
+
+Added pointer lighting and a moving edge highlight to the four Execution cards (`b042f7e`). The Task pill has its own edge highlight, and the segmented ring turns clockwise once every 16 seconds (`f7f27b4`). Desktop wheel input now travels 60 pixels per 100 input units with a 0.076 lerp (`b8317ed`). Reduced motion keeps the ring and border highlights static. Verified the production build, lint, types, 543 unit tests and the 22 middle-section browser checks across the verification runs.
+
 ## Landing scroll and footer release
 
 Desktop wheel input moves 65 pixels per 100 input units and eases with a Lenis lerp of 0.08. Direction changes cancel pending travel. The pinned footer uses the original gradient spread and starts uncovering the artwork when the foreground reaches the viewport bottom. Keyboard navigation reveals the focused link immediately.

@@ -460,3 +460,49 @@ test("discussion pairs alternate and the citation and history artwork animate on
   );
   await expect(page.locator(".wm-execution-shade")).toBeHidden();
 });
+
+test("Execution lights follow the pointer and the Task ring turns clockwise", async ({
+  page,
+}) => {
+  await page.setViewportSize({ width: 1440, height: 900 });
+  await page.goto("/");
+  const card = page.locator(".wm-path");
+  await card.locator("h3").hover();
+  await expect
+    .poll(() => card.evaluate((el) => getComputedStyle(el, "::before").opacity))
+    .toBe("1");
+  await expect
+    .poll(() =>
+      card.evaluate((el) =>
+        (el as HTMLElement).style.getPropertyValue("--light-x"),
+      ),
+    )
+    .toMatch(/px$/);
+  await expect
+    .poll(() =>
+      card.evaluate((el) => getComputedStyle(el, "::after").animationName),
+    )
+    .toBe("wm-border-sweep");
+  const ring = card.locator(".wm-ring-tracer");
+  await card.locator(".wm-path-art").scrollIntoViewIfNeeded();
+  await expect(ring).toHaveCSS("animation-direction", "normal");
+  await expect(ring).toHaveCSS("animation-timing-function", "linear");
+  await expect(ring).toHaveCSS("animation-iteration-count", "infinite");
+  expect(
+    await ring.evaluate((el) =>
+      (el.getAnimations()[0]?.effect as KeyframeEffect)
+        .getKeyframes()
+        .map((frame) => frame.transform),
+    ),
+  ).toEqual(["rotate(0deg)", "rotate(360deg)"]);
+  await expect(card.locator(".wm-task-shine")).toHaveCSS(
+    "animation-name",
+    "wm-pill-sweep",
+  );
+  await page.emulateMedia({ reducedMotion: "reduce" });
+  await expect(ring).toHaveCSS("animation-name", "none");
+  await expect(card.locator(".wm-task-shine")).toHaveCSS(
+    "animation-name",
+    "none",
+  );
+});
