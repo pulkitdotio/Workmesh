@@ -75,7 +75,7 @@ export function CardLighting() {
       { rootMargin: "64px 0px" },
     );
     const scenes = root.querySelectorAll(
-      ".wm-statement,.wm-fact,.wm-stage-track,.wm-reveal,.wm-path-art",
+      ".wm-statement,.wm-fact,.wm-stage-track,.wm-reveal,.wm-path-art,.wm-panel",
     );
     scenes.forEach((scene) => observer.observe(scene));
     // Let the reader see the illustration before its opening animation plays.

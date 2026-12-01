@@ -307,6 +307,38 @@ html:has(.landing-dark :focus-visible) {
   align-items: center;
   overflow: clip;
 }
+@property --wm-shine-angle {
+  syntax: "<angle>";
+  inherits: false;
+  initial-value: 0deg;
+}
+@keyframes wm-border-sweep {
+  to { --wm-shine-angle: 360deg; }
+}
+.landing-dark .wm-panel::after {
+  inset: 0;
+  opacity: 1;
+  background: conic-gradient(from var(--wm-shine-angle), transparent 75%, #81817e 89%, transparent 98%);
+}
+@media (prefers-reduced-motion: no-preference) {
+  .landing-dark .wm-panel[data-in-view]::after {
+    animation: wm-border-sweep 9s linear infinite;
+  }
+}
+@media (hover: hover) and (pointer: fine) {
+  .landing-dark .wm-panel::before {
+    content: "";
+    position: absolute;
+    inset: 0;
+    z-index: -1;
+    border-radius: inherit;
+    pointer-events: none;
+    background: radial-gradient(165px circle at var(--light-x, 50%) var(--light-y, 50%), #ffffff10, transparent);
+    opacity: 0;
+    transition: opacity 180ms ease-out;
+  }
+  .landing-dark .wm-panel:hover::before { opacity: 1; }
+}
 .landing-dark .wm-panel h3 {
   font-size: clamp(28px, 3.19vw, 60px);
   line-height: 1.1;
