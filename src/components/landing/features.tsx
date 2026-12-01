@@ -30,6 +30,16 @@ function DependencyPath() {
         <svg viewBox="0 -15 300 300" aria-hidden="true">
           <defs>
             <path id="wm-orbit-label" d="M 48 76 A 118 118 0 0 1 252 76" />
+            <radialGradient id="wm-task-glint">
+              <stop stopColor="#fffef8" />
+              <stop offset=".18" stopColor="#fffef8" stopOpacity=".92" />
+              <stop offset=".55" stopColor="#ede9df" stopOpacity=".44" />
+              <stop offset="1" stopColor="#ede9df" stopOpacity="0" />
+            </radialGradient>
+            <mask id="wm-task-rim" maskUnits="userSpaceOnUse" x="88" y="107" width="124" height="56">
+              <rect x="94" y="113" width="112" height="44" rx="22" fill="#111" stroke="#555" strokeWidth="4" />
+              <rect x="94" y="113" width="112" height="44" rx="22" fill="none" stroke="white" strokeWidth="1.2" />
+            </mask>
           </defs>
           {["Owner", "Deadline", "Status"].map((label, index) => (
             <g key={label} transform={`rotate(${index * 120} 150 135)`}>
@@ -83,19 +93,9 @@ function DependencyPath() {
             fill="#212121"
             stroke="#404040"
           />
-          <rect
-            className="wm-task-shine"
-            x="94"
-            y="113"
-            width="112"
-            height="44"
-            rx="22"
-            pathLength="100"
-            fill="none"
-            stroke="#979591"
-            strokeDasharray="8 92"
-            strokeLinecap="round"
-          />
+          <g mask="url(#wm-task-rim)">
+            <circle className="wm-task-shine" r="18" fill="url(#wm-task-glint)" />
+          </g>
           <text
             className="wm-ring-center"
             x="150"

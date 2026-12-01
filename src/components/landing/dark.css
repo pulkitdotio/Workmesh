@@ -671,13 +671,18 @@ html:has(.landing-dark :focus-visible) {
   }
 }
 
+.landing-dark .wm-task-shine {
+  offset-path: path("M116 113 H184 A22 22 0 0 1 184 157 H116 A22 22 0 0 1 116 113 Z") view-box;
+  offset-anchor: 0 0;
+  offset-rotate: 0deg;
+}
 @media (prefers-reduced-motion: no-preference) {
   .landing-dark .wm-path-art[data-in-view] .wm-task-shine {
     animation: wm-pill-sweep 6s linear infinite;
   }
 }
 @keyframes wm-pill-sweep {
-  to { stroke-dashoffset: -100; }
+  to { offset-distance: 100%; }
 }
 @keyframes wm-trace {
   from {
