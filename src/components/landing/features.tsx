@@ -83,6 +83,19 @@ function DependencyPath() {
             fill="#212121"
             stroke="#404040"
           />
+          <rect
+            className="wm-task-shine"
+            x="94"
+            y="113"
+            width="112"
+            height="44"
+            rx="22"
+            pathLength="100"
+            fill="none"
+            stroke="#979591"
+            strokeDasharray="8 92"
+            strokeLinecap="round"
+          />
           <text
             className="wm-ring-center"
             x="150"

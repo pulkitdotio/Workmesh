@@ -580,7 +580,7 @@ html:has(.landing-dark :focus-visible) {
   .landing-dark .wm-path-art[data-in-view] .wm-ring-tracer {
     transform-box: fill-box;
     transform-origin: center;
-    animation: wm-trace 6s ease-in-out infinite alternate;
+    animation: wm-trace 16s linear infinite;
   }
 }
 
@@ -671,12 +671,20 @@ html:has(.landing-dark :focus-visible) {
   }
 }
 
+@media (prefers-reduced-motion: no-preference) {
+  .landing-dark .wm-path-art[data-in-view] .wm-task-shine {
+    animation: wm-pill-sweep 6s linear infinite;
+  }
+}
+@keyframes wm-pill-sweep {
+  to { stroke-dashoffset: -100; }
+}
 @keyframes wm-trace {
   from {
-    transform: rotate(-20deg);
+    transform: rotate(0deg);
   }
   to {
-    transform: rotate(65deg);
+    transform: rotate(360deg);
   }
 }
 @supports (animation-timeline: view()) {
