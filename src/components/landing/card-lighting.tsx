@@ -25,8 +25,8 @@ export function CardLighting() {
         lenis = new Lenis({
           smoothWheel: true,
           syncTouch: false,
-          lerp: 0.08,
-          wheelMultiplier: 0.65,
+          lerp: 0.076,
+          wheelMultiplier: 0.6,
           stopInertiaOnNavigate: true,
         });
         lenis.on("virtual-scroll", ({ event, deltaY }) => {

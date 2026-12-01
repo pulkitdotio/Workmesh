@@ -387,7 +387,7 @@ test("an upward wheel gesture continues from the statement into the hero", async
   await page.mouse.wheel(0, -550);
   await expect.poll(() => page.evaluate(() => scrollY)).toBe(0);
   await page.mouse.wheel(0, 140);
-  await expect.poll(() => page.evaluate(() => scrollY)).toBe(91);
+  await expect.poll(() => page.evaluate(() => scrollY)).toBe(84);
 });
 
 test("footer wheel input keeps the landing scroll speed in either direction", async ({
@@ -410,7 +410,7 @@ test("footer wheel input keeps the landing scroll speed in either direction", as
   ).toBe(true);
   const bottom = await page.evaluate(() => scrollY);
   await page.mouse.wheel(0, -260);
-  await expect.poll(() => page.evaluate(() => scrollY)).toBe(bottom - 169);
+  await expect.poll(() => page.evaluate(() => scrollY)).toBe(bottom - 156);
   await page.mouse.wheel(0, 260);
   await expect.poll(() => page.evaluate(() => scrollY)).toBe(bottom);
 });
