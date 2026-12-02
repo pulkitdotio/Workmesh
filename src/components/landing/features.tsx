@@ -94,7 +94,13 @@ function DependencyPath() {
             stroke="#404040"
           />
           <g mask="url(#wm-task-rim)">
-            <circle className="wm-task-shine" opacity={0.55} r="18" fill="url(#wm-task-glint)" />
+            <ellipse
+              className="wm-task-shine"
+              opacity={0.46}
+              rx="22"
+              ry="18"
+              fill="url(#wm-task-glint)"
+            />
           </g>
           <text
             className="wm-ring-center"
